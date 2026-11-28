@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - notify-new-registrations.trigger
 
 concurrency:
   group: radar-br365-novos-cadastros
@@ -16,15 +20,13 @@ jobs:
   notify-registrations:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar o repositório
-        uses: actions/checkout@v4
       - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Instalar Firebase Admin
         run: npm install --no-save firebase-admin
-      - name: Verificar novos cadastros e enviar avisos
+      - name: Processar cadastros recentes e enviar avisos individuais
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -39,29 +41,16 @@ jobs:
           const db = getFirestore(app);
           const messaging = getMessaging(app);
 
-          const stateRef = db.collection('systemNotificationState').doc('newRegistrations');
-          const stateSnap = await stateRef.get();
-
-          // Primeira execução: registra o marco inicial sem disparar avisos
-          // para pessoas que já estavam cadastradas antes da ativação.
-          if (!stateSnap.exists) {
-            await stateRef.create({
-              startedAt: Timestamp.now(),
-              initializedAt: Timestamp.now(),
-              note: 'Marco inicial; somente cadastros posteriores geram notificações.'
-            });
-            console.log('Monitoramento inicializado. Cadastros antigos não serão notificados.');
-            process.exit(0);
-          }
-
-          const startedAt = stateSnap.data().startedAt;
+          // Não existe marco inicial que descarte o cadastro pendente.
+          // Janela de 24h + evento idempotente: evita avisar cadastros antigos e duplicar envios.
+          const cutoffMillis = Date.now() - 24 * 60 * 60 * 1000;
           const [contactsSnap, subscriptionsSnap, adminSnap] = await Promise.all([
             db.collection('contacts').get(),
             db.collection('pushSubscriptions').get(),
             db.collection('adminSettings').doc('primary').get()
           ]);
 
-          if (!adminSnap.exists || !adminSnap.data().fid) {
+          if (!adminSnap.exists || !adminSnap.data()?.fid) {
             throw new Error('Dispositivo administrador não configurado em adminSettings/primary.');
           }
           const adminFid = adminSnap.data().fid;
@@ -70,20 +59,22 @@ jobs:
             .map(d => ({ uid: d.id, ...d.data() }))
             .filter(c => {
               const sub = subscriptions.get(c.uid);
-              // A ativação mais recente é representada por updatedAt.
-              // createdAt pode ser antigo quando a pessoa reativa o push no mesmo cadastro.
               const activation = c.updatedAt || c.createdAt;
               return c.contactConsent === true &&
                 c.pushConsent === true &&
                 c.status === 'ativo' &&
                 activation && typeof activation.toMillis === 'function' &&
-                activation.toMillis() > startedAt.toMillis() &&
+                activation.toMillis() >= cutoffMillis &&
                 sub && sub.fid && sub.platform === 'web' &&
                 sub.pushConsent === true;
             })
-            .sort((a,b) => (a.updatedAt?.toMillis?.() || 0) - (b.updatedAt?.toMillis?.() || 0));
+            .sort((a,b) => (a.updatedAt?.toMillis?.() || a.createdAt?.toMillis?.() || 0) -
+                           (b.updatedAt?.toMillis?.() || b.createdAt?.toMillis?.() || 0));
 
-          console.log('Novos cadastros elegíveis encontrados:', candidates.length);
+          console.log('Cadastros elegíveis na janela recente:', candidates.length);
+          let adminAccepted = 0;
+          let welcomeAccepted = 0;
+          let failures = 0;
 
           for (const person of candidates) {
             const activationMillis = (person.updatedAt || person.createdAt).toMillis();
@@ -115,44 +106,59 @@ jobs:
 
             let adminSent = event.adminSent === true;
             let welcomeSent = event.welcomeSent === true;
+            let adminError = null;
+            let welcomeError = null;
 
             if (!adminSent) {
               try {
-                const id = await messaging.send({
+                const messageId = await messaging.send({
                   fid: adminFid,
                   notification: { title: adminMessage.title, body: adminMessage.body },
                   data: adminMessage
                 });
                 adminSent = true;
-                console.log('Aviso de novo cadastro aceito para administrador:', person.uid, id);
+                adminAccepted++;
+                console.log('FCM_ACCEPTED_ADMIN_REGISTRATION:', messageId);
               } catch (error) {
-                console.error('Falha no aviso ao administrador:', person.uid, error.code || error.message);
+                failures++;
+                adminError = error.code || error.message;
+                console.error('Falha no envio ao administrador:', adminError);
               }
             }
 
             if (!welcomeSent) {
               try {
-                const id = await messaging.send({
+                const messageId = await messaging.send({
                   fid: subscription.fid,
                   notification: { title: welcomeMessage.title, body: welcomeMessage.body },
                   data: welcomeMessage
                 });
                 welcomeSent = true;
-                console.log('Boas-vindas aceitas pelo Firebase:', person.uid, id);
+                welcomeAccepted++;
+                console.log('FCM_ACCEPTED_WELCOME:', messageId);
               } catch (error) {
-                console.error('Falha no envio das boas-vindas:', person.uid, error.code || error.message);
+                failures++;
+                welcomeError = error.code || error.message;
+                console.error('Falha no envio de boas-vindas:', welcomeError);
               }
             }
 
             await eventRef.set({
               uid: person.uid,
               activationMillis,
-              name: firstName,
               adminSent,
               welcomeSent,
               checkedAt: Timestamp.now(),
-              ...(adminSent && !event.adminSent ? { adminSentAt: Timestamp.now() } : {}),
-              ...(welcomeSent && !event.welcomeSent ? { welcomeSentAt: Timestamp.now() } : {})
+              ...(adminSent && !event.adminSent ? { adminAcceptedAt: Timestamp.now() } : {}),
+              ...(welcomeSent && !event.welcomeSent ? { welcomeAcceptedAt: Timestamp.now() } : {}),
+              ...(adminError ? { adminError } : {}),
+              ...(welcomeError ? { welcomeError } : {})
             }, { merge: true });
           }
+
+          console.log('RESUMO: elegíveis=' + candidates.length +
+            ' admin_aceitos=' + adminAccepted +
+            ' boas_vindas_aceitas=' + welcomeAccepted +
+            ' falhas=' + failures);
+          if (failures > 0) throw new Error('Um ou mais envios falharam; serão tentados novamente na próxima execução.');
           NODE
