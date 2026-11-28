@@ -186,6 +186,10 @@ jobs:
               try {
                 const messageId = await messaging.send({
                   fid: subscriber.fid,
+                  notification: {
+                    title: '🚨 RADAR BR-365 — Último acidente registrado',
+                    body: buildSummary(accident, index)
+                  },
                   data: {
                     title: '🚨 RADAR BR-365 — Último acidente registrado',
                     body: buildSummary(accident, index),
@@ -237,6 +241,12 @@ jobs:
               try {
                 const messageId = await messaging.send({
                   fid: adminSettings.fid,
+                  notification: {
+                    title: '🔔 Novo cadastro no RADAR BR-365',
+                    body: 'Uma pessoa ativou os alertas. Total de dispositivos ativos: ' +
+                      subscribers.length +
+                      '. Toque para consultar a lista privada de inscritos.'
+                  },
                   data: {
                     title: '🔔 Novo cadastro no RADAR BR-365',
                     body: 'Uma pessoa ativou os alertas. Total de dispositivos ativos: ' +
