@@ -26,7 +26,7 @@ jobs:
             exit 1
           fi
           BODY='{"identifier":"firebase-key-diagnostic@radar-br-365.invalid","continueUri":"https://radar-br-365.firebaseapp.com"}'
-          HTTP_STATUS="$(curl --silent --show-error --output /tmp/firebase-response.json --write-out '%{http_code}' --request POST --header 'Content-Type: application/json' --data "$BODY" "https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=$KEY")"
+          HTTP_STATUS="$(curl --silent --show-error --output /tmp/firebase-response.json --write-out '%{http_code}' --request POST --header 'Content-Type: application/json' --header 'Referer: https://www.movimentobr365.com.br/' --data "$BODY" "https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=$KEY")"
           echo "HTTP status: $HTTP_STATUS"
           python3 - <<'PY'
           import json
