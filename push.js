@@ -71,6 +71,13 @@ window.__radarPushModuleReady = false;
 
     const companyNameInput =
       document.getElementById("pushEmpresa");
+    const companyTypeInput = document.getElementById("pushCompanyType");
+    const activityInput = document.getElementById("pushActivity");
+    const preferenceInputs = {
+      notifyAccidents: document.getElementById("notifyAccidents"),
+      notifyRadarUpdates: document.getElementById("notifyRadarUpdates"),
+      notifyMovement: document.getElementById("notifyMovement")
+    };
 
     let currentMessaging = null;
     let currentRegistration = null;
@@ -90,12 +97,13 @@ window.__radarPushModuleReady = false;
         companyWrap.hidden = !isCompany;
       }
 
-      if (companyNameInput) {
-        companyNameInput.required = isCompany;
-      }
-
-      if (!isCompany && companyNameInput) {
-        companyNameInput.value = "";
+      if (companyNameInput) companyNameInput.required = isCompany;
+      if (companyTypeInput) companyTypeInput.required = isCompany;
+      if (activityInput) activityInput.required = isCompany;
+      if (!isCompany) {
+        if (companyNameInput) companyNameInput.value = "";
+        if (companyTypeInput) companyTypeInput.value = "";
+        if (activityInput) activityInput.value = "";
       }
     }
 
@@ -206,8 +214,12 @@ window.__radarPushModuleReady = false;
               // Esses campos não aparecem no formulário.
               companyType: data.companyType,
               activity: data.activity,
-
+              audience: data.audience,
+              notifyAccidents: data.notifyAccidents,
+              notifyRadarUpdates: data.notifyRadarUpdates,
+              notifyMovement: data.notifyMovement,
               contactConsent: true,
+              pushConsent: true,
               updatedAt: serverTimestamp()
             });
 
@@ -216,6 +228,9 @@ window.__radarPushModuleReady = false;
               fid: fid,
               platform: "web",
               pushConsent: true,
+              notifyAccidents: data.notifyAccidents,
+              notifyRadarUpdates: data.notifyRadarUpdates,
+              notifyMovement: data.notifyMovement,
               updatedAt: serverTimestamp()
             });
 
@@ -299,29 +314,28 @@ window.__radarPushModuleReady = false;
           );
         }
 
+        const audience =
+          form.querySelector('input[name="audiencia"]:checked')?.value || "Pessoa";
+        const notifyAccidents = !!preferenceInputs.notifyAccidents?.checked;
+        const notifyRadarUpdates = !!preferenceInputs.notifyRadarUpdates?.checked;
+        const notifyMovement = !!preferenceInputs.notifyMovement?.checked;
+
+        if (!notifyAccidents && !notifyRadarUpdates && !notifyMovement) {
+          throw new Error("Selecione pelo menos um tipo de aviso para receber.");
+        }
+
+        const isCompany = profile === "Pessoa jurídica";
         const data = {
           name: document.getElementById("pushNome").value.trim(),
-
-          phone: normalizedBrazilianPhone(
-            document.getElementById("pushTelefone").value
-          ),
-
-          profile: profile,
-
-          companyName:
-            profile === "Pessoa jurídica"
-              ? companyNameInput.value.trim()
-              : "",
-
-          companyType:
-            profile === "Pessoa jurídica"
-              ? "Não informado"
-              : "",
-
-          activity:
-            profile === "Pessoa jurídica"
-              ? "Não informado"
-              : ""
+          phone: normalizedBrazilianPhone(document.getElementById("pushTelefone").value),
+          profile,
+          audience,
+          companyName: isCompany ? companyNameInput.value.trim() : "",
+          companyType: isCompany ? companyTypeInput.value.trim() : "",
+          activity: isCompany ? activityInput.value.trim() : "",
+          notifyAccidents,
+          notifyRadarUpdates,
+          notifyMovement
         };
 
         if (!data.name) {
@@ -477,9 +491,12 @@ window.__radarPushModuleReady = false;
           deleteContactButton.hidden = false;
         }
 
-        setStatus(
-          "Cadastro concluído! Seu WhatsApp foi incluído na base autorizada e este celular receberá os alertas automáticos."
-        );
+        const avisos = [
+          data.notifyAccidents && "acidentes",
+          data.notifyRadarUpdates && "atualizações do Radar",
+          data.notifyMovement && "novidades de O Movimento"
+        ].filter(Boolean).join(", ");
+        setStatus("Cadastro concluído! Este celular receberá: " + avisos + ".");
 
       } catch (error) {
         console.error(
@@ -522,7 +539,7 @@ window.__radarPushModuleReady = false;
         disableButton.hidden = true;
 
         setStatus(
-          "Os alertas foram desativados neste dispositivo. Seu contato continua salvo na base autorizada. Para excluir o contato também, use o botão de exclusão."
+          "As notificações foram desativadas neste dispositivo. Seu contato e suas preferências continuam salvos na base. Para excluir seus dados, use o botão de exclusão."
         );
 
       } catch (error) {
