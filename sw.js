@@ -3,7 +3,7 @@ importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js'
 importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js');
 
 firebase.initializeApp({
-  apiKey: "AIzaSyCTPsOy1bmd3ob3oYfEhKDJIa3ZS2I8as",
+  apiKey: "AIzaSyCTPsOy1bmd3ob3oYfEhKDfJIa3ZS2I8as",
   authDomain: "radar-br-365.firebaseapp.com",
   projectId: "radar-br-365",
   storageBucket: "radar-br-365.firebasestorage.app",
