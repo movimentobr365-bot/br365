@@ -3,3 +3,4 @@ Teste de notificação com o último acidente já registrado na base. Envio excl
 Teste único com dados completos e atalho para o mapa.
 
 Execução solicitada pelo administrador em 28/11/2026.
+Teste de validação do cartão completo - 28/11/2026 2
