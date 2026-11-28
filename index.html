@@ -402,6 +402,21 @@
   .pf-l span:last-child{text-align:right;font-weight:800}
   @media (max-width:760px){.perfil-g{grid-template-columns:1fr}.pf-l{grid-template-columns:120px 1fr 30px}}
   .bt-zap-pop{display:block;margin-top:8px;text-align:center;background:#25D366;color:#fff !important;font-weight:800;font-size:13px;padding:8px 10px;border-radius:10px;text-decoration:none}
+
+  /* Resumo aberto diretamente ao tocar em um alerta push */
+  .resumo-acidente-backdrop{position:fixed;inset:0;z-index:12000;background:rgba(12,16,22,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+  .resumo-acidente-backdrop[hidden]{display:none}
+  .resumo-acidente-card{position:relative;width:min(100%,560px);max-height:min(88dvh,760px);overflow:auto;background:#fff;color:#20252d;border-radius:18px;padding:20px;box-shadow:0 20px 70px rgba(0,0,0,.38)}
+  .resumo-acidente-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .resumo-acidente-selo{font-size:12px;font-weight:900;letter-spacing:.08em;color:#555;text-transform:uppercase}
+  .resumo-acidente-fechar{border:0;background:#f0f1f3;color:#222;border-radius:50%;width:38px;height:38px;font-size:22px;cursor:pointer;flex:none}
+  .resumo-acidente-card .pop{font-size:15px;line-height:1.5}
+  .resumo-acidente-card .pop h4{font-size:22px;line-height:1.2;margin:4px 0 10px}
+  .resumo-acidente-card .pop .t{font-size:11px}
+  .resumo-acidente-acoes{display:flex;gap:10px;margin-top:16px}
+  .resumo-acidente-mapa{display:block;width:100%;border:0;border-radius:10px;padding:12px 16px;background:#17191d;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+  .resumo-acidente-aviso{padding:14px;border-radius:12px;background:#fff6e5;color:#6b4b0b;font-size:14px}
+  body.resumo-acidente-aberto{overflow:hidden}
   .pisca-ic{background:none;border:0}
   .pisca{position:absolute;inset:0;border-radius:50%;border:4px solid #FFC72C;box-shadow:0 0 0 2px #151515;animation:pulsaNovo 1.4s ease-out infinite}
   .pisca::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#FFC72C;opacity:.9;animation:pulsa2 1.4s ease-in-out infinite}
@@ -1582,5 +1597,81 @@ tracadoReal();
 </script>
 
 <script id="radarPushModule" type="module" src="push.js?v=13"></script>
+
+<div id="resumoAcidenteModal" class="resumo-acidente-backdrop" hidden>
+  <section class="resumo-acidente-card" role="dialog" aria-modal="true" aria-labelledby="resumoAcidenteTitulo">
+    <div class="resumo-acidente-topo">
+      <span class="resumo-acidente-selo" id="resumoAcidenteTitulo">📡 Resumo da ocorrência · Radar BR-365</span>
+      <button type="button" class="resumo-acidente-fechar" id="fecharResumoAcidente" aria-label="Fechar resumo">×</button>
+    </div>
+    <div id="resumoAcidenteConteudo"></div>
+    <div class="resumo-acidente-acoes">
+      <button type="button" class="resumo-acidente-mapa" id="abrirAcidenteNoMapa" hidden>📍 Ver localização no mapa</button>
+    </div>
+  </section>
+</div>
+
+<script id="radarDeepLink">
+(() => {
+  const modal = document.getElementById('resumoAcidenteModal');
+  const conteudo = document.getElementById('resumoAcidenteConteudo');
+  const fechar = document.getElementById('fecharResumoAcidente');
+  const verMapa = document.getElementById('abrirAcidenteNoMapa');
+  if (!modal || !conteudo || typeof D === 'undefined' || typeof popup !== 'function') return;
+
+  let acidenteAtual = null;
+
+  function limparLink() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('acidente');
+    url.hash = 'painel';
+    history.replaceState({}, '', url.pathname + url.search + url.hash);
+  }
+
+  function fecharResumo() {
+    modal.hidden = true;
+    document.body.classList.remove('resumo-acidente-aberto');
+    limparLink();
+  }
+
+  function abrirMapaDoAcidente() {
+    const acidente = acidenteAtual;
+    fecharResumo();
+    if (!acidente) return;
+    const marcador = marcadores[String(acidente.id)];
+    document.getElementById('painel')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    if (!marcador) return;
+    setTimeout(() => {
+      mapa.invalidateSize();
+      mapa.setView(marcador.getLatLng(), 12);
+      marcador.openPopup();
+    }, 450);
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('acidente');
+  if (!id) return;
+
+  acidenteAtual = D.acidentes.find(item => String(item.id) === id) || null;
+  if (acidenteAtual) {
+    conteudo.innerHTML = popup(acidenteAtual);
+    verMapa.hidden = !marcadores[String(acidenteAtual.id)];
+  } else {
+    conteudo.innerHTML = '<div class="resumo-acidente-aviso"><b>Não encontramos o resumo desta ocorrência.</b><br>O registro pode ainda não estar disponível na versão atualizada do painel.</div>';
+    verMapa.hidden = true;
+  }
+
+  modal.hidden = false;
+  document.body.classList.add('resumo-acidente-aberto');
+  fechar?.addEventListener('click', fecharResumo);
+  verMapa?.addEventListener('click', abrirMapaDoAcidente);
+  modal.addEventListener('click', event => {
+    if (event.target === modal) fecharResumo();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !modal.hidden) fecharResumo();
+  });
+})();
+</script>
 </body>
 </html>
