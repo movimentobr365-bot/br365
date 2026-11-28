@@ -959,27 +959,309 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
   #movimento .chamada{background:#ffd400!important;color:#171717!important}
   #movimento .chamada a{background:#171717!important;color:#ffd400!important;border:1px solid #171717}
 
+
+  /* ===== RADAR BR-365 · IDENTIDADE VISUAL UNIFICADA ===== */
+  :root{--dash-yellow:#ffd400;--dash-black:#171717;--dash-ink:#171b20;--dash-muted:#59616b;--dash-line:#e3e7eb;--dash-bg:#f4f5f6}
+  body{background:var(--dash-bg)!important;color:var(--dash-ink)!important;font-family:Arial,Helvetica,sans-serif}
+  main#painel{max-width:1560px;padding:0 clamp(14px,2vw,30px) 38px}
+  .menu{min-height:100px;padding:8px clamp(16px,3vw,42px);gap:clamp(12px,2vw,26px);background:#171717!important;border:0!important;border-bottom:5px solid #ffd400!important;box-shadow:0 4px 16px rgba(0,0,0,.14)}
+  .menu .marca{display:flex;align-items:center;flex:0 0 auto;width:auto;gap:13px;color:#fff;text-decoration:none}
+  .menu .marca .radar-logo-mark{display:block;width:104px;height:82px;flex:none}
+  .marca-texto{display:flex;flex-direction:column;gap:5px;line-height:1}
+  .marca-texto strong{font-size:clamp(25px,2.35vw,38px);font-weight:950;letter-spacing:-.035em;color:#fff;white-space:nowrap}
+  .marca-texto strong b{color:#ffd400}
+  .marca-texto small{font-size:clamp(9px,.85vw,12px);letter-spacing:.12em;font-weight:800;color:#e1e1e1;white-space:nowrap}
+  .abas{flex:1;min-width:0;justify-content:flex-end;align-items:center;gap:4px;overflow:visible}
+  .abas a{display:inline-flex;align-items:center;gap:8px;padding:11px 12px;color:#f4f4f4!important;font-size:clamp(12px,1vw,15px);font-weight:800;border-radius:9px;white-space:nowrap}
+  .abas a .nav-ico{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  .abas a.on{background:#ffd400!important;color:#171717!important}
+  .abas a:hover{background:#2b2b2b;color:#fff!important}
+  .abas .admin-nav{margin-left:8px;padding:10px 13px;border:1px solid #777;background:transparent!important;color:#fff!important}
+  .abas .admin-nav .nav-ico{width:19px;height:19px}
+  .menu-toggle{background:#222!important;border-color:#666!important;color:#fff!important}
+  .menu-toggle span{background:#fff!important}
+  .menu-extra{background:#202020!important;border:1px solid #4a4a4a!important}
+  .menu-extra a{color:#f4f4f4!important}
+  .hero.hero-radar,.faixa-status{display:none!important}
+  .dashboard-intro{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:20px;margin:16px 0 14px}
+  .dashboard-titulo{min-width:0;border-left:7px solid #ffd400;padding:2px 0 2px 17px}
+  .dashboard-titulo h1{font-size:clamp(23px,2.45vw,34px);line-height:1.12;letter-spacing:-.035em;margin:0 0 4px;font-weight:950;color:#111}
+  .dashboard-titulo p{margin:0;color:#545d67;font-size:clamp(14px,1.35vw,19px);font-weight:650}
+  .dashboard-atualizacao{min-width:265px;gap:12px;padding:12px 17px;background:#fff;border:1px solid #e0e4e8;border-radius:16px;box-shadow:0 3px 12px rgba(20,25,30,.08)}
+  .dashboard-relogio{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:0;font-size:0}
+  .dashboard-relogio svg{width:34px;height:34px;stroke:#171717;stroke-width:2.5;fill:none;stroke-linecap:round}
+  .dashboard-atualizacao small{font-size:12px;color:#505862;font-weight:700}
+  .dashboard-atualizacao strong{font-size:16px;color:#171b20;white-space:nowrap}
+  .dashboard-ok{width:30px;height:30px;background:#239b48;color:#fff;font-size:20px}
+  .dashboard-partner{min-width:190px;display:flex;align-items:center;gap:9px;border-left:2px solid #dedede;padding-left:18px}
+  .dashboard-partner>small{max-width:80px;font-size:12px;line-height:1.25;color:#4d5660;font-weight:700}
+  .dashboard-partner img{display:block;width:142px;max-height:78px;object-fit:contain;background:#fff;border-radius:6px}
+  .dashboard-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0 18px}
+  .dashboard-kpi{min-height:124px;gap:15px;padding:14px 17px;background:#fff;border:1px solid #e2e6ea;border-radius:18px;box-shadow:0 4px 13px rgba(20,25,30,.07)}
+  .kpi-icone{width:76px;height:76px;border-radius:18px;background:#fff1b9;color:#171717;font-size:35px}
+  .kpi-icone-morte{background:#fff0b0;color:#d8a000}
+  .kpi-icone .dash-icon{width:58px;height:58px;color:#171717}
+  .kpi-icone-morte .dash-icon{color:#d9a000}
+  .dashboard-kpi strong{font-size:clamp(38px,4vw,52px);line-height:.98;font-weight:950;color:#111}
+  .dashboard-kpi b{font-size:clamp(14px,1.35vw,18px);line-height:1.18;font-weight:950;color:#171b20}
+  .dashboard-kpi small{font-size:13px;color:#5c6570}
+  .painel-cab{padding:0 2px 4px;margin:0}
+  .painel-cab .sub,.painel-cab .radar-ass{display:none!important}
+  .dashboard-grid{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(315px,.95fr);gap:16px;align-items:stretch;margin:12px 0 16px}
+  .dashboard-grid>.caixa{margin:0;min-width:0;border:1px solid #e0e4e8;border-radius:18px;background:#fff;box-shadow:0 4px 17px rgba(20,25,30,.07)}
+  .caixa-mapa{border-top:0!important;overflow:hidden}
+  .mapa-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 9px;min-width:0;flex-wrap:nowrap}
+  .mapa-cabecalho>div:first-child{min-width:0;flex:0 1 43%}
+  .mapa-cabecalho h3{display:flex;align-items:center;gap:9px;padding:0;margin:0;font-size:clamp(17px,1.5vw,23px);font-weight:950;color:#15191e;white-space:nowrap}
+  .mapa-cabecalho .dica{display:none}
+  .heading-ico{width:36px;height:36px;flex:none;color:#f5bf00}
+  .mapa-filtros{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:1 1 57%;min-width:0;max-width:57%;flex-wrap:wrap;overflow:visible}
+  .mapa-filtros .chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:clamp(9px,.82vw,12px);line-height:1.12;padding:7px 8px;border:1px solid #d2d7dc;border-radius:999px;background:#fff;color:#222}
+  .mapa-filtros .chip i{width:9px;height:9px;flex:0 0 9px;margin:0!important;border-radius:50%}
+  .mapa-filtros .chip.on{background:#ffd400;border-color:#e1bd00;color:#171717;box-shadow:none}
+  #mapa{height:min(53vh,520px);min-height:370px;background:#e7f0df}
+  .leaflet-tile{filter:saturate(.82) hue-rotate(16deg) brightness(1.04)}
+  .ocorrencia-pin-wrap{background:transparent!important;border:0!important}
+  .ocorrencia-pin{width:48px;height:58px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+  .ocorrencia-pin svg{display:block;width:100%;height:100%}
+  .ocorrencia-pin.vitimas{color:#d71920}
+  .ocorrencia-pin.sem-vitimas{color:#f2bd00}
+  .ocorrencia-pin.outra{color:#8b9096}
+  .legenda{display:flex;align-items:center;flex-wrap:wrap;padding:10px 15px 13px;gap:9px 16px;font-size:12px;background:#fff}
+  .legenda>span{display:inline-flex;align-items:center;gap:7px;color:#30343a}
+  .legenda .bola{width:17px;height:17px;flex:none;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #d5d8dc}
+  .mapa-ampliar{display:inline-flex;align-items:center;gap:8px;margin-left:auto;border:0;background:transparent;color:#171717;font:inherit;font-weight:900;cursor:pointer;white-space:nowrap}
+  .mapa-ampliar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .caixa-ultimos{border-top:0!important;display:flex;flex-direction:column;min-height:100%;overflow:hidden}
+  .caixa-ultimos>h3{display:flex;align-items:center;gap:9px;padding:13px 15px 8px;font-size:21px;font-weight:950;color:#171717;border-bottom:1px solid #eceff2}
+  .caixa-ultimos>.dica{display:none}
+  .caixa-ultimos .lista{max-height:228px;overflow:auto;overscroll-behavior:contain}
+  .caixa-ultimos .item{display:flex;align-items:center;gap:8px;padding:11px 12px;border-top:1px solid #e5e8eb;background:#fff;cursor:pointer}
+  .caixa-ultimos .item::after{content:"›";font-size:26px;line-height:1;color:#151515;font-weight:800;margin-left:2px}
+  .caixa-ultimos .item:hover{background:#fff9dc}
+  .item-data{flex:none;min-width:49px;padding:8px 5px;text-align:center;border-radius:9px;background:#ffe37b;color:#171717;font-size:13px;font-weight:950}
+  .item-conteudo strong{font-size:13px;line-height:1.25;color:#171b20}
+  .item-conteudo span{font-size:11.5px;color:#515b66;line-height:1.35}
+  .item-vitimas{flex:none;max-width:84px;padding:5px 7px;text-align:center;background:#fff0bc;border-radius:999px;color:#765500;font-size:10px;font-weight:900;line-height:1.2}
+  .ver-todos-registros{width:calc(100% - 28px);margin:12px 14px 14px;padding:12px 14px;border:1px solid #d2b45a;border-radius:11px;background:#fff;color:#171717;font:inherit;font-size:15px;font-weight:950;cursor:pointer}
+  .ver-todos-registros:hover{background:#fff8da}
+  .filtros-avancados{margin:8px 0 17px;border:1px solid #e0e4e8;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(20,25,30,.04)}
+  .filtros-avancados>summary{padding:11px 14px;color:#20252b;font-size:13px;font-weight:900;cursor:pointer;list-style:none}
+  .filtros-avancados>summary::-webkit-details-marker{display:none}
+  .filtros-avancados>summary::after{content:"＋";float:right;color:#6f5700;font-size:17px}
+  .filtros-avancados[open]>summary::after{content:"−"}
+  .filtros-avancados>.filtros{padding:0 14px 13px;margin:0}
+  .dashboard-atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}
+  .dashboard-atalho{min-width:0;display:flex;align-items:center;gap:13px;padding:13px 15px;background:#fff;border:1px solid #e0e4e8;border-radius:16px;box-shadow:0 4px 14px rgba(20,25,30,.055);color:#171b20;text-decoration:none}
+  .dashboard-atalho>span{width:58px;height:58px;display:grid;place-items:center;flex:none;border-radius:14px;background:#fff0b2;color:#bd8c00}
+  .dashboard-atalho .dash-icon{width:37px;height:37px}
+  .dashboard-atalho>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .dashboard-atalho strong{font-size:16px;line-height:1.2;font-weight:900}
+  .dashboard-atalho small{font-size:12px;line-height:1.3;color:#5b6570}
+  .dashboard-social-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.78fr) minmax(220px,.48fr);gap:14px;margin:10px 0 24px;align-items:stretch}
+  .dashboard-comunidade{display:contents}
+  .dashboard-social-grid>.alertas-cx{margin:0;min-width:0;background:#171717!important;border:2px solid #ffd400!important;border-radius:17px;color:#fff!important;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+  .alertas-cx .alertas-in{padding:0;display:flex;flex-direction:column;height:100%}
+  .alertas-banner{display:grid;grid-template-columns:78px minmax(0,1fr) 2px minmax(158px,.52fr);align-items:center;gap:13px;padding:19px 17px;min-height:174px}
+  .alertas-bell{width:75px;height:75px;color:#ffd400}
+  .alertas-bell svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(255,212,0,.18))}
+  .alertas-copy h3{margin:0 0 7px!important;padding:0!important;color:#fff!important;font-size:clamp(22px,1.8vw,29px)!important;line-height:1.04;font-weight:950}
+  .alertas-copy h3 em{font-style:normal;color:#ffd400}
+  .alertas-copy p{margin:0!important;color:#f1f1f1!important;font-size:13px;line-height:1.43}
+  .alertas-cta-separator{height:100%;min-height:90px;background:#dedede;opacity:.9}
+  .alertas-activate{min-width:0}
+  .alertas-cx .alertas-push-panel{margin:0;padding:0;background:transparent!important;border:0!important;border-radius:0}
+  .alertas-cx .alertas-cadastro-detalhes{border:0!important;background:transparent!important}
+  .alertas-cx .alertas-cadastro-detalhes>summary{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;list-style:none;min-height:76px;padding:12px 14px;border:0;border-radius:15px;background:#ffd400!important;color:#171717!important;text-align:center;font-size:18px;font-weight:950;cursor:pointer;box-shadow:0 2px 7px rgba(0,0,0,.18)}
+  .alertas-cx .alertas-cadastro-detalhes>summary::-webkit-details-marker{display:none}
+  .alertas-cx .alertas-cadastro-detalhes>summary:after{content:"›";position:absolute;right:12px;font-size:27px;line-height:1}
+  .alertas-cx .alertas-cadastro-detalhes>summary span{display:block;padding-right:12px}
+  .alertas-cx .alertas-cadastro-detalhes>summary small{font-size:12px;font-weight:800;color:#171717}
+  .alertas-cx .alertas-cadastro-conteudo{padding:15px;background:#fff!important;border-radius:0 0 12px 12px}
+  .alertas-cx .form-alertas,.alertas-cx .form-alertas label,.alertas-cx .form-alertas legend,.alertas-cx .alerta-opcao,.alertas-cx .alerta-consent{color:#20242a!important}
+  .alertas-cx .form-alertas input:not([type=checkbox]):not([type=radio]),.alertas-cx .form-alertas select{color:#20242a!important;background:#fff!important;border:1px solid #aeb6bf!important}
+  .alertas-preferencias{display:grid;gap:7px;margin:10px 0 14px;padding:12px;border:1px solid #d8dde2;border-radius:11px;background:#f7f8fa}
+  .alertas-preferencias legend{padding:0 5px;font-size:13px;font-weight:900;color:#171717!important}
+  .alertas-preferencias .alerta-opcao{margin:5px 0}
+  .alertas-cx .alertas-cta{background:#ffd400!important;color:#171717!important;border:0!important;font-weight:900}
+  .alertas-cx .alerta-push-off{background:#475569!important;color:#fff!important}
+  .alertas-cx .alerta-contact-remove{background:#fff!important;color:#a12622!important;border:1px solid #a12622!important}
+  .alertas-cx .alertas-push-status{color:#222!important;background:#f4f6f8!important;border-radius:8px;padding:9px 11px}
+  .alertas-cx .alertas-nota{margin:0!important;padding:10px 14px;background:#242424!important;border-top:1px solid #444;border-left:4px solid #ffd400!important;color:#ececec!important;font-size:11px;line-height:1.4}
+  .alertas-cx .alertas-nota b{color:#ffd400!important}
+  .comunidade-card{min-width:0;background:#fff;border:1px solid #dce2e8;border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(20,25,30,.05);color:#20242a}
+  .comunidade-card h3{margin:0 0 5px;font-size:clamp(17px,1.4vw,21px);font-weight:950;color:#171b20}
+  .comunidade-card p{margin:0 0 12px;color:#515d69;font-size:13px;line-height:1.5}
+  .social-link{display:inline-flex;align-items:center;gap:8px;width:calc(50% - 5px);min-height:61px;padding:9px;border:0!important;border-radius:12px;color:#fff!important;text-decoration:none;vertical-align:top}
+  .social-link>span:first-child{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:8px;background:transparent!important;color:#fff!important}
+  .social-link .dash-icon{width:29px;height:29px}
+  .instagram-link{background:linear-gradient(115deg,#f08b44,#d62976 52%,#6824a8)!important}
+  .whatsapp-link{background:#0eaa4b!important}
+  .social-link>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+  .social-link b{font-size:12px;line-height:1.15;color:#fff!important;font-weight:900}
+  .social-link small{font-size:10px;color:#f7f7f7!important}
+  .social-link strong{display:none}
+  .zapcoro-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-top:0!important}
+  .zapcoro-card>small{font-size:11px;letter-spacing:.02em;font-weight:800;color:#252b32}
+  .zapcoro-card>a{display:flex;align-items:center;justify-content:center;max-width:100%;margin-top:8px}
+  .zapcoro-card img{display:block;width:min(100%,230px);height:auto;max-height:115px;object-fit:contain}
+  .placar{margin:20px 0;gap:14px}
+  .placar .lado{background:#fff!important;border:1px solid #e0e4e8!important;border-top:5px solid #ffd400!important;border-radius:17px;color:#171b20!important;box-shadow:0 4px 14px rgba(20,25,30,.055)}
+  .placar .lado h2{color:#171717!important;font-size:20px;font-weight:950}
+  .placar .lado .tag{color:#59616b}
+  .caixa:not(.alertas-cx){background:#fff;border:1px solid #e0e4e8;border-radius:17px;box-shadow:0 4px 14px rgba(20,25,30,.05);color:#171b20}
+  .caixa:not(.alertas-cx)>h3{color:#171717;font-weight:950}
+  .caixa .dica{color:#59616b}
+  #cameras,#analises,.fontes-cx{padding:20px;margin:18px 0}
+  .an-abas{display:flex;flex-wrap:wrap;gap:7px}
+  .an-bt{border:1px solid #d1d7dd!important;border-radius:999px!important;background:#fff!important;color:#252b32!important;font-weight:800}
+  .an-bt.on{background:#ffd400!important;border-color:#e1bd00!important;color:#171717!important}
+  .an-pane .caixa{margin-top:12px}
+  .pm-sec{background:#f0f2f4!important;color:#171b20!important;padding:30px 18px!important}
+  .pm-in{max-width:1450px!important}
+  .pm-marca{background:#171717!important;color:#fff!important;border-left:7px solid #ffd400!important;border-radius:15px!important;box-shadow:0 5px 18px rgba(0,0,0,.09)}
+  .pm-marca h1,.pm-marca small{color:#ffd400!important}
+  .pm-marca p{color:#f1f1f1!important}
+  .pm-rel,.pm-card,.pm-resumo .pm-r{background:#fff!important;color:#171b20!important;border:1px solid #e0e4e8!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(20,25,30,.04)}
+  .pm-rel h3,.pm-card h3,.pm-card h4{color:#171717!important}
+  .pm-card p,.pm-rel p{color:#535d68!important}
+  .manifesto{background:#171717!important;color:#f5f5f5!important;padding:35px 18px!important}
+  .mf-in{max-width:1250px!important}
+  .mf-cab h2,.mf-cab small,.mf-cab .tri{color:#ffd400!important}
+  .mf-corpo p{color:#f1f1f1!important;line-height:1.7}
+  .mf-grito{color:#ffd400!important;font-weight:950}
+  .mov{max-width:1250px;margin:20px auto!important;padding:22px!important;background:#fff!important;border:1px solid #e0e4e8!important;border-top:5px solid #ffd400!important;border-radius:17px!important;color:#171b20!important;box-shadow:0 4px 14px rgba(20,25,30,.05)}
+  .mov h3,.mov h4.ato{color:#171717!important}
+  .mov p,.mov .dica{color:#4f5964!important}
+  .mov .chamada{background:#fff3bd!important;color:#171717!important;border:1px solid #e2c13d!important;border-radius:12px}
+  .mov .chamada a{background:#171717!important;color:#ffd400!important;border:0!important}
+  .fontes-cx{max-width:1450px;margin:20px auto!important}
+  .fontes-cx h3{color:#171717!important}
+  #rodape{background:#171717!important;color:#eee!important;border-top:5px solid #ffd400!important;padding:24px!important}
+  #rodape a{color:#ffd400!important}
+  .fita{background:#171717!important;border-top:3px solid #ffd400!important;border-bottom:3px solid #ffd400!important}
+  .bt.am{background:#ffd400!important;color:#171717!important;border:0!important;font-weight:900}
+  .leaflet-control-zoom a,.leaflet-bar a{background:#fff!important;color:#222!important;border-color:#c7cdd3!important}
+  .leaflet-control-attribution{background:rgba(255,255,255,.96)!important;color:#333!important}
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff!important;color:#20242a!important}
+  .leaflet-popup-content{color:#20242a!important}
+  body.mapa-modal:after{content:"";position:fixed;inset:0;z-index:3900;background:rgba(0,0,0,.66)}
+  body.mapa-modal .caixa-mapa{position:fixed!important;inset:12px;z-index:4000;display:flex;flex-direction:column;max-height:calc(100vh - 24px);overflow:hidden;border:2px solid #ffd400!important}
+  body.mapa-modal .caixa-mapa #mapa{flex:1;height:auto!important;min-height:0!important}
+  body.mapa-modal .caixa-mapa .legenda{flex:none}
+  @media(max-width:1200px){
+    .menu{gap:10px;padding-left:14px;padding-right:14px}
+    .menu .marca .radar-logo-mark{width:78px;height:68px}
+    .marca-texto strong{font-size:24px}
+    .abas a{font-size:12px;padding:9px 8px;gap:5px}
+    .dashboard-intro{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+    .dashboard-partner{grid-column:1/-1;justify-content:flex-end;border-left:0;border-top:1px solid #dedede;padding:8px 0 0}
+    .dashboard-grid{grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr)}
+    .dashboard-kpi{gap:10px;padding:12px}
+    .dashboard-kpi .kpi-icone{width:62px;height:62px}
+    .dashboard-social-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .dashboard-social-grid>.alertas-cx{grid-column:1/-1}
+    .dashboard-comunidade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  }
+  @media(max-width:850px){
+    .menu{min-height:66px;flex-wrap:wrap}
+    .menu .marca{flex:1}
+    .abas{order:3;flex:1 0 100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+    .abas::-webkit-scrollbar{display:none}
+    .abas a{flex:none;font-size:12px}
+    .menu-toggle{display:flex;margin-left:auto}
+    .dashboard-intro{align-items:flex-start}
+    .dashboard-grid{grid-template-columns:1fr}
+    .dashboard-grid>.caixa-ultimos{min-height:0}
+    .caixa-ultimos .lista{max-height:340px}
+    .dashboard-atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dashboard-social-grid{grid-template-columns:1fr 1fr}
+    .dashboard-social-grid>.alertas-cx{grid-column:1/-1}
+    .dashboard-comunidade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  }
+  @media(max-width:620px){
+    main#painel{padding:0 11px 28px}
+    .menu{gap:5px;padding:6px 7px}
+    .menu .marca .radar-logo-mark{width:48px;height:48px}
+    .marca-texto strong{font-size:19px}
+    .marca-texto small{font-size:8px}
+    .abas{order:3;flex:1 0 100%;gap:3px}
+    .abas a{font-size:11px;padding:8px 6px}
+    .abas a .nav-ico{width:16px;height:16px}
+    .dashboard-intro{grid-template-columns:1fr;gap:10px;margin:15px 0 12px}
+    .dashboard-titulo h1{font-size:24px}
+    .dashboard-titulo p{font-size:13px}
+    .dashboard-atualizacao{width:100%;min-width:0}
+    .dashboard-partner{justify-content:flex-start}
+    .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 13px}
+    .dashboard-kpi{min-height:94px;gap:8px;padding:9px;border-radius:13px}
+    .dashboard-kpi .kpi-icone{width:46px;height:46px;border-radius:11px}
+    .kpi-icone .dash-icon{width:38px;height:38px}
+    .dashboard-kpi strong{font-size:34px}
+    .dashboard-kpi b{font-size:12px}
+    .dashboard-kpi small{font-size:10px}
+    .mapa-cabecalho{display:flex;flex-direction:column;align-items:stretch;padding:12px}
+    .mapa-cabecalho>div:first-child{flex:auto;min-width:0}
+    .mapa-cabecalho h3{font-size:17px}
+    .mapa-filtros{justify-content:flex-start;flex:1 1 auto;max-width:none;width:100%;flex-wrap:wrap;overflow:visible;margin-top:8px}
+    .mapa-filtros .chip{font-size:10px;padding:7px 8px;flex:1 1 calc(50% - 4px)}
+    #mapa{height:400px;min-height:350px}
+    .legenda{font-size:10px;padding:9px 11px 12px;gap:8px 10px}
+    .mapa-ampliar{width:100%;justify-content:flex-start;margin-left:0}
+    .dashboard-atalhos{gap:8px}
+    .dashboard-atalho{padding:10px;gap:9px;border-radius:12px}
+    .dashboard-atalho>span{width:42px;height:42px}
+    .dashboard-atalho .dash-icon{width:29px;height:29px}
+    .dashboard-atalho strong{font-size:13px}
+    .dashboard-atalho small{font-size:10px}
+    .dashboard-social-grid{grid-template-columns:1fr;margin-top:8px}
+    .dashboard-social-grid>.alertas-cx{grid-column:auto}
+    .alertas-banner{grid-template-columns:58px 1fr;gap:10px;padding:14px 12px}
+    .alertas-bell{width:56px;height:56px}
+    .alertas-cta-separator{display:none}
+    .alertas-activate{grid-column:1/-1}
+    .alertas-cx .alertas-cadastro-detalhes>summary{min-height:58px}
+    .dashboard-comunidade{display:grid;grid-template-columns:1fr;gap:10px}
+    .social-link{width:100%;margin:0 0 7px}
+    .zapcoro-card img{width:min(100%,220px);max-height:110px}
+    .caixa-ultimos>h3{font-size:18px}
+    .item-data{min-width:43px;font-size:12px}
+    .item-conteudo strong{font-size:12px}
+    .item-conteudo span{font-size:11px}
+    #cameras,#analises,.fontes-cx{padding:14px;margin:14px 0}
+    .pm-sec{padding:20px 10px!important}
+    .mov{margin:14px 10px!important;padding:15px!important}
+    .manifesto{padding:24px 12px!important}
+  }
+  @media(max-width:390px){
+    .marca-texto strong{font-size:18px}
+    .dashboard-kpi{padding:8px 7px;gap:7px}
+    .dashboard-kpi .kpi-icone{width:39px;height:39px}
+    .dashboard-kpi strong{font-size:30px}
+    .dashboard-atalho{padding:8px;gap:7px}
+    .dashboard-atalho>span{width:36px;height:36px}
+  }
+
 </style>
 
 </head>
 <body>
 <nav class="menu" id="menu">
   <a class="marca" href="#painel" aria-label="Radar BR-365">
-    <svg viewBox="0 0 68 52" role="img" aria-label="Estrada" xmlns="http://www.w3.org/2000/svg">
-      <path d="M5 47 C17 26 25 12 42 5" fill="none" stroke="#FFD400" stroke-width="8" stroke-linecap="round"/>
-      <path d="M28 47 C38 27 46 13 62 5" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-      <path d="M18 47 C27 30 35 17 51 6" fill="none" stroke="#171717" stroke-width="2.5" stroke-dasharray="7 7"/>
+    <svg class="radar-logo-mark" viewBox="0 0 120 92" role="img" aria-label="Radar BR-365" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17 52a43 43 0 0 1 86 0M7 52a53 53 0 0 1 106 0M28 52a32 32 0 0 1 64 0" fill="none" stroke="#FFD400" stroke-width="6" stroke-linecap="round"/>
+      <path d="M60 52 96 16" fill="none" stroke="#FFD400" stroke-width="4" stroke-linecap="round"/>
+      <path d="M48 54 22 88h76L72 54Z" fill="#fff"/><path d="m59 61-3 8m-5 10-2 5m18-23 3 8m5 10 2 5" stroke="#171717" stroke-width="3" stroke-linecap="round"/>
     </svg>
     <span class="marca-texto"><strong>RADAR <b>BR-365</b></strong><small>MONITORAMENTO DE ACIDENTES</small></span>
   </a>
   <div class="abas" aria-label="Navegação principal">
-    <a href="#painel" data-sec="painel" class="on">📍 Radar</a>
-    <a href="#analises" data-sec="analises">▥ Estatísticas</a>
-    <a href="#cameras" data-sec="cameras">▣ Câmeras</a>
-    <a href="#fontes" data-sec="fontes">ⓘ Metodologia</a>
-    <a href="#movimento" data-sec="movimento">♟ O Movimento</a>
-    <a href="#alertas" data-sec="alertas">🔔 Alertas</a>
-    <a href="admin.html" class="admin-nav">⚙ Painel de Controle</a>
+    <a href="#painel" data-sec="painel" class="on"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Radar</a>
+    <a href="#analises" data-sec="analises"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V5h4v15M16 20V8h4v12"/></svg>Estatísticas</a>
+    <a href="#cameras" data-sec="cameras"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3"/></svg>Câmeras</a>
+    <a href="#fontes" data-sec="fontes"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Metodologia</a>
+    <a href="#movimento" data-sec="movimento"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.6 2.4-6 6-6s6 2.4 6 6m.5-5c3.1-.4 5.5 1.5 5.5 5"/></svg>O Movimento</a>
+    <a href="admin.html" class="admin-nav"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 1.2 2-2 2-2-1a8 8 0 0 1-1.5.6L15 21h-3l-.4-2.4a8 8 0 0 1-1.5-.6l-2 1.1-2-2 1.2-2a8 8 0 0 1-.6-1.5L4 13v-3l2.5-.4a8 8 0 0 1 .6-1.5L6 6.2l2-2 2 1.1a8 8 0 0 1 1.5-.6L12 2h3l.5 2.5a8 8 0 0 1 1.5.6l2-1.1 2 2-1.1 2a8 8 0 0 1 .6 1.5L23 10v3l-2.5.4a8 8 0 0 1-1.1 1.6z"/></svg>Painel de Controle</a>
   </div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir demais opções" aria-expanded="false" aria-controls="menuExtra">
     <span></span><span></span><span></span>
@@ -1053,27 +1335,31 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
       <p>Do Trevo da BR-050 (Uberlândia) ao Trevo da BR-040.</p>
     </div>
     <div class="dashboard-atualizacao">
-      <span class="dashboard-relogio" aria-hidden="true">◷</span>
+      <span class="dashboard-relogio" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></span>
       <span><small>Última atualização</small><strong id="dashUltimaAtualizacao">Consultando registros...</strong></span>
       <span class="dashboard-ok" aria-label="Painel atualizado">✓</span>
+    </div>
+    <div class="dashboard-partner">
+      <small>Parceria de conteúdo:</small>
+      <a href="https://www.zapcoro.com.br/" target="_blank" rel="noopener" aria-label="Portal de notícias ZapCoró"><img src="icones/zapcoro-logo.webp" alt="ZapCoró — portal de notícias"></a>
     </div>
   </section>
 
   <section class="dashboard-kpis" aria-label="Indicadores dos últimos sete dias e do mês">
     <article class="dashboard-kpi">
-      <span class="kpi-icone">🚗</span>
+      <span class="kpi-icone"><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 36h48l-3-12a5 5 0 0 0-5-4H19a5 5 0 0 0-5 4z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M8 36v7h7m41-7v7h-7M18 44a5 5 0 1 0 10 0m17 0a5 5 0 1 0 10 0M4 18l4-4m48 4-4-4M30 9V4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M24 20h16" stroke="currentColor" stroke-width="3"/></svg></span>
       <div><strong id="kpiAcidentes7">—</strong><b>Acidentes recentes</b><small>(últimos 7 dias)</small></div>
     </article>
     <article class="dashboard-kpi">
-      <span class="kpi-icone kpi-icone-morte">✚</span>
+      <span class="kpi-icone kpi-icone-morte"><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 54 10 33C-1 20 8 8 20 10c6 1 10 6 12 10 3-5 8-10 15-10 13 0 21 14 7 28z" fill="currentColor"/><path d="M32 23v17m-8.5-8.5h17" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>
       <div><strong id="kpiMortes7">—</strong><b>Vítimas fatais</b><small>(últimos 7 dias)</small></div>
     </article>
     <article class="dashboard-kpi">
-      <span class="kpi-icone">🩹</span>
+      <span class="kpi-icone"><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="13" r="8" fill="currentColor"/><path d="M22 25c-5 4-7 10-7 17l-2 10h11l2-9 8 2 6 11h11L43 34c-2-5-6-8-11-9z" fill="currentColor"/><path d="m30 35 8 5-7 9-8-5z" fill="#fff"/></svg></span>
       <div><strong id="kpiFeridos7">—</strong><b>Feridos</b><small>(últimos 7 dias)</small></div>
     </article>
     <article class="dashboard-kpi">
-      <span class="kpi-icone">▦</span>
+      <span class="kpi-icone"><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="11" width="48" height="43" rx="5" stroke="currentColor" stroke-width="4"/><path d="M8 23h48M20 5v13m24-13v13M19 33h7m8 0h7m8 0h3M19 43h7m8 0h7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
       <div><strong id="kpiAcidentesMes">—</strong><b>Acidentes no mês</b><small id="kpiMesRotulo">(mês atual)</small></div>
     </article>
   </section>
@@ -1120,19 +1406,11 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <p class="sub" id="periodo"></p>
     <p class="radar-ass">Uma iniciativa do <b>Movimento BR-365</b></p>
   </div>
-  <div class="filtros">
-    <label for="mesCal">📅 Mês:</label><input type="month" id="mesCal">
-    <button class="chip" id="verTudo">Ver tudo desde a manifestação</button>
-    <input type="hidden" id="desde">
-    <button class="chip on" data-f="todos">Todos</button>
-    <button class="chip" data-f="mortes">Só com morte</button>
-    <button class="chip" data-f="frontal">Só batida frontal</button>
-  </div>
   <div class="dashboard-grid">
     <div class="caixa caixa-mapa">
       <div class="mapa-cabecalho">
         <div>
-          <h3>📍 Mapa de ocorrências da BR-365</h3>
+          <h3><svg class="heading-ico pin-ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 37S5 21 5 15a15 15 0 1 1 30 0c0 6-15 22-15 22Z" fill="currentColor"/><circle cx="20" cy="15" r="5" fill="#fff"/></svg>Mapa de ocorrências da BR-365</h3>
           <p class="dica">Selecione um marcador para abrir os detalhes da ocorrência, as vítimas e as fontes consultadas.</p>
         </div>
         <div class="mapa-filtros" id="trechosSel">
@@ -1141,40 +1419,53 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
       </div>
     <div id="mapa"></div>
     <div class="legenda">
-      <span><i class="faixa" style="background:var(--conc)"></i>Trecho com pedágio (EPR Triângulo)</span>
-      <span><i class="faixa" style="background:var(--sem)"></i>Trecho sem concessão</span>
-      <span><i class="bola" style="background:var(--morte)"></i>Teve morte</span>
-      <span><i class="bola" style="background:var(--ferido)"></i>Teve ferido</span>
-      <span><i class="bola" style="background:var(--leve)"></i>Sem feridos</span>
-      <span>🚧 Praça de pedágio</span>
-      <span><i class="bola nova"></i>Piscando: os 3 mais recentes</span>
+      <span><i class="bola" style="background:#d71920"></i>Acidente com vítimas</span>
+      <span><i class="bola" style="background:#f2bd00"></i>Acidente sem vítimas</span>
+      <span><i class="bola" style="background:#8b9096"></i>Outras ocorrências</span>
+      <button type="button" class="mapa-ampliar" id="mapaAmpliar"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m0-5 7 7m6-7h5v5m0-5-7 7M3 16v5h5m-5 0 7-7m11 2v5h-5m5 0-7-7"/></svg>Ver mapa ampliado</button>
     </div>
   </div>
 
     <div class="caixa caixa-ultimos" id="caixa-ultimos">
-      <h3>Ocorrências mais recentes</h3>
+      <h3><svg class="heading-ico clock-ico" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 10v11l8 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Últimas ocorrências</h3>
       <p class="dica">Registros em ordem cronológica. Selecione uma ocorrência para consultar os detalhes e as fontes.</p>
       <div class="lista" id="ultimos"></div>
     </div>
   </div>
 
+  <details class="filtros-avancados"><summary>Filtros avançados de ocorrências</summary>
+  <div class="filtros">
+    <label for="mesCal">📅 Mês:</label><input type="month" id="mesCal">
+    <button class="chip" id="verTudo">Ver tudo desde a manifestação</button>
+    <input type="hidden" id="desde">
+    <button class="chip on" data-f="todos">Todos</button>
+    <button class="chip" data-f="mortes">Só com morte</button>
+    <button class="chip" data-f="frontal">Só batida frontal</button>
+  </div>
+  </details>
+
   <nav class="dashboard-atalhos" aria-label="Acesso rápido às áreas do Radar">
-    <a class="dashboard-atalho" href="#analises"><span>▥</span><div><strong>Estatísticas</strong><small>Veja os números e a evolução</small></div></a>
-    <a class="dashboard-atalho" href="#cameras"><span>▣</span><div><strong>Câmeras da rodovia</strong><small>Acompanhe o tráfego</small></div></a>
-    <a class="dashboard-atalho" href="#fontes"><span>ⓘ</span><div><strong>Metodologia</strong><small>Como os dados são coletados</small></div></a>
-    <a class="dashboard-atalho" href="#movimento"><span>♟</span><div><strong>O Movimento</strong><small>Conheça o Movimento BR-365</small></div></a>
+    <a class="dashboard-atalho" href="#analises"><span><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 54V35h10v19M26 54V22h10v32M43 54V10h10v44" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Estatísticas</strong><small>Veja os números e a evolução</small></div></a>
+    <a class="dashboard-atalho" href="#cameras"><span><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="15" width="39" height="34" rx="5" stroke="currentColor" stroke-width="4"/><circle cx="25" cy="32" r="8" stroke="currentColor" stroke-width="4"/><path d="m44 25 14-8v30l-14-8" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></span><div><strong>Câmeras da rodovia</strong><small>Acompanhe o tráfego</small></div></a>
+    <a class="dashboard-atalho" href="#fontes"><span><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="5"/><path d="M32 29v16m0-27h.1" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span><div><strong>Metodologia</strong><small>Como os dados são coletados</small></div></a>
+    <a class="dashboard-atalho" href="#movimento"><span><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="23" cy="20" r="8" fill="currentColor"/><circle cx="44" cy="22" r="7" fill="currentColor"/><path d="M5 52c0-12 7-19 18-19s18 7 18 19m-4-17c10-2 20 5 20 17" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span><div><strong>O Movimento</strong><small>Conheça o Movimento BR-365</small></div></a>
   </nav>
 
   <div class="dashboard-social-grid">
 <section class="caixa alertas-cx" id="alertas" aria-labelledby="alertas-titulo">
     <div class="alertas-in">
-      <div class="alertas-selo">📡 RADAR BR-365</div>
-      <h3 id="alertas-titulo">🔔 Receba alertas de acidentes na BR-365</h3>
-      <p class="alertas-intro">Receba avisos diretamente no celular quando houver um novo acidente, quando o painel do Radar for atualizado ou quando houver novidades na sessão O Movimento. É gratuito e você escolhe quais avisos deseja receber.</p>
-      <div class="alertas-push-panel">
-        <details class="alertas-cadastro-detalhes">
-          <summary><span>🔔 Quero receber alertas</span><small>Abra para preencher seus dados e ativar as notificações</small></summary>
-          <div class="alertas-cadastro-conteudo">
+      <div class="alertas-banner">
+        <div class="alertas-bell" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M18 53c7-7 7-14 7-25a15 15 0 0 1 30 0c0 11 0 18 7 25 2 2 1 6-3 6H21c-4 0-5-4-3-6Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M33 65c1 6 5 9 9 9s8-3 9-9M40 8V3" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></div>
+        <div class="alertas-copy">
+          <h3 id="alertas-titulo">Receba <em>ALERTAS</em><br>no seu celular</h3>
+          <p class="alertas-intro">Seja avisado em tempo real sobre acidentes, atualizações do Radar e notícias do Movimento BR-365.</p>
+        </div>
+        <div class="alertas-cta-separator"></div>
+        <div class="alertas-activate">
+          <div class="alertas-push-panel">
+            <details class="alertas-cadastro-detalhes">
+              <summary><span>Ativar alertas</span><small>No celular</small></summary>
+              <div class="alertas-cadastro-conteudo">
         <form id="formPush" class="form-alertas">
           <label for="pushNome">Seu nome</label>
           <input id="pushNome" name="nome" type="text" maxlength="80" autocomplete="name" placeholder="Nome completo" required>
@@ -1232,29 +1523,29 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
           <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">Preencha seus dados e marque as duas autorizações para se cadastrar.</p>
         </form>
           </div>
-        </details>
+            </details>
+          </div>
+        </div>
       </div>
-      <p class="alertas-nota"><b>Privacidade:</b> o nome, WhatsApp, perfil e preferências ficam na base de contatos autorizada do Radar. O identificador técnico do dispositivo é usado somente para enviar notificações. O serviço é gratuito. <b>Android e computador:</b> permita as notificações no navegador. <b>iPhone:</b> adicione o site à Tela de Início e abra pelo ícone (iOS 16.4 ou superior). Você pode desativar os alertas ou solicitar a exclusão do contato a qualquer momento.</p>
+      <p class="alertas-nota"><b>Privacidade:</b> seus dados são usados somente para administrar os avisos que você autorizou. O serviço é gratuito. Você pode desativar as notificações ou solicitar a exclusão dos seus dados a qualquer momento.</p>
     </div>
   </section>
   <div class="dashboard-comunidade">
     <section class="comunidade-card">
-      <h3>✊ Acompanhe o Movimento BR-365</h3>
-      <p>Informação, mobilização e cobrança por uma rodovia mais segura.</p>
+      <h3>Siga o Movimento BR-365</h3>
+      <p>Acompanhe notícias, atualizações e mobilizações.</p>
       <a class="social-link instagram-link" href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">
-        <span>◎</span><span><b>Instagram</b><small>@movimentobr365</small></span><strong>Seguir ↗</strong>
+        <span><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="8" width="48" height="48" rx="13" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="11" stroke="currentColor" stroke-width="4"/><circle cx="48" cy="17" r="3" fill="currentColor"/></svg></span><span><b>Seguir no Instagram</b><small>@movimentobr365</small></span><strong>Seguir ↗</strong>
       </a>
       <a class="social-link whatsapp-link" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">
-        <span>◉</span><span><b>Grupo no WhatsApp</b><small>Receba informações e participe</small></span><strong>Entrar ↗</strong>
+        <span><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 52 14 40a23 23 0 1 1 9 9z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M24 21c-2 4 3 12 8 16 5 4 10 6 13 3l-5-6-5 3-8-8 3-5z" fill="currentColor"/></svg></span><span><b>Entrar no grupo do WhatsApp</b><small>Receba informações e participe</small></span><strong>Entrar ↗</strong>
       </a>
     </section>
     <section class="comunidade-card zapcoro-card" aria-label="Portal de notícias parceiro">
-      <small>PORTAL DE NOTÍCIAS PARCEIRO</small>
-      <a href="https://www.zapcoro.com.br/" target="_blank" rel="noopener" aria-label="Acessar ZapCoró">
-        <strong>ZapCoró</strong><span>PORTAL DE NOTÍCIAS</span>
+      <small>PARCERIA DE CONTEÚDO · PORTAL DE NOTÍCIAS</small>
+      <a href="https://www.zapcoro.com.br/" target="_blank" rel="noopener" aria-label="Acessar o portal de notícias ZapCoró">
+        <img src="icones/zapcoro-logo.webp" alt="ZapCoró — notícias de Coromandel e região">
       </a>
-      <p>Informação local e cobertura jornalística de Coromandel e região.</p>
-      <a class="zapcoro-visit" href="https://www.zapcoro.com.br/" target="_blank" rel="noopener">Acessar o portal ↗</a>
     </section>
   </div>
   </div>
@@ -1596,7 +1887,7 @@ async function tracadoReal() {
       const g = (w.geometry || []).map(p => [p.lat, p.lon]); if (g.length < 2) return;
       for (let i = 1; i < g.length; i++) {
         const k = kmDe(g[i][0], g[i][1]); if (k == null || k < C.km_inicio || k > C.km_fim) continue;
-        L.polyline([g[i - 1], g[i]], {color: ehConc(k) ? '#F07E13' : '#2F6FB3', weight: 4, opacity: .95}).addTo(mapa); desenhou++;
+        L.polyline([g[i - 1], g[i]], {color: '#f2b900', weight: 6, opacity: .98}).addTo(mapa); desenhou++;
       }
     });
     if (desenhou > 20) linhasAprox.forEach(l => mapa.removeLayer(l));
@@ -1606,7 +1897,7 @@ async function tracadoReal() {
 D.tracado.forEach(seg => {
   let atual = null, ultimoKm = null;
   const fechar = () => { if (atual && atual.pts.length > 1) {
-    const c = atual.tipo === 'concessao' ? '#F07E13' : '#2F6FB3';
+    const c = '#f2b900';
     atual.linha = L.polyline(atual.pts, {color: c, weight: 4, opacity: .9}).addTo(mapa);
     linhasAprox.push(atual.linha);
   }};
@@ -1657,6 +1948,21 @@ function arrumarRotulos() {
   });
 }
 mapa.on('zoomend moveend', () => requestAnimationFrame(arrumarRotulos));
+const mapaAmpliar = document.getElementById('mapaAmpliar');
+mapaAmpliar?.addEventListener('click', () => {
+  const aberto = document.body.classList.toggle('mapa-modal');
+  mapaAmpliar.innerHTML = aberto
+    ? '<svg viewBox="0 0 24 24"><path d="M8 3H3v5m0-5 7 7m6-7h5v5m0-5-7 7M3 16v5h5m-5 0 7-7m11 2v5h-5m5 0-7-7"/></svg>Fechar mapa ampliado'
+    : '<svg viewBox="0 0 24 24"><path d="M8 3H3v5m0-5 7 7m6-7h5v5m0-5-7 7M3 16v5h5m-5 0 7-7m11 2v5h-5m5 0-7-7"/></svg>Ver mapa ampliado';
+  setTimeout(() => { mapa.invalidateSize(); requestAnimationFrame(arrumarRotulos); }, 80);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('mapa-modal')) {
+    document.body.classList.remove('mapa-modal');
+    if (mapaAmpliar) mapaAmpliar.textContent = 'Ver mapa ampliado';
+    setTimeout(() => mapa.invalidateSize(), 80);
+  }
+});
 const marcadores = {};
 
 /* ---------- fontes e redes sociais ---------- */
@@ -1873,8 +2179,10 @@ function desenhar() {
   camada.clearLayers();
   lista.forEach(a => {
     if (a.lat == null) return;
-    const r = a.mortos > 0 ? 8 + Math.min(8, a.mortos * 2.5) : (a.feridos > 0 ? 5 + Math.min(5, a.feridos) : 4);
-    const m = L.circleMarker([a.lat, a.lon], {radius: r, color: '#fff', weight: 2, fillColor: corHex(a), fillOpacity: .92});
+    const descricao = String(a.tipo || '').toLowerCase();
+    const classe = /outra|animal|obst[aá]culo|objeto/.test(descricao) ? 'outra' : ((a.mortos > 0 || a.feridos > 0 || a.vitimas_pendente) ? 'vitimas' : 'sem-vitimas');
+    const pinHtml = `<div class="ocorrencia-pin ${classe}" aria-label="Abrir ocorrência"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 61S8 34 8 23a24 24 0 1 1 48 0C56 34 32 61 32 61Z" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M15 24h14l4 8H12zM36 24h13l4 8H33z"/><path d="M16 32v5m15-5v5m4-5v5m15-5v5"/><circle cx="19" cy="36" r="2.5" fill="#fff"/><circle cx="27" cy="36" r="2.5" fill="#fff"/><circle cx="40" cy="36" r="2.5" fill="#fff"/><circle cx="48" cy="36" r="2.5" fill="#fff"/></g></svg></div>`;
+    const m = L.marker([a.lat, a.lon], {icon: L.divIcon({className: 'ocorrencia-pin-wrap', html: pinHtml, iconSize: [48, 58], iconAnchor: [24, 55]}), keyboard: true, title: 'Abrir detalhes da ocorrência'});
     m.on('click', () => window.abrirResumoAcidente?.(a));
     camada.addLayer(m); marcadores[a.id] = m;
   });
@@ -2152,7 +2460,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=22', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=24', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
