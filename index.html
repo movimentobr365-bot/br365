@@ -37,21 +37,25 @@
   html{scroll-behavior:smooth;scroll-padding-top:64px}
   .selo{display:inline-block;background:var(--amarelo);color:var(--preto);font-weight:900;font-size:12px;letter-spacing:.08em;padding:5px 10px;border-radius:6px;text-transform:uppercase}
 
-  /* Menu claro e acessível: tipografia padrão do sistema e texto escuro para alto contraste. */
+  /* Menu superior compacto: Alertas, Radar e Grupo sempre visíveis. */
   .menu{position:sticky;top:0;z-index:2000;background:var(--menu-bg);display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:3px solid var(--menu-border)}
   .menu .marca{display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;color:var(--menu-text);font-family:inherit;text-decoration:none}
   .menu .marca img{width:30px;height:30px;border-radius:6px}
-  .abas{display:flex;flex:1;min-width:0;align-items:center;justify-content:space-between;gap:3px;overflow:visible}
-  .abas a{display:inline-flex;align-items:center;justify-content:center;min-width:0;color:var(--menu-text);font-family:inherit;text-decoration:none;font-weight:600;font-size:12px;padding:7px 7px;border-radius:7px;white-space:nowrap;transition:background .2s,color .2s}
+  .abas{display:flex;flex:1;min-width:0;align-items:center;justify-content:flex-start;gap:6px;overflow:visible}
+  .abas a{display:inline-flex;align-items:center;justify-content:center;min-width:0;color:var(--menu-text);font-family:inherit;text-decoration:none;font-weight:700;font-size:13px;padding:8px 10px;border-radius:8px;white-space:nowrap;transition:background .2s,color .2s}
   .abas a:hover{background:var(--menu-hover);color:var(--menu-text)}
-  .abas a:focus-visible{outline:3px solid var(--menu-text);outline-offset:2px}
+  .abas a:focus-visible,.menu-toggle:focus-visible,.menu-extra a:focus-visible{outline:3px solid var(--menu-text);outline-offset:2px}
   .abas a.on{background:var(--amarelo);color:var(--preto)}
-  .abas a.seguir{border:2px solid #9A6700;color:#704B00}
   .abas a.zap{background:#25D366;color:#06281a}
-  .abas a.app{border:2px solid #667085;color:#1F2937}
-  /* Ordem principal do menu em todas as telas: Alertas primeiro, Radar em segundo. */
-  .abas a[href="#alertas"]{order:-2}
-  .abas a[data-sec="painel"]{order:-1}
+  .menu-toggle{display:flex;flex:0 0 40px;width:40px;height:38px;align-items:center;justify-content:center;flex-direction:column;gap:5px;border:1px solid var(--menu-border);border-radius:9px;background:#fff;color:var(--menu-text);cursor:pointer}
+  .menu-toggle span{display:block;width:20px;height:2px;border-radius:2px;background:currentColor}
+  .menu-toggle[aria-expanded="true"]{background:var(--menu-hover)}
+  .menu-extra{position:absolute;right:12px;top:calc(100% + 6px);z-index:2200;display:flex;flex-direction:column;gap:3px;min-width:220px;max-width:min(300px,calc(100vw - 24px));padding:8px;background:var(--menu-bg);border:1px solid var(--menu-border);border-radius:12px;box-shadow:0 10px 28px rgba(20,30,40,.2)}
+  .menu-extra[hidden]{display:none}
+  .menu-extra a{display:flex;align-items:center;min-height:40px;padding:9px 12px;border-radius:8px;color:var(--menu-text);font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;white-space:normal}
+  .menu-extra a:hover{background:var(--menu-hover)}
+  .menu-extra a.app{border:1px solid #667085}
+  .menu-extra a.seguir{border:1px solid #9A6700;color:#704B00}
   /* faixa de instalar o app */
   .instalar{position:fixed;left:12px;right:12px;bottom:12px;z-index:3000;max-width:560px;margin:auto;background:var(--preto);color:#fff;border:3px solid var(--amarelo);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:sobe .4s ease-out}
   .instalar[hidden]{display:none}
@@ -319,12 +323,14 @@
   footer{max-width:1200px;margin:auto;padding:0 20px 40px;color:var(--suave);font-size:13px;line-height:1.5}
   .alerta{background:#FFF8D6;border:1px solid #EAD98A;border-radius:12px;padding:10px 14px;font-size:13px;margin-top:10px}
   @media (max-width:760px){
-    /* No celular, todos os atalhos ficam visíveis em duas fileiras, sem rolagem horizontal. */
+    /* No celular, os três atalhos principais e o menu de três linhas ficam sempre visíveis. */
     .menu{gap:5px;padding:6px 7px;background:var(--menu-bg)}
     .menu .marca{flex:0 0 27px;width:27px}
     .menu .marca img{width:26px;height:26px}
-    .abas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;min-width:0;overflow:visible}
-    .abas a{min-width:0;width:100%;min-height:31px;padding:5px 1px;font-size:10px;line-height:1.15;white-space:normal;text-align:center;overflow-wrap:anywhere}
+    .abas{display:flex;flex:1;min-width:0;gap:3px;overflow:visible}
+    .abas a{flex:1;min-width:0;padding:8px 4px;font-size:11px;line-height:1.15;white-space:nowrap;text-align:center}
+    .menu-toggle{flex-basis:36px;width:36px;height:36px}
+    .menu-extra{right:7px;top:calc(100% + 5px);min-width:210px}
     .placar,.grade{grid-template-columns:1fr}
     #mapa{height:420px}
     .nums{grid-template-columns:repeat(2,1fr)}
@@ -533,19 +539,50 @@
 <body>
 <nav class="menu" id="menu">
   <a class="marca" href="#topo" aria-label="Movimento BR-365"><img src="fotos/perfil.jpg" alt=""></a>
-  <div class="abas">
+  <div class="abas" aria-label="Atalhos principais">
     <a href="#alertas" class="zap" aria-label="Alertas">🔔 Alertas</a>
     <a href="#painel" data-sec="painel" aria-label="Radar BR-365">📡 Radar</a>
-    <a href="#cameras" data-sec="cameras">📹 Câmeras</a>
-    <a href="#promessas" data-sec="promessas">📋 Obras</a>
-    <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
-    <a href="#movimento" data-sec="movimento">✊ Movimento</a>
-    <a class="app" href="#" id="abaApp">📲 App</a>
-    <a class="app" href="admin.html">🔐 Gestão</a>
     <a class="zap" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Grupo</a>
-    <a class="seguir" href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">Seguir</a>
+  </div>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir demais opções" aria-expanded="false" aria-controls="menuExtra">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="menu-extra" id="menuExtra" hidden>
+    <a href="#cameras" data-sec="cameras">📹 Câmeras da BR-365</a>
+    <a href="#promessas" data-sec="promessas">📋 Obras e promessas</a>
+    <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
+    <a href="#movimento" data-sec="movimento">✊ Nossa luta</a>
+    <a class="app" href="#" id="abaApp">📲 Instalar aplicativo</a>
+    <a class="app" href="admin.html">🔐 Gestão do Radar</a>
+    <a class="seguir" href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">📷 Seguir no Instagram</a>
   </div>
 </nav>
+<script id="menuCompacto">
+(() => {
+  const nav = document.getElementById('menu');
+  const toggle = document.getElementById('menuToggle');
+  const extra = document.getElementById('menuExtra');
+  if (!nav || !toggle || !extra) return;
+  const fechar = () => {
+    extra.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Abrir demais opções');
+  };
+  toggle.addEventListener('click', () => {
+    const abrir = extra.hidden;
+    extra.hidden = !abrir;
+    toggle.setAttribute('aria-expanded', String(abrir));
+    toggle.setAttribute('aria-label', abrir ? 'Fechar demais opções' : 'Abrir demais opções');
+  });
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target)) fechar();
+    if (event.target.closest('#menuExtra a')) fechar();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') fechar();
+  });
+})();
+</script>
 
 <section class="hero" id="topo">
   <div class="hero-in">
@@ -1507,7 +1544,7 @@ tracadoReal();
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), {threshold: .12});
   document.querySelectorAll('.revela').forEach(el => io.observe(el));
   // aba acesa conforme a parte da página
-  const abas = [...document.querySelectorAll('.abas a[data-sec]')];
+  const abas = [...document.querySelectorAll('.abas a[data-sec], .menu-extra a[data-sec]')];
   const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting)
     abas.forEach(a => a.classList.toggle('on', a.dataset.sec === e.target.id)); }), {rootMargin: '-45% 0px -50% 0px'});
   ['painel', 'cameras', 'promessas', 'manifesto', 'movimento'].forEach(id => io2.observe(document.getElementById(id)));
