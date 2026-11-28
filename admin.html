@@ -33,6 +33,11 @@
   .prefs span{display:inline-flex;padding:4px 7px;border-radius:7px;background:#f1f3f5;color:#3e4854;font-size:10px;font-weight:800}
   .prefs span.yes{background:#e8f5ed;color:#17633c}
   .contact-meta{color:#515b67;font-size:12px;line-height:1.45}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap;min-width:190px}
+  .row-actions button{border:0;border-radius:8px;padding:7px 9px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+  .stop-alerts{background:#fff3d6;color:#765610}
+  .delete-contact{background:#fde9e8;color:#9b2520}
+  .row-actions button:disabled{opacity:.55;cursor:wait}
   th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   th{background:#fafafa;color:#606772;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
   td{font-size:13px}
@@ -113,8 +118,8 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Cadastro</th><th>Nome</th><th>WhatsApp</th><th>Perfil</th><th>Identificação</th><th>Empresa / Organização</th><th>Tipo / Atividade</th><th>Preferências</th><th>Status do cadastro</th><th>Descadastrado em</th></tr></thead>
-          <tbody id="contactsBody"><tr><td colspan="10" class="empty">Carregando contatos…</td></tr></tbody>
+          <thead><tr><th>Cadastro</th><th>Nome</th><th>WhatsApp</th><th>Perfil</th><th>Identificação</th><th>Empresa / Organização</th><th>Tipo / Atividade</th><th>Preferências</th><th>Status do cadastro</th><th>Descadastrado em</th><th>Ações</th></tr></thead>
+          <tbody id="contactsBody"><tr><td colspan="11" class="empty">Carregando contatos…</td></tr></tbody>
         </table>
       </div>
       <div class="empty" id="empty" hidden>Nenhum contato autorizado encontrado.</div>
@@ -126,7 +131,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getFirestore, doc, getDoc, collection, getDocs, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDIBf6TH4OZPGaOQqVhfOxu--u41QAy7Wc",
@@ -257,6 +262,10 @@ function render() {
       '<td>' + prefHtml + '</td>' +
       '<td>' + status + '</td>' +
       '<td>' + escapeHtml(formatDate(row.unsubscribedAt)) + '</td>' +
+      '<td><div class="row-actions">' +
+        (row.status === 'descadastrado' ? '<span class="status off">Alertas interrompidos</span>' : '<button class="stop-alerts" type="button" data-action="stop" data-uid="' + escapeHtml(row.uid) + '">Interromper alertas</button>') +
+        '<button class="delete-contact" type="button" data-action="delete" data-uid="' + escapeHtml(row.uid) + '">Excluir contato</button>' +
+      '</div></td>' +
       '</tr>';
   }).join('');
   document.getElementById('empty').hidden = visible.length !== 0;
@@ -310,6 +319,44 @@ async function loadContacts() {
     document.getElementById('reload').disabled = false;
   }
 }
+
+tableBody.addEventListener('click', async event => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const uid = button.dataset.uid;
+  const row = rows.find(item => item.uid === uid);
+  if (!row) return;
+  if (button.dataset.action === 'stop') {
+    if (!confirm('Interromper todos os alertas deste contato? O cadastro será mantido no histórico como descadastrado.')) return;
+    button.disabled = true;
+    try {
+      await updateDoc(doc(db, 'contacts', uid), {
+        status: 'descadastrado', pushConsent: false,
+        unsubscribedAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      await deleteDoc(doc(db, 'pushSubscriptions', uid));
+      await loadContacts();
+      alert('Alertas interrompidos. O contato foi mantido no histórico.');
+    } catch (error) {
+      console.error('Falha ao interromper alertas:', error);
+      alert('Não foi possível interromper os alertas. Verifique as regras do Firestore e tente novamente.');
+      button.disabled = false;
+    }
+  } else if (button.dataset.action === 'delete') {
+    if (!confirm('EXCLUIR DEFINITIVAMENTE este contato e sua inscrição de alertas? Esta ação não pode ser desfeita.')) return;
+    button.disabled = true;
+    try {
+      await deleteDoc(doc(db, 'pushSubscriptions', uid));
+      await deleteDoc(doc(db, 'contacts', uid));
+      await loadContacts();
+      alert('Contato excluído da base.');
+    } catch (error) {
+      console.error('Falha ao excluir contato:', error);
+      alert('Não foi possível excluir o contato. Verifique as regras do Firestore e tente novamente.');
+      button.disabled = false;
+    }
+  }
+});
 
 document.getElementById('reload').addEventListener('click', loadContacts);
 filter.addEventListener('input', render);
