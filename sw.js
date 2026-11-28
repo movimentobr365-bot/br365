@@ -16,14 +16,16 @@ const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
   const data = payload.data || {};
   const title = data.title || '🚨 Novo acidente na BR-365';
+  const body = data.body || 'Um novo acidente foi registrado na BR-365.';
   const options = {
-    body: data.body || 'Um novo acidente foi registrado. Toque para conferir os detalhes.',
+    body,
     icon: 'icones/icone-192.png',
     badge: 'icones/icone-192.png',
     tag: data.tag || ('radar-br365-' + (data.id || Date.now())),
     renotify: false,
     data: {
-      url: data.url || (data.id ? 'https://www.movimentobr365.com.br/?acidente=' + encodeURIComponent(String(data.id)) + '#resumo-acidente' : 'https://www.movimentobr365.com.br/#painel'),
+      title,
+      body,
       accidentId: data.id || ''
     }
   };
@@ -32,7 +34,13 @@ messaging.onBackgroundMessage((payload) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = event.notification.data?.url || 'https://www.movimentobr365.com.br/#painel';
+  const info = event.notification.data || {};
+  const targetUrl = new URL('https://www.movimentobr365.com.br/');
+  targetUrl.searchParams.set('aviso', '1');
+  if (info.title) targetUrl.searchParams.set('titulo', info.title);
+  if (info.body) targetUrl.searchParams.set('mensagem', info.body);
+  if (info.accidentId) targetUrl.searchParams.set('acidente', String(info.accidentId));
+  const target = targetUrl.toString();
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const existing = windows.find(client => {
@@ -57,7 +65,7 @@ self.addEventListener('notificationclick', (event) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v45';
+const CACHE = 'br365-v46';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
