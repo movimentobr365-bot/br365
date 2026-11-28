@@ -3142,7 +3142,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=46', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=47', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
@@ -3248,7 +3248,7 @@ tracadoReal();
 })();
 </script>
 
-<script id="radarPushModule" type="module" src="push.js?v=20"></script>
+<script id="radarPushModule" type="module" src="push.js?v=21"></script>
 
 <div id="resumoAcidenteModal" class="resumo-acidente-backdrop" hidden>
   <section class="resumo-acidente-card" role="dialog" aria-modal="true" aria-labelledby="resumoAcidenteTitulo">
@@ -3395,7 +3395,6 @@ tracadoReal();
   ver.addEventListener('click', abrirOcorrencia);
   fechar.addEventListener('click', limparAviso);
   dispensar.addEventListener('click', limparAviso);
-  modal.addEventListener('click', event => { if (event.target === modal) limparAviso(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) limparAviso(); });
   modal.hidden = false;
   document.body.classList.add('resumo-acidente-aberto');
