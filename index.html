@@ -1474,7 +1474,11 @@ tracadoReal();
 
 /* ---------- app no celular ---------- */
 (() => {
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js?v=15', { updateViaCache: 'none' })
+      .then(registration => registration.update().catch(() => {}))
+      .catch(() => {});
+  }
   const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const faixa = document.getElementById('instalar'), ajuda = document.getElementById('ajudaInstalar');
@@ -1577,6 +1581,6 @@ tracadoReal();
 })();
 </script>
 
-<script id="radarPushModule" type="module" src="push.js?v=12"></script>
+<script id="radarPushModule" type="module" src="push.js?v=13"></script>
 </body>
 </html>
