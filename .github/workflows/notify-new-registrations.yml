@@ -109,7 +109,11 @@ jobs:
 
             if (!adminSent) {
               try {
-                const id = await messaging.send({ fid: adminFid, data: adminMessage });
+                const id = await messaging.send({
+                  fid: adminFid,
+                  notification: { title: adminMessage.title, body: adminMessage.body },
+                  data: adminMessage
+                });
                 adminSent = true;
                 console.log('Aviso de novo cadastro aceito para administrador:', person.uid, id);
               } catch (error) {
@@ -119,7 +123,11 @@ jobs:
 
             if (!welcomeSent) {
               try {
-                const id = await messaging.send({ fid: subscription.fid, data: welcomeMessage });
+                const id = await messaging.send({
+                  fid: subscription.fid,
+                  notification: { title: welcomeMessage.title, body: welcomeMessage.body },
+                  data: welcomeMessage
+                });
                 welcomeSent = true;
                 console.log('Boas-vindas aceitas pelo Firebase:', person.uid, id);
               } catch (error) {
