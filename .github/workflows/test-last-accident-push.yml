@@ -1,4 +1,4 @@
-name: RADAR BR-365 · Teste com último acidente registrado
+name: RADAR BR-365 · Teste de notificação nos aparelhos cadastrados
 
 on:
   push:
@@ -10,14 +10,14 @@ permissions:
   contents: read
 
 jobs:
-  send-last-accident-test:
+  send-test-to-registered-devices:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-save firebase-admin
-      - name: Enviar último registro ao administrador (marcado como teste)
+      - name: Enviar teste somente aos aparelhos cadastrados com consentimento
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           GITHUB_RUN_ID: ${{ github.run_id }}
@@ -31,20 +31,43 @@ jobs:
           if (!raw) throw new Error('Segredo FIREBASE_SERVICE_ACCOUNT_JSON não configurado.');
           const app = initializeApp({ credential: cert(JSON.parse(raw)) });
           const db = getFirestore(app);
-          const settings = await db.collection('adminSettings').doc('primary').get();
-          const admin = settings.data();
-          if (!settings.exists || !admin?.fid) throw new Error('FID do dispositivo administrador não encontrado.');
+          const [settingsSnap, subscriptionsSnap] = await Promise.all([
+            db.collection('adminSettings').doc('primary').get(),
+            db.collection('pushSubscriptions').get()
+          ]);
 
-          const title = '🧪 TESTE · Último acidente registrado na BR-365';
-          const body = 'Patrocínio · km 482 · 26/11/2026 às 12h04. Colisão traseira entre ônibus escolar e caminhão. Duas pessoas receberam atendimento. O motorista do ônibus teve fratura na perna; uma mulher também foi atendida. Sem interdição das pistas. Esta é uma notificação de TESTE baseada em ocorrência já registrada — não é um novo acidente.';
-          const id = 'teste-ultimo-acidente-' + process.env.GITHUB_RUN_ID;
-          const messageId = await getMessaging(app).send({
-            fid: admin.fid,
-            data: {
-              title, body, id: 'epr-153708', tag: id,
-              url: 'https://www.movimentobr365.com.br/?acidente=epr-153708#resumo-acidente'
+          const targets = new Map();
+          for (const doc of subscriptionsSnap.docs) {
+            const sub = doc.data();
+            if (sub?.fid && sub.platform === 'web' && sub.pushConsent === true) {
+              targets.set(sub.fid, { fid: sub.fid, uid: doc.id });
             }
-          });
-          console.log('FCM_ACCEPTED_ADMIN_ONLY:', messageId);
-          console.log('Somente administrador; nenhum assinante notificado; base pública não alterada.');
+          }
+          const adminFid = settingsSnap.data()?.fid;
+          if (adminFid) targets.set(adminFid, { fid: adminFid, uid: 'admin' });
+          if (targets.size === 0) throw new Error('Nenhum aparelho de teste com FID e consentimento foi encontrado.');
+
+          const title = '🧪 TESTE · Radar BR-365';
+          const body = 'Esta é uma notificação de TESTE do Radar BR-365. Não é um alerta real de acidente.';
+          const id = 'teste-aparelhos-' + process.env.GITHUB_RUN_ID;
+          const messaging = getMessaging(app);
+          let sent = 0;
+          for (const target of targets.values()) {
+            try {
+              const messageId = await messaging.send({
+                fid: target.fid,
+                notification: { title, body },
+                data: {
+                  title, body, id, tag: id,
+                  url: 'https://www.movimentobr365.com.br/'
+                }
+              });
+              sent++;
+              console.log('FCM_ACCEPTED_TEST_DEVICE:', target.uid, messageId);
+            } catch (error) {
+              console.error('FCM_TEST_DEVICE_FAILED:', target.uid, error.code || error.message);
+            }
+          }
+          console.log('TEST_TARGETS:', targets.size, 'FCM_ACCEPTED:', sent);
+          if (sent === 0) throw new Error('O Firebase não aceitou o envio para nenhum aparelho.');
           NODE
