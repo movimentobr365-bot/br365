@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Movimento BR-365 | Segurança Viária, Mobilização e Radar</title>
+<title>Radar BR-365 · Painel de Acidentes | Movimento BR-365</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#172832">
+<meta name="theme-color" content="#E9ECEF">
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Movimento BR-365">
+<meta name="apple-mobile-web-app-title" content="Radar BR-365">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="Movimento BR-365: mobilização regional pela segurança viária, com Radar independente de acidentes, câmeras, dados, obras e compromissos da rodovia. Duplicação já!">
-<meta property="og:title" content="Movimento BR-365 | Segurança Viária e Radar">
-<meta property="og:description" content="Informação, transparência e mobilização por uma BR-365 mais segura. Acompanhe o Radar independente de acidentes e a cobrança por melhorias.">
+<meta name="description" content="Radar BR-365, o Painel de Acidentes: mapeamento das ocorrências na BR-365 de Uberlândia até a BR-040, km por km. Uma iniciativa do Movimento BR-365. Duplicação já!">
+<meta property="og:title" content="Radar BR-365 · Painel de Acidentes">
+<meta property="og:description" content="Mapeamento de ocorrências na BR-365, de Uberlândia até a BR-040, atualizado várias vezes por dia. Uma iniciativa do Movimento BR-365.">
 <meta property="og:image" content="https://www.movimentobr365.com.br/fotos/radar-og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://www.movimentobr365.com.br/">
@@ -372,8 +372,7 @@
     main#painel>.radar-marca{order:-4;margin-top:14px;padding:12px 14px;gap:12px;border-radius:14px}
     main#painel>.painel-cab{order:-3}
     main#painel>.filtros{order:-2}
-    main#painel>.caixa-mapa{order:0}
-    main#painel>.caixa-ultimos{order:0}
+    main#painel>.caixa-mapa,main#painel>.caixa-ultimos{order:-1}
     #cameras .cams{grid-template-columns:1fr 1fr;gap:8px}
     #cameras .cam{border-width:2px}
     #cameras .cam figcaption{font-size:11px;padding:5px 7px}
@@ -706,410 +705,15 @@
     .radar-transparencia-grid{grid-template-columns:1fr 1fr}
   }
 
-
-  /* =========================================================
-     REDESIGN MOVIMENTO BR-365 · OBSERVATÓRIO RODOVIÁRIO PREMIUM
-     Mantém IDs, formulários, dados e scripts originais do portal.
-     ========================================================= */
-  :root{
-    --ink:#172832;
-    --ink-2:#203641;
-    --slate:#53616B;
-    --muted:#74818A;
-    --paper:#F3F6F7;
-    --paper-2:#E9EEF0;
-    --line:#D8E0E4;
-    --gold:#F2C744;
-    --green:#3E9B6D;
-    --red:#C83D49;
-    --menu-bg:#FFFFFF;
-    --menu-text:#172832;
-    --menu-hover:#EEF3F4;
-    --menu-border:#D8E0E4;
-    --amarelo:#F2C744;
-    --painel-claro:#1B303B;
-    --painel-texto:#F4F7F8;
-    --painel-suave:#C0CCD1;
-    --painel-borda:#344B56;
-  }
-  html{scroll-padding-top:82px}
-  body{background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
-  a{transition:color .18s ease,background .18s ease,border-color .18s ease}
-  button{font-family:inherit}
-  :focus-visible{outline:3px solid rgba(242,199,68,.85);outline-offset:3px}
-
-  /* Navegação */
-  .menu{
-    min-height:72px;padding:9px max(18px,calc((100vw - 1240px)/2));
-    gap:20px;background:rgba(255,255,255,.96);border:0;border-bottom:1px solid #DDE4E7;
-    box-shadow:0 5px 22px rgba(18,39,49,.055);backdrop-filter:blur(14px)
-  }
-  .menu .marca{flex:0 0 auto;width:auto;gap:11px;justify-content:flex-start;color:var(--ink);font-size:13px;font-weight:950;letter-spacing:.025em;white-space:nowrap}
-  .menu .marca img{width:43px;height:43px;border-radius:11px;object-fit:cover;box-shadow:0 2px 8px rgba(23,40,50,.12)}
-  .menu .marca span{display:block;font-size:13px;line-height:1.1}
-  .menu .marca small{display:block;margin-top:5px;color:#78858C;font-size:8px;letter-spacing:1.05px;font-weight:850}
-  .abas{justify-content:flex-end;gap:3px}
-  .abas a{font-size:12px;font-weight:750;padding:9px 11px;border-radius:8px;color:#50606A}
-  .abas a:hover{background:#F0F4F5;color:var(--ink)}
-  .abas a.on{background:#FFF5D1;color:#664D00;box-shadow:inset 0 0 0 1px #EAD17A}
-  .abas a.zap{background:#EDF7F0;color:#216A43}
-  .abas a.zap:hover{background:#DFF0E5}
-  .menu-toggle{border:1px solid #D6E0E4;border-radius:10px;background:#fff;color:var(--ink)}
-  .menu-toggle:hover{background:#F1F5F6}
-  .menu-extra{background:#fff;border:1px solid #DCE4E7;border-radius:13px;box-shadow:0 16px 36px rgba(18,39,49,.16)}
-  .menu-extra a{color:var(--ink);border-radius:8px}
-  .menu-extra a:hover{background:#F0F4F5}
-  .menu-extra a.seguir{color:#216A43;border-color:#D2E9D9}
-
-  /* Abertura editorial com foto real do movimento */
-  .hero{background:linear-gradient(135deg,#F7F9FA 0%,#EAF0F2 100%);color:var(--ink);border-bottom:1px solid #D8E1E5;overflow:hidden}
-  .hero::after{right:-100px;bottom:-145px;width:500px;height:430px;background:var(--gold);opacity:.10;clip-path:polygon(50% 0,100% 100%,0 100%)}
-  .hero-in{max-width:1240px;padding:52px 24px 54px;gap:clamp(32px,5vw,64px)}
-  .hero-txt{flex:1.1;min-width:0}
-  .hero-kicker{display:inline-flex;align-items:center;background:#fff;color:#53616B;border:1px solid #D8E1E5;border-left:4px solid var(--gold);border-radius:6px;padding:7px 11px;font-size:10px;letter-spacing:.1em}
-  .hero .grito{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:19px 0 17px;font-size:clamp(58px,6.4vw,86px);font-weight:950;line-height:.91;letter-spacing:-.07em;color:#172832;text-shadow:none}
-  .hero .grito>span{display:block;color:#172832;text-shadow:none}
-  .hero .grito em{display:inline-block;width:max-content;max-width:100%;padding:6px 15px 10px;background:var(--gold);border-bottom:5px solid #C9A52B;border-radius:5px;color:#172832;font-style:normal;font-size:1.04em;font-weight:950;line-height:.91;letter-spacing:-.055em;text-align:left;animation:none;text-shadow:none;-webkit-text-stroke:0}
-  .hero-sub{max-width:600px;margin:0 0 20px;color:#4D5D66;font-size:clamp(16px,1.65vw,19px);line-height:1.62}
-  .hero-foto{order:2;flex:0 1 470px;width:clamp(300px,40vw,470px);aspect-ratio:1.18/1;margin:0;border:7px solid #fff;border-radius:17px;overflow:hidden;background:#DDE5E8;box-shadow:0 18px 45px rgba(18,39,49,.15),0 0 0 1px #D6E0E4}
-  .hero-foto>img:first-child{width:100%;height:100%;object-fit:cover;object-position:50% 32%;border-radius:9px;display:block}
-  .hero-foto .luz,.hero-foto .etiqueta,.hero-selo{display:none}
-  .hero-foto figcaption{left:0;right:0;bottom:0;padding:34px 15px 13px;font-size:11px;line-height:1.45;text-align:left;color:#fff;background:linear-gradient(transparent,rgba(9,22,29,.88));border-radius:0 0 9px 9px}
-  .hero-foto figcaption b{color:#FFE27C;font-size:14px}
-  .contadores{gap:9px;margin:18px 0 0}
-  .cont{min-width:112px;padding:11px 15px;background:#fff;border:1px solid #D8E1E5;border-radius:11px;box-shadow:0 4px 14px rgba(18,39,49,.045);color:var(--ink)}
-  .cont b{font-size:clamp(29px,3.5vw,42px);font-weight:900;letter-spacing:-.045em}
-  .cont span{color:#687780;font-size:10px;letter-spacing:.065em;font-weight:800}
-  .cont.morte{background:#fff;border:1px solid #E8C6C9;border-left:5px solid var(--red);box-shadow:0 4px 14px rgba(200,61,73,.07)}
-  .cont.morte b{color:var(--red)}
-  .cont.morte span{color:#77484D}
-  .hero-nota{color:#728089;font-size:11px;margin:9px 0 17px}
-  .hero-bts{gap:9px}
-  .hero-bts .bt{padding:12px 16px;font-size:12px;border-radius:8px;box-shadow:none}
-  .bt.am{background:var(--ink);color:#fff}
-  .bt.am:hover{background:#294451}
-  .bt.cl{border:1px solid #BCC9CF;color:#2D414B;background:#fff}
-  .bt.zap{background:#EAF6EE;color:#206A43}
-  .letreiro{background:#172B35;color:#F5D36A;border:0;border-top:1px solid #30444E;border-bottom:1px solid #30444E}
-  .letreiro div{padding:10px 0;font-size:11px;letter-spacing:.1em}
-
-  /* RADAR: bloco escuro de monitoramento, com cartões de dados bem delimitados */
-  main#painel{
-    max-width:none;width:100%;margin:0;
-    padding:32px max(16px,calc((100vw - 1200px)/2)) 48px;
-    background:#132630;color:#F3F7F8
-  }
-  main#painel>.radar-marca{
-    margin:0 0 12px;background:linear-gradient(110deg,#1C3540,#172B35);color:#F5F8F9;
-    border:1px solid #344C57;border-left:5px solid #55B77D;border-bottom:4px solid var(--gold);
-    border-radius:13px;padding:19px 22px;box-shadow:0 12px 28px rgba(0,0,0,.13)
-  }
-  .radar-nome{color:#F7FAFB;font-size:clamp(30px,4vw,44px);letter-spacing:-.045em}
-  .radar-sub{color:#F3D36E;font-size:14px;letter-spacing:.12em}
-  .radar-desc{color:#C3D0D5;font-size:12px;text-transform:none;letter-spacing:0;line-height:1.45}
-  .radar-ic{color:#74D09A}
-  .radar-transparencia{background:#1B303A;border:1px solid #344A55;border-radius:13px;box-shadow:none;padding:15px 17px}
-  .radar-independente{color:#9BE0B5}
-  .radar-independente i{background:#6BC78B;box-shadow:0 0 0 3px rgba(107,199,139,.15)}
-  .radar-atualizacao{color:#C6D1D5}
-  .radar-transparencia-item{background:#142933;border-color:#344A55}
-  .radar-transparencia-item strong{color:#F4F7F8}
-  .radar-transparencia-item span{color:#B7C5CB}
-  .radar-transparencia-item.radar-total strong{color:#F5D36A}
-  .radar-transparencia-nota{color:#B7C5CB}
-  .radar-transparencia-nota b{color:#F2F6F7}
-  .painel-cab{padding:13px 2px 9px}
-  .painel-cab .sub{color:#E2E9EC;font-size:14px;line-height:1.55}
-  .painel-cab .sub b{color:#fff}
-  .radar-ass{color:#AFC0C7;font-size:11px}
-  .radar-ass b{color:#F5D36A}
-  .filtros{gap:7px;margin:12px 0}
-  .filtros label{color:#C3D0D5;font-size:12px;font-weight:800}
-  .filtros input[type=month]{border:1px solid #52636C;border-radius:8px}
-  .filtros .chip{border:1px solid #52636C;background:#203640;color:#E8EFF2;border-radius:8px;padding:8px 12px;font-size:12px}
-  .filtros .chip:hover{border-color:#E6C95F}
-  .filtros .chip.on{background:#F3D36A;color:#172832;border-color:#F3D36A;box-shadow:none}
-  #trechosSel{margin-top:7px}
-  .caixa{border:1px solid #DDE5E8;border-radius:13px;box-shadow:0 8px 23px rgba(7,23,30,.07);background:#fff}
-  .caixa h3{padding:17px 20px 5px;font-size:16px;font-weight:850;letter-spacing:-.02em;color:#172832}
-  .caixa .dica{padding:0 20px 13px;color:#64737B;font-size:12px;line-height:1.5}
-  .caixa-mapa{background:#fff;border-color:#DDE5E8;box-shadow:0 8px 23px rgba(0,0,0,.12)}
-  .caixa-mapa h3{color:#172832;padding-top:18px}
-  .caixa-mapa .dica{color:#64737B}
-  #mapa{height:520px;border-top:1px solid #E1E7EA;border-bottom:1px solid #E1E7EA}
-  .fundo-mapa{filter:none}
-  .legenda{color:#52636B;font-size:11px;gap:11px;padding:12px 18px 16px}
-  .caixa-ultimos{margin:12px 0 14px;background:#fff;border:1px solid #DDE5E8}
-  .caixa-ultimos h3{padding-top:17px;color:#172832}
-  .caixa-ultimos .dica{color:#64737B}
-  .lista{max-height:420px}
-  .ultimos-destaque{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;padding:12px 16px;background:#FFF8DF;border-bottom:1px solid #EADCA6}
-  .ultimos-destaque .ud-label{grid-column:1/-1;font-size:9px;font-weight:900;letter-spacing:.12em;color:#806313}
-  .ultimos-destaque strong{font-size:19px;line-height:1.1;color:#172832;font-weight:950;font-variant-numeric:tabular-nums}
-  .ultimos-destaque span:last-child{font-size:12px;font-weight:750;color:#52636B}
-  .ultimos-itens{background:#fff}
-  .item{padding:12px 16px;border-top:1px solid #E9EEF0;transition:background .15s;align-items:flex-start;color:#243640}
-  .item:hover{background:#F2F6F7}
-  .item .k{color:#243C47}
-  .item small{color:#74828A;display:block;margin-top:4px;line-height:1.5}
-  .item-data{display:inline-flex;align-items:center;gap:4px;background:#EEF3F5;color:#253B46;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums;margin:0 0 4px}
-  .placar{gap:12px;margin-top:18px}
-  .lado{border:1px solid #3C5560;border-left:4px solid var(--conc);border-radius:13px;background:#1C333E;color:#F0F5F7;padding:17px}
-  .lado.sem{border-left-color:#72A9D8;background:#1C333E}
-  .lado h2{color:#F4F7F8;font-size:16px}
-  .lado .tag{color:#BECBD0;font-size:11px}
-  .nums{gap:7px}
-  .num{background:#243B46;border:1px solid #3B535E;border-radius:9px;padding:10px 6px}
-  .num b{font-size:clamp(22px,2.6vw,33px);color:#F4F7F8}
-  .num span{color:#C0CDD2;font-size:10px}
-  .num.m b{color:#FF8B91}
-  .por10{color:#E1E9EC;font-size:12px}
-  #cameras,#analises{border-radius:13px}
-  #cameras{scroll-margin-top:82px}
-  #cameras .cam{background:#192D37;border:1px solid #DCE4E7;border-radius:11px;box-shadow:0 4px 14px rgba(18,39,49,.06)}
-  #cameras .cam figcaption{color:#E6EEF1;padding:10px 12px;font-size:11px}
-  #cameras .cam figcaption b{color:#F5D36A}
-  #cameras .cam figcaption small{color:#C2CED2}
-  #cameras .cam-aviso{padding:0 18px 16px;color:#66757D;font-size:11px}
-  #cameras .cam-aviso a{color:#2F6E8A;font-weight:800}
-  .an-abas{border-color:#E6ECEF}
-  .an-bt{background:#F4F7F8;border:1px solid #DDE5E8;color:#344751;border-radius:8px;font-size:11px}
-  .an-bt.on{background:#1B303A;color:#F5D36A;border-color:#1B303A}
-  .an-pane>.caixa,.an-pane>.grade>.caixa{background:#fff}
-  .an-pane table{color:#243640}
-  .an-pane td,.an-pane th{border-color:#E7ECEF}
-  .an-pane th{color:#66757D}
-  .perfil-g .pf-col{border:1px solid #E0E7EA;border-radius:11px;background:#F8FAFB}
-  .datas{background:#fff}
-  .alertas-cx{border:1px solid #DCE4E7;border-top:4px solid var(--gold);background:#fff;box-shadow:0 8px 23px rgba(7,23,30,.07)}
-  .alertas-in{padding:20px}
-  .alertas-selo{background:#EDF3F4;color:#26414C;border:1px solid #D5E0E4;border-left:4px solid var(--gold);letter-spacing:.1em}
-  .alertas-cx h3{color:#172832;font-size:21px}
-  .alertas-intro{color:#5B6A72!important;font-size:13px}
-  .alertas-push-panel{background:#F5F8F9;border:1px solid #E0E7EA;border-radius:11px}
-  .alertas-cadastro-detalhes{border-color:#DCE4E7}
-  .alertas-cadastro-detalhes>summary{color:#172832}
-  .alertas-cta{border-radius:8px}
-
-  /* Obras, compromissos e cronograma */
-  #promessas{background:#EDF2F4;padding:36px 0 44px;scroll-margin-top:82px}
-  .pm-in{max-width:1200px;padding:0 20px}
-  #promessas .pm-marca{
-    background:linear-gradient(115deg,#172832,#263E49);color:#F4F7F8;
-    border:1px solid #334A55;border-left:5px solid var(--gold);border-bottom:0;
-    border-radius:14px;padding:23px 25px;box-shadow:0 10px 25px rgba(18,39,49,.10)
-  }
-  #promessas .pm-marca small{color:#F5D36A;font-size:10px;letter-spacing:.13em}
-  #promessas .pm-marca h1{font-size:clamp(25px,3.7vw,37px);letter-spacing:-.045em}
-  #promessas .pm-marca p{color:#C4D0D5;max-width:720px;line-height:1.55}
-  #promessas .pm-resumo{gap:9px;margin:14px 0}
-  #promessas .pm-r{border:1px solid #D8E1E5;border-top:3px solid #86959D;border-radius:10px;box-shadow:0 4px 12px rgba(18,39,49,.035)}
-  #promessas .pm-r.pm-ok{border-top-color:#399B6A}
-  #promessas .pm-r.pm-and{border-top-color:#4386B9}
-  #promessas .pm-r.pm-atr{border-top-color:#D69A28}
-  #promessas .pm-r.pm-nao{border-top-color:#C83D49}
-  #promessas .pm-rel{background:#1C303A;color:#F2F6F7;border:1px solid #314852;border-radius:12px}
-  #promessas .pm-rel h3{color:#F5D36A}
-  #promessas .pm-rel .pm-n{font-size:38px}
-  #promessas .pm-rel .pm-n small,#promessas .pm-rel p{color:#C4D0D5}
-  #promessas .pm-rel.pm-sem{background:#3C2429;border-color:#89515A}
-  #promessas .pm-rel.pm-sem h3{color:#FFB8BC}
-  #promessas .pm-card{border:1px solid #DCE4E7;border-left:4px solid #75858E;border-radius:11px;padding:17px 18px;box-shadow:0 3px 12px rgba(18,39,49,.035)}
-  #promessas .pm-card.pm-ok{border-left-color:#399B6A}
-  #promessas .pm-card.pm-and{border-left-color:#4386B9}
-  #promessas .pm-card.pm-atr{border-left-color:#D69A28}
-  #promessas .pm-card.pm-nao{border-left-color:#C83D49}
-  #promessas .pm-card h4{color:#1B303A;font-size:16px}
-  #promessas .pm-card p{color:#4D5D66;font-size:13px;line-height:1.6}
-  #promessas .pm-data{color:#243A45}
-  #promessas .pm-fonte{color:#78868D}
-  #promessas .pm-fonte a{color:#276C91;font-weight:750}
-
-  /* Manifesto e história: tom editorial, com imagens reais do acervo */
-  .manifesto{background:#142630;color:#F2F6F7;background-image:radial-gradient(circle at 85% 5%,rgba(242,199,68,.10),transparent 38%)}
-  .mf-in{max-width:1120px;padding:50px 24px 56px}
-  .mf-cab{gap:14px;margin-bottom:22px}
-  .tri{color:#F2C744;font-size:49px}
-  .mf-cab small{color:#F4D36D;font-size:10px;letter-spacing:.13em}
-  .mf-cab h2{color:#F7FAFB;font-size:clamp(27px,3.5vw,38px);letter-spacing:-.045em;text-transform:none}
-  .mf-corpo p{color:#C8D4D8;font-size:15px;line-height:1.75}
-  .mf-corpo b{color:#fff}
-  .mf-abre{color:#F4F7F8!important;border-left:4px solid var(--gold);padding-left:17px;font-size:clamp(17px,1.8vw,20px)!important}
-  .mf-vivo{color:#F5D36A!important}
-  .principios{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:24px 0}
-  .pr{background:#1D333E;border:1px solid #344B56;border-radius:11px;padding:16px;box-shadow:none}
-  .pr:hover{border-color:#D8BB56;transform:translateY(-2px)}
-  .pr span{background:#F2C744;color:#182832}
-  .pr b{color:#F5D36A;font-size:13px;letter-spacing:.045em}
-  .pr p{color:#C2CED3;font-size:12px;line-height:1.6}
-  .comeco{border:6px solid #203944;border-radius:13px;box-shadow:0 16px 34px rgba(0,0,0,.18);margin:26px 0}
-  .comeco img{aspect-ratio:16/8.2;object-fit:cover;object-position:center 48%}
-  .comeco .nomes{background:#F2C744}
-  .comeco figcaption{background:#1C323D;color:#C8D4D8;font-size:14px}
-  .comeco figcaption b{color:#fff}
-  .comeco figcaption i{color:#F5D36A}
-  .mf-grito{background:#F2C744;color:#172832;border-radius:9px;font-size:clamp(21px,3vw,34px);letter-spacing:-.035em}
-
-  .fita{height:7px;background:#F2C744;border:0}
-  .fita::after{display:none}
-  .mov{background:#fff;color:#172832;border:1px solid #DCE4E7;border-radius:14px;margin:34px auto 28px;max-width:1200px;box-shadow:0 9px 28px rgba(18,39,49,.06)}
-  .mov h3{padding:22px 24px 4px;color:#172832;font-size:clamp(21px,2.7vw,27px);text-transform:none;letter-spacing:-.035em}
-  .mov .dica{padding:0 24px 15px;color:#586871;font-size:13px;line-height:1.65}
-  .mov h4.ato{padding:13px 24px 0;color:#42545E;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
-  .galeria{grid-template-columns:1.35fr 1fr 1fr;grid-auto-rows:190px;gap:9px;padding:0 18px}
-  .galeria figure{border-radius:10px;background:#E7ECEF}
-  .galeria img{transition:transform .45s ease}
-  .galeria figure:hover img{transform:scale(1.035)}
-  .galeria figcaption{padding:28px 12px 10px;font-size:11px;line-height:1.35;background:linear-gradient(transparent,rgba(9,22,29,.84));color:#fff}
-  .linha-tempo{padding:20px 24px 8px}
-  .linha-tempo li{border-left:2px solid #D7B84D;padding:0 0 18px 23px}
-  .linha-tempo li::before{background:#F2C744;border:3px solid #fff;box-shadow:0 0 0 1px #D8B94F}
-  .linha-tempo b{color:#79601A;font-size:12px;letter-spacing:.02em}
-  .linha-tempo span{color:#53636B;font-size:13px;line-height:1.65}
-  .linha-tempo a{color:#276C91;font-size:11px;font-weight:750}
-  .linha-tempo li.vitoria b{color:#258151}
-  .linha-tempo li.vitoria::before{background:#49A978;box-shadow:0 0 0 1px #49A978}
-  .linha-tempo li.proximo b{color:#172832}
-  .linha-tempo li.proximo span{color:#8A6610}
-  .mov .chamada{margin:8px 20px 20px;background:#EEF3F4;color:#20343E;border:1px solid #DCE4E7;border-radius:10px;padding:14px 16px;font-size:13px}
-  .mov .chamada a{background:#203943;color:#F5D36A;border:0;border-radius:7px;font-size:11px}
-  .mov .chamada a.zap{background:#E4F3E9;color:#216A43;border:1px solid #C9E5D3}
-
-  /* Fontes e rodapé */
-  .fontes-cx{max-width:1200px;margin:0 auto 32px}
-  .fontes-cx h3{padding-top:20px}
-  .fontes-cx .dica{line-height:1.6}
-  .fontes-grade{padding:0 18px 18px;gap:9px}
-  .fonte{border:1px solid #E0E7EA;border-radius:9px;background:#F8FAFB}
-  footer#rodape{max-width:none;width:100%;margin:0;padding:30px max(18px,calc((100vw - 1200px)/2)) 42px;background:#172832;color:#C2CED3;font-size:11px;line-height:1.75;border-top:4px solid #F2C744}
-  footer#rodape b{color:#F5D36A}
-  footer#rodape .alerta{background:#203944;border:1px solid #3A525E;color:#D8E2E6;border-radius:8px}
-  footer#rodape .alerta b{color:#fff}
-  .instalar{background:#fff;color:#172832;border:1px solid #D8E1E5;border-bottom:4px solid #F2C744;box-shadow:0 14px 34px rgba(18,39,49,.18)}
-  .instalar b{color:#172832}
-  .instalar span,.fecha{color:#65747C}
-
-  /* Modal do acidente fora do mapa */
-  .resumo-acidente-card{border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.34)}
-  .resumo-acidente-mapa{background:#172832;color:#fff;border:0}
-  .resumo-acidente-mapa:hover{background:#2A4652}
-
-  /* Responsividade final */
-  @media(max-width:1000px){
-    .menu{gap:9px}
-    .abas a{padding:8px 8px;font-size:11px}
-    .hero-in{gap:28px}
-    .hero .grito{font-size:clamp(53px,6vw,72px)}
-  }
-  @media(max-width:760px){
-    html{scroll-padding-top:68px}
-    .menu{min-height:58px;padding:6px 8px;gap:7px}
-    .menu .marca{flex:0 0 29px;width:29px}
-    .menu .marca img{width:29px;height:29px}
-    .menu .marca span,.abas .nav-wide{display:none!important}
-    .abas{justify-content:flex-end;gap:3px;overflow:visible}
-    .abas a{flex:1;padding:8px 5px;font-size:10px;min-width:0}
-    .menu-toggle{flex:0 0 35px;width:35px;height:35px}
-    .menu-extra{right:7px;top:calc(100% + 5px)}
-    .hero-in{flex-direction:column;align-items:stretch;padding:24px 16px 28px;gap:18px}
-    .hero-foto{order:0;width:100%;max-width:460px;align-self:center;aspect-ratio:16/10}
-    .hero-txt{order:1}
-    .hero .grito{font-size:clamp(47px,11vw,69px);margin:13px 0}
-    .hero-sub{font-size:15px;line-height:1.55}
-    .contadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-    .cont{min-width:0;padding:9px 6px}
-    .cont b{font-size:clamp(22px,6vw,30px)}
-    .cont span{font-size:9px;line-height:1.2}
-    .hero-bts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-    .hero-bts .bt{font-size:11px;padding:11px 8px;text-align:center}
-    .hero-bts .bt.am{grid-column:1/-1;font-size:13px}
-    .hero-bts .bt.zap{font-size:0}
-    .hero-bts .bt.zap::after{content:"💬 Grupo do WhatsApp";font-size:11px}
-    .letreiro div{font-size:9px;white-space:normal;text-align:center;padding:9px 7px;line-height:1.6}
-    main#painel{padding:20px 12px 30px}
-    main#painel>.radar-marca{margin:0 0 10px;padding:13px 14px;gap:10px}
-    .radar-nome{font-size:26px}
-    .radar-sub{font-size:11px}
-    .radar-desc{font-size:10px}
-    .radar-ic{width:42px;height:42px}
-    .radar-transparencia{padding:12px}
-    .radar-transparencia-topo{gap:6px}
-    .radar-transparencia-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-    .radar-transparencia-item{padding:9px}
-    .radar-transparencia-item strong{font-size:11px}
-    .radar-transparencia-item span{font-size:10px}
-    .radar-transparencia-item.radar-total strong{font-size:22px}
-    .radar-transparencia-nota{font-size:10px}
-    .painel-cab .sub{font-size:12px}
-    .filtros .chip{font-size:10px;padding:7px 9px}
-    #mapa{height:390px}
-    .placar{grid-template-columns:1fr;gap:8px}
-    .lado{padding:12px}
-    .nums{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-    .num{padding:8px 3px}
-    .num b{font-size:22px}
-    .num span{font-size:9px}
-    .caixa h3{padding:14px 14px 4px}
-    .caixa .dica{padding:0 14px 11px}
-    .caixa-mapa{margin-top:8px}
-    #mapa{height:420px}
-    .caixa-ultimos{margin:8px 0 10px}
-    .ultimos-destaque{padding:11px 12px;grid-template-columns:1fr;gap:4px}
-    .ultimos-destaque strong{font-size:21px}
-    .ultimos-destaque span:last-child{font-size:11px}
-    .item{padding:11px 12px}
-    .alertas-in{padding:15px}
-    #promessas{padding:25px 0 30px}
-    .pm-in{padding:0 14px}
-    #promessas .pm-marca{padding:19px 17px}
-    #promessas .pm-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #promessas .pm-relogio{grid-template-columns:1fr}
-    #promessas .pm-card{grid-template-columns:1fr;gap:6px}
-    .mf-in{padding:35px 15px 40px}
-    .mf-cab h2{font-size:25px}
-    .comeco img{aspect-ratio:5/3}
-    .comeco .nomes{height:25px}
-    .comeco .nomes span{font-size:8px}
-    .comeco figcaption{font-size:12px;padding:12px}
-    .principios{grid-template-columns:1fr 1fr;gap:7px}
-    .pr{padding:12px}
-    .pr b{font-size:11px}
-    .pr p{font-size:10px}
-    .mov{margin:22px 10px 20px;border-radius:12px}
-    .mov h3{padding:18px 15px 4px}
-    .mov .dica{padding:0 15px 12px}
-    .mov h4.ato{padding:10px 15px 0}
-    .galeria{grid-template-columns:1fr 1fr;grid-auto-rows:145px;padding:0 10px;gap:6px}
-    .galeria figure:first-child{grid-column:span 2;grid-row:span 2}
-    .galeria.g3{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
-    .galeria.g3 figure:first-child{grid-column:span 2}
-    .linha-tempo{padding:17px 14px 6px}
-    .mov .chamada{margin:7px 10px 12px;display:block}
-    .mov .chamada-bts{margin-top:10px}
-    .mov .chamada a{white-space:normal}
-    .fontes-cx{margin:0 10px 22px}
-    footer#rodape{padding:24px 16px 34px}
-  }
-  @media(max-width:390px){
-    .contadores{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .cont b{font-size:20px}
-    .hero .grito{font-size:clamp(42px,10.8vw,54px)}
-    .principios{grid-template-columns:1fr}
-    .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
-  }
-
 </style>
 </head>
 <body>
 <nav class="menu" id="menu">
-  <a class="marca" href="#topo" aria-label="Movimento BR-365"><img src="fotos/perfil.jpg" alt=""><span>MOVIMENTO BR-365<small>SEGURANÇA VIÁRIA · MOBILIZAÇÃO REGIONAL</small></span></a>
+  <a class="marca" href="#topo" aria-label="Movimento BR-365"><img src="fotos/perfil.jpg" alt=""></a>
   <div class="abas" aria-label="Atalhos principais">
     <a href="#alertas" class="zap" aria-label="Alertas">🔔 Alertas</a>
     <a href="#painel" data-sec="painel" aria-label="Radar BR-365">📡 Radar</a>
     <a class="zap" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Grupo</a>
-    <a class="nav-wide" href="#cameras" data-sec="cameras">Câmeras</a>
-    <a class="nav-wide" href="#promessas" data-sec="promessas">Obras e promessas</a>
-    <a class="nav-wide" href="#movimento" data-sec="movimento">Nossa mobilização</a>
   </div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir demais opções" aria-expanded="false" aria-controls="menuExtra">
     <span></span><span></span><span></span>
@@ -1154,11 +758,14 @@
 <section class="hero" id="topo">
   <div class="hero-in">
     <figure class="hero-foto">
-      <img src="fotos/marcao_povo.jpg" alt="Marcão com produtores e lideranças da região no ato Pedágio sem obra, não!, em Coromandel" fetchpriority="high" decoding="async">
+      <img src="fotos/marcao_povo.jpg" alt="Marcão, de chapéu, no centro de um grupo de produtores e lideranças com as placas Pedágio sem obra, não!, no 1º ato">
+      <span class="luz" aria-hidden="true"></span>
+      <span class="etiqueta">Marcão</span>
+      <img class="hero-selo" src="fotos/perfil.jpg" alt="">
       <figcaption><b>Marcão</b> (de chapéu) com produtores e lideranças da região<br>1º ato, 02/02/2026, trevo de Coromandel</figcaption>
     </figure>
     <div class="hero-txt">
-      <span class="selo hero-kicker">INFORMAÇÃO · TRANSPARÊNCIA · MOBILIZAÇÃO REGIONAL</span>
+      <span class="selo hero-kicker">MOVIMENTO REGIONAL PELA SEGURANÇA VIÁRIA</span>
       <h1 class="grito"><span>DUPLICAÇÃO</span><em>JÁ!</em></h1>
       <p class="hero-sub">Mobilização regional por uma BR-365 mais segura, com informação transparente sobre os acidentes e cobrança pela duplicação de Uberlândia até a BR-040.</p>
       <div class="contadores">
@@ -1237,15 +844,9 @@
     <button class="chip on" data-t="">Todo o caminho</button>
   </div>
 
-  <div class="caixa caixa-ultimos" id="caixa-ultimos">
-    <h3>🕒 Últimos acidentes registrados</h3>
-    <p class="dica">A ocorrência mais recente aparece em destaque. Abaixo, os registros do mais novo para o mais antigo; toque para consultar todos os detalhes.</p>
-    <div class="lista" id="ultimos"></div>
-  </div>
-
   <div class="caixa caixa-mapa">
     <h3>📡 Radar BR-365: o mapa da rodovia</h3>
-    <p class="dica">Cada marcador representa uma ocorrência georreferenciada. Selecione um ponto para abrir os detalhes em uma janela própria, fora do mapa, com data, local, informações e fontes.</p>
+    <p class="dica">Cada marcador representa uma ocorrência georreferenciada. Toque em um ponto para abrir o resumo completo em uma janela separada do mapa, com data, local, informações e fontes.</p>
     <div id="mapa"></div>
     <div class="legenda">
       <span><i class="faixa" style="background:var(--conc)"></i>Trecho com pedágio (EPR Triângulo)</span>
@@ -1257,6 +858,12 @@
       <span><i class="bola nova"></i>Piscando: os 3 mais recentes</span>
     </div>
   </div>
+
+    <div class="caixa caixa-ultimos" id="caixa-ultimos">
+      <h3>🕒 Últimos acidentes</h3>
+      <p class="dica">Do mais novo para o mais antigo. Toque em uma ocorrência para abrir os detalhes completos.</p>
+      <div class="lista" id="ultimos"></div>
+    </div>
 
   <section class="caixa alertas-cx" id="alertas" aria-labelledby="alertas-titulo">
     <div class="alertas-in">
@@ -1966,24 +1573,11 @@ function piores(lista) {
 
 function ultimos(lista) {
   const el = document.getElementById('ultimos');
-  const ordenados = [...lista].sort((a, b) =>
-    (b.data + (b.hora || '')).localeCompare(a.data + (a.hora || '')));
-  const maisRecente = ordenados[0];
-  const destaque = maisRecente
-    ? `<div class="ultimos-destaque">
-        <span class="ud-label">OCORRÊNCIA MAIS RECENTE NESTA SELEÇÃO</span>
-        <strong>${dataBR(maisRecente.data)}${maisRecente.hora ? ' · ' + maisRecente.hora : ''}</strong>
-        <span>${kmBR(maisRecente.km)}${maisRecente.municipio ? ' · ' + maisRecente.municipio : ''} · ${maisRecente.tipo || 'Acidente'}</span>
-      </div>`
-    : '';
-  const itens = ordenados.slice(0, 60).map(a =>
-    `<div class="item" data-id="${a.id}">
-       <span class="ponto" style="background:${corHex(a)};margin-top:5px"></span>
-       <div><span class="item-data">📅 ${dataBR(a.data)}${a.hora ? ' · ' + a.hora : ''}</span><br>
-       <span class="k">${kmBR(a.km)}</span> · ${a.tipo || 'Acidente'}
-       <small>${a.mortos ? a.mortos + ' morte(s) · ' : ''}${a.feridos} ferido(s) · ${ehConc(a.km) ? 'com pedágio' : 'sem concessão'}</small></div>
-     </div>`).join('');
-  el.innerHTML = destaque + (itens || '<p class="dica" style="padding:14px 18px">Nenhum acidente com esse filtro.</p>');
+  el.innerHTML = [...lista].reverse().slice(0, 60).map(a =>
+    `<div class="item" data-id="${a.id}"><span class="ponto" style="background:${corHex(a)};margin-top:5px"></span>
+     <div><span class="k">${kmBR(a.km)}</span> · ${a.tipo || 'Acidente'}<br>
+     <small>${dataBR(a.data)} · ${a.mortos ? a.mortos + ' morte(s) · ' : ''}${a.feridos} ferido(s) · ${ehConc(a.km) ? 'com pedágio' : 'sem concessão'}</small></div></div>`).join('')
+    || '<p class="dica" style="padding:14px 18px">Nenhum acidente com esse filtro.</p>';
   el.querySelectorAll('.item').forEach(i => i.onclick = () => {
     const m = marcadores[i.dataset.id]; if (!m) return;
     document.getElementById('mapa').scrollIntoView({behavior: 'smooth', block: 'center'});
@@ -2168,7 +1762,7 @@ tracadoReal();
 /* ---------- app no celular ---------- */
 (() => {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js?v=18', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=17', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
