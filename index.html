@@ -3366,6 +3366,7 @@ tracadoReal();
   titulo.textContent = params.get('titulo') || 'Alerta do Radar BR-365';
   mensagem.textContent = params.get('mensagem') || 'Você recebeu um novo aviso do Radar BR-365.';
   ver.hidden = !id;
+  ver.style.display = id ? 'block' : 'none';
   function limparAviso() {
     const url = new URL(location.href);
     ['aviso','titulo','mensagem'].forEach(key => url.searchParams.delete(key));
