@@ -78,21 +78,75 @@ jobs:
           const newAccidents = currentData.acidentes.filter((item) => item && item.id && !oldIds.has(String(item.id)));
 
           console.log('Novos acidentes identificados:', newAccidents.length);
+
+          const [subscriptionsSnapshot, contactsSnapshot] = await Promise.all([
+            db.collection('pushSubscriptions').get(),
+            db.collection('contacts').get()
+          ]);
+          const contactMap = new Map(
+            contactsSnapshot.docs.map(document => [document.id, document.data()])
+          );
+          const allSubscribers = subscriptionsSnapshot.docs
+            .map(document => ({ uid: document.id, ...document.data() }))
+            .filter(item =>
+              item.fid &&
+              item.platform === 'web' &&
+              item.pushConsent === true &&
+              contactMap.get(item.uid)?.contactConsent === true
+            );
+          const subscribers = allSubscribers.filter(item => item.notifyAccidents !== false);
+          const radarSubscribers = allSubscribers.filter(item => item.notifyRadarUpdates === true);
+
+          console.log('Dispositivos autorizados:', allSubscribers.length);
+          console.log('Com preferência para acidentes:', subscribers.length);
+          console.log('Com preferência para atualizações do Radar:', radarSubscribers.length);
+
+          // Quando a base é corrigida/atualizada sem incluir um novo acidente,
+          // avisa apenas quem escolheu receber atualizações do painel.
           if (!newAccidents.length) {
-            console.log('Nenhum novo ID de acidente neste commit.');
+            const updateId = process.env.GITHUB_SHA || 'radar-update-' + Date.now();
+            const updateRef = db.collection('radarUpdateEvents').doc(updateId);
+            const alreadySent = await updateRef.get();
+            if (!alreadySent.exists && radarSubscribers.length) {
+              const summary = currentData.acidentes.filter(item => item && item.km != null);
+              const deaths = summary.reduce((total, item) => total + Number(item.mortos || 0), 0);
+              const dataMessage = {
+                title: '📡 Radar BR-365 atualizado',
+                body: 'O painel recebeu uma atualização nos registros. A base reúne ' +
+                  summary.length.toLocaleString('pt-BR') + ' ocorrências e ' +
+                  deaths.toLocaleString('pt-BR') + ' vítimas fatais registradas. Toque para conferir.',
+                id: 'radar-update-' + updateId,
+                tag: 'radar-br365-update-' + updateId,
+                url: 'https://www.movimentobr365.com.br/#painel'
+              };
+              let sentUpdates = 0;
+              let failedUpdates = 0;
+              for (const subscriber of radarSubscribers) {
+                try {
+                  await messaging.send({ fid: subscriber.fid, data: dataMessage });
+                  sentUpdates++;
+                } catch (error) {
+                  failedUpdates++;
+                  console.error('Falha ao enviar atualização do Radar:', subscriber.uid, error.code || error.message);
+                  if (['messaging/installation-id-not-registered', 'messaging/registration-token-not-registered', 'messaging/invalid-registration-token'].includes(error.code)) {
+                    await db.collection('pushSubscriptions').doc(subscriber.uid).delete().catch(() => {});
+                  }
+                }
+              }
+              await updateRef.set({
+                commit: updateId,
+                sentAt: new Date(),
+                sentDevices: sentUpdates,
+                failedDevices: failedUpdates
+              });
+              console.log('Atualização do Radar enviada:', sentUpdates, 'falhas:', failedUpdates);
+            } else {
+              console.log('Sem atualização elegível para notificar ou evento já processado.');
+            }
             process.exit(0);
           }
 
-          const subscribersSnapshot = await db.collection('pushSubscriptions').get();
-          const subscribers = subscribersSnapshot.docs
-            .map((document) => ({ uid: document.id, ...document.data() }))
-            .filter((item) => item.fid && item.platform === 'web' && item.pushConsent === true);
-
-          console.log('Dispositivos inscritos encontrados:', subscribers.length);
-          if (!subscribers.length) {
-            console.log('Ainda não há dispositivos inscritos.');
-            process.exit(0);
-          }
+          console.log('Dispositivos inscritos em alertas de acidente:', subscribers.length);
 
           function formatDate(value) {
             const parts = String(value || '').split('-');
