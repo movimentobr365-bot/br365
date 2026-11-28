@@ -2052,13 +2052,11 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
             </filter>
           </defs>
           <g filter="url(#heartShadow)">
-            <path d="M50 88C43 82 12 58 9 37 6 18 18 8 33 9c8 0 14 4 17 12 4-8 10-12 18-12 15-1 27 9 24 28C88 58 57 82 50 88Z"
+            <path d="M50 88C42 80 12 58 9 37 6 18 18 8 33 9c8 0 14 4 17 12 4-8 10-12 18-12 15-1 27 9 24 28C88 58 58 80 50 88Z"
               fill="url(#heartRed)" stroke="#b81722" stroke-width="2" stroke-linejoin="round"/>
             <path d="M18 31C19 19 27 14 36 15c5 0 9 3 12 8"
               fill="none" stroke="url(#heartGloss)" stroke-width="5" stroke-linecap="round"/>
           </g>
-          <path d="M44 29h12v14h14v12H56v14H44V55H30V43h14z"
-            fill="#fff" stroke="#e7e7e7" stroke-width="1.2" stroke-linejoin="round"/>
         </svg>
       </span>
       <div><strong id="kpiMortes7">—</strong><b>Mortes</b><small id="kpiMortesRotulo">(desde a manifestação)</small></div>
@@ -3240,7 +3238,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=34', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=35', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
