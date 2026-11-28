@@ -48,6 +48,9 @@
   .abas a.seguir{border:2px solid var(--amarelo);color:var(--amarelo)}
   .abas a.zap{background:#25D366;color:#06281a}
   .abas a.app{border:2px solid #fff;color:#fff}
+  /* Ordem principal do menu em todas as telas: Alertas primeiro, Radar em segundo. */
+  .abas a[href="#alertas"]{order:-2}
+  .abas a[data-sec="painel"]{order:-1}
   /* faixa de instalar o app */
   .instalar{position:fixed;left:12px;right:12px;bottom:12px;z-index:3000;max-width:560px;margin:auto;background:var(--preto);color:#fff;border:3px solid var(--amarelo);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:sobe .4s ease-out}
   .instalar[hidden]{display:none}
@@ -319,8 +322,6 @@
     .abas{flex:1;min-width:0;gap:3px;scrollbar-width:none}
     .abas::-webkit-scrollbar{display:none}
     .abas a{flex:none;padding:8px 9px;font-size:13px}
-    .abas a[href="#alertas"]{order:-2}
-    .abas a[data-sec="painel"]{order:-1}
     .placar,.grade{grid-template-columns:1fr}
     #mapa{height:420px}
     .nums{grid-template-columns:repeat(2,1fr)}
