@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "functions/**"
+      - "firestore.rules"
       - "firebase.json"
       - ".firebaserc"
       - ".github/workflows/deploy-firebase-functions.yml"
@@ -33,4 +34,4 @@ jobs:
         working-directory: functions
         run: npm install
       - name: Publicar função no Firebase
-        run: firebase deploy --only functions --project radar-br-365 --non-interactive
+        run: firebase deploy --only functions,firestore:rules --project radar-br-365 --non-interactive
