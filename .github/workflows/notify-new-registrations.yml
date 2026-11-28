@@ -70,21 +70,25 @@ jobs:
             .map(d => ({ uid: d.id, ...d.data() }))
             .filter(c => {
               const sub = subscriptions.get(c.uid);
-              const created = c.createdAt || c.updatedAt;
+              // A ativação mais recente é representada por updatedAt.
+              // createdAt pode ser antigo quando a pessoa reativa o push no mesmo cadastro.
+              const activation = c.updatedAt || c.createdAt;
               return c.contactConsent === true &&
                 c.pushConsent === true &&
                 c.status === 'ativo' &&
-                created && typeof created.toMillis === 'function' &&
-                created.toMillis() > startedAt.toMillis() &&
+                activation && typeof activation.toMillis === 'function' &&
+                activation.toMillis() > startedAt.toMillis() &&
                 sub && sub.fid && sub.platform === 'web' &&
                 sub.pushConsent === true;
             })
-            .sort((a,b) => a.updatedAt.toMillis() - b.updatedAt.toMillis());
+            .sort((a,b) => (a.updatedAt?.toMillis?.() || 0) - (b.updatedAt?.toMillis?.() || 0));
 
           console.log('Novos cadastros elegíveis encontrados:', candidates.length);
 
           for (const person of candidates) {
-            const eventRef = db.collection('registrationNotificationEvents').doc(person.uid);
+            const activationMillis = (person.updatedAt || person.createdAt).toMillis();
+            const eventId = person.uid + '_' + activationMillis;
+            const eventRef = db.collection('registrationNotificationEvents').doc(eventId);
             const eventSnap = await eventRef.get();
             const event = eventSnap.exists ? eventSnap.data() : {};
             const subscription = subscriptions.get(person.uid);
@@ -92,15 +96,15 @@ jobs:
             const adminMessage = {
               title: '👤 Novo cadastro no Radar BR-365',
               body: 'Um novo participante concluiu o cadastro: ' + firstName + '. Acesse o painel para consultar os registros.',
-              id: 'cadastro-' + person.uid,
-              tag: 'radar-br365-cadastro-' + person.uid,
+              id: 'cadastro-' + eventId,
+              tag: 'radar-br365-cadastro-' + eventId,
               url: 'https://www.movimentobr365.com.br/#painel'
             };
             const welcomeMessage = {
               title: '👋 Bem-vindo ao Radar BR-365!',
               body: 'Olá, ' + firstName + '! Seu cadastro foi concluído. Você receberá os alertas e atualizações que escolheu. Obrigado por fazer parte deste movimento!',
-              id: 'boas-vindas-' + person.uid,
-              tag: 'radar-br365-boas-vindas-' + person.uid,
+              id: 'boas-vindas-' + eventId,
+              tag: 'radar-br365-boas-vindas-' + eventId,
               url: 'https://www.movimentobr365.com.br/#painel'
             };
 
@@ -137,6 +141,7 @@ jobs:
 
             await eventRef.set({
               uid: person.uid,
+              activationMillis,
               name: firstName,
               adminSent,
               welcomeSent,
