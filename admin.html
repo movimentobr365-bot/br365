@@ -42,7 +42,7 @@
   .status.off{background:#f0f1f3;color:#606772}
   .empty,.notice{padding:18px;color:var(--muted)}
   .notice{background:#fff7e5;color:#765610;border:1px solid #f0dfb6;border-radius:12px;margin:16px 0}
-  #app[hidden],#loading[hidden],#passwordGate[hidden]{display:none}
+  #app[hidden],#loading[hidden],#login[hidden]{display:none}
   .auth-box{max-width:520px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;margin:14px 0}
   .auth-box h2{font-size:19px;margin:0 0 6px}
   .auth-box p{font-size:13px;color:var(--muted);margin:0 0 14px}
@@ -72,22 +72,19 @@
 
   <div id="loading" class="notice">Verificando a sessão administrativa…</div>
   <div id="accessDenied" class="notice" hidden>
-    <b>Acesso não autorizado.</b><br>
-    Abra este painel pelo mesmo navegador ou pelo ícone do RADAR BR-365 em que o administrador ativou os alertas. A lista de contatos é privada e só a conta administrativa pode consultá-la.
+    <b>Esta conta não tem permissão para acessar a Gestão do Radar.</b><br>Entre com o e-mail administrativo autorizado.
   </div>
 
-  <section id="passwordGate" class="auth-box" hidden>
-    <h2 id="passwordTitle">Acesso ao painel privado</h2>
-    <p id="passwordHelp">Informe sua senha de administrador para consultar os contatos cadastrados.</p>
-    <form id="adminPasswordForm">
-      <label for="adminPassword">Senha de administrador</label>
-      <input id="adminPassword" type="password" minlength="12" maxlength="128" autocomplete="current-password" required placeholder="Digite sua senha">
-      <div id="passwordConfirmWrap" hidden>
-        <label for="adminPasswordConfirm">Confirme a senha</label>
-        <input id="adminPasswordConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Digite a senha novamente">
-      </div>
-      <button class="action" id="passwordSubmit" type="submit">Entrar no painel</button>
-      <div class="auth-feedback" id="passwordFeedback" role="status" aria-live="polite"></div>
+  <section id="login" class="auth-box" hidden>
+    <h2>Acesso à Gestão do Radar</h2>
+    <p>Entre com o e-mail e a senha da conta administrativa para consultar e gerenciar os cadastros de alertas.</p>
+    <form id="adminLoginForm">
+      <label for="adminEmail">E-mail</label>
+      <input id="adminEmail" type="email" maxlength="254" autocomplete="username" required placeholder="Seu e-mail de administrador">
+      <label for="adminPassword">Senha</label>
+      <input id="adminPassword" type="password" maxlength="128" autocomplete="current-password" required placeholder="Sua senha">
+      <button class="action" id="loginSubmit" type="submit">Entrar na Gestão do Radar</button>
+      <div class="auth-feedback" id="loginFeedback" role="status" aria-live="polite"></div>
     </form>
   </section>
 
@@ -97,7 +94,6 @@
       <div class="stat"><small>Contatos autorizados</small><strong id="contactCount">—</strong></div>
       <div class="stat"><small>Cadastros com alerta desativado</small><strong id="inactiveCount">—</strong></div>
       <div class="stat"><small>Descadastrados</small><strong id="unsubscribedCount">—</strong></div>
-      <div class="stat"><small>Autorizados a receber campanhas</small><strong id="campaignConsentCount">—</strong></div>
       <div class="stat"><small>Recebem alertas de acidentes</small><strong id="accidentPrefsCount">—</strong></div>
       <div class="stat"><small>Recebem atualizações do Radar</small><strong id="radarPrefsCount">—</strong></div>
       <div class="stat"><small>Recebem novidades de O Movimento</small><strong id="movementPrefsCount">—</strong></div>
@@ -117,20 +113,20 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Cadastro</th><th>Nome</th><th>WhatsApp</th><th>Perfil</th><th>Identificação</th><th>Empresa / Organização</th><th>Tipo / Atividade</th><th>Preferências</th><th>Status do cadastro</th><th>Descadastrado em</th><th>Campanhas WhatsApp</th></tr></thead>
-          <tbody id="contactsBody"><tr><td colspan="11" class="empty">Carregando contatos…</td></tr></tbody>
+          <thead><tr><th>Cadastro</th><th>Nome</th><th>WhatsApp</th><th>Perfil</th><th>Identificação</th><th>Empresa / Organização</th><th>Tipo / Atividade</th><th>Preferências</th><th>Status do cadastro</th><th>Descadastrado em</th></tr></thead>
+          <tbody id="contactsBody"><tr><td colspan="10" class="empty">Carregando contatos…</td></tr></tbody>
         </table>
       </div>
       <div class="empty" id="empty" hidden>Nenhum contato autorizado encontrado.</div>
     </div>
-    <p class="notice">Quando a pessoa se descadastra dos alertas, o envio é interrompido e o cadastro permanece no histórico com data e status. A autorização para campanhas futuras pelo WhatsApp é independente e só vale quando a própria pessoa marca essa opção. Se ela pedir a exclusão dos dados, o registro pessoal será removido da base. O acesso a esta página é restrito à conta administrativa e protegido por senha.</p>
+    <p class="notice">Quando a pessoa se descadastra dos alertas, o envio é interrompido e o cadastro permanece no histórico com data e status. Se ela pedir a exclusão dos dados, o registro pessoal será removido da base. O acesso a esta página é restrito às contas administrativas autorizadas.</p>
   </section>
 </main>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, collection, getDocs, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDIBf6TH4OZPGaOQqVhfOxu--u41QAy7Wc",
@@ -147,26 +143,20 @@ const db = getFirestore(app);
 
 const loading = document.getElementById('loading');
 const denied = document.getElementById('accessDenied');
-const gate = document.getElementById('passwordGate');
+const gate = document.getElementById('login');
 const appPanel = document.getElementById('app');
 const tableBody = document.getElementById('contactsBody');
 const filter = document.getElementById('filter');
-const passwordForm = document.getElementById('adminPasswordForm');
+const loginForm = document.getElementById('adminLoginForm');
+const emailInput = document.getElementById('adminEmail');
 const passwordInput = document.getElementById('adminPassword');
-const confirmInput = document.getElementById('adminPasswordConfirm');
-const confirmWrap = document.getElementById('passwordConfirmWrap');
-const passwordTitle = document.getElementById('passwordTitle');
-const passwordHelp = document.getElementById('passwordHelp');
-const passwordFeedback = document.getElementById('passwordFeedback');
-const passwordSubmit = document.getElementById('passwordSubmit');
+const loginFeedback = document.getElementById('loginFeedback');
+const loginSubmit = document.getElementById('loginSubmit');
 const lockButton = document.getElementById('lockPanel');
 
 let rows = [];
 let currentUser = null;
-let adminRef = null;
-let adminData = null;
 let refreshHandle = null;
-let isFirstPasswordSetup = false;
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -182,121 +172,52 @@ function formatDate(value) {
   const date = asDate(value);
   return date ? date.toLocaleString('pt-BR', {dateStyle:'short',timeStyle:'short'}) : '—';
 }
-function toHex(bytes) {
-  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-}
-function fromHex(value) {
-  return new Uint8Array((value.match(/.{2}/g) || []).map(byte => parseInt(byte, 16)));
-}
-async function derivePasswordHash(password, saltHex, iterations) {
-  const keyMaterial = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(password),
-    'PBKDF2',
-    false,
-    ['deriveBits']
-  );
-  const bits = await crypto.subtle.deriveBits({
-    name: 'PBKDF2',
-    salt: fromHex(saltHex),
-    iterations,
-    hash: 'SHA-256'
-  }, keyMaterial, 256);
-  return toHex(new Uint8Array(bits));
-}
-function timingSafeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-function showPasswordGate(setup) {
-  isFirstPasswordSetup = setup;
+function showLogin(message = '') {
   gate.hidden = false;
   appPanel.hidden = true;
+  denied.hidden = true;
   lockButton.hidden = true;
   passwordInput.value = '';
-  confirmInput.value = '';
-  confirmWrap.hidden = !setup;
-  confirmInput.required = setup;
-  passwordInput.autocomplete = setup ? 'new-password' : 'current-password';
-  passwordTitle.textContent = setup ? 'Crie sua senha de administrador' : 'Acesso ao painel privado';
-  passwordHelp.textContent = setup
-    ? 'Este é o primeiro acesso neste aparelho. Crie uma senha com pelo menos 12 caracteres e confirme abaixo. Depois, ela será solicitada sempre que abrir o painel.'
-    : 'Digite sua senha de administrador para consultar a lista privada de contatos.';
-  passwordSubmit.textContent = setup ? 'Criar senha e abrir painel' : 'Entrar no painel';
-  passwordFeedback.textContent = '';
+  loginFeedback.textContent = message;
+  loginSubmit.disabled = false;
 }
 async function unlockDashboard() {
   gate.hidden = true;
   denied.hidden = true;
   appPanel.hidden = false;
   lockButton.hidden = false;
-  document.getElementById('adminIdentity').textContent = 'Administrador autenticado';
+  document.getElementById('adminIdentity').textContent = currentUser?.email || 'Administrador autenticado';
   await loadContacts();
   if (!refreshHandle) refreshHandle = setInterval(loadContacts, 60 * 1000);
 }
 
-passwordForm.addEventListener('submit', async event => {
+loginForm.addEventListener('submit', async event => {
   event.preventDefault();
-  passwordSubmit.disabled = true;
-  passwordFeedback.textContent = '';
-  const password = passwordInput.value;
-
+  loginSubmit.disabled = true;
+  loginFeedback.textContent = '';
   try {
-    if (password.length < 12) {
-      throw new Error('Use uma senha com pelo menos 12 caracteres.');
-    }
-
-    if (isFirstPasswordSetup) {
-      if (password !== confirmInput.value) {
-        throw new Error('A confirmação não confere com a senha.');
-      }
-      const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
-      const iterations = 210000;
-      const passwordHash = await derivePasswordHash(password, salt, iterations);
-      await updateDoc(adminRef, {
-        passwordSalt: salt,
-        passwordHash,
-        passwordIterations: iterations,
-        passwordSetAt: serverTimestamp()
-      });
-      adminData = {
-        ...adminData,
-        passwordSalt: salt,
-        passwordHash,
-        passwordIterations: iterations
-      };
-      passwordInput.value = '';
-      confirmInput.value = '';
-      await unlockDashboard();
-      return;
-    }
-
-    const iterations = Number(adminData.passwordIterations) || 210000;
-    const attemptedHash = await derivePasswordHash(
-      password,
-      adminData.passwordSalt,
-      iterations
-    );
-    if (!timingSafeEqual(attemptedHash, adminData.passwordHash)) {
-      throw new Error('Senha incorreta. Confira e tente novamente.');
-    }
-
+    await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
     passwordInput.value = '';
-    await unlockDashboard();
   } catch (error) {
-    console.error('Falha na autenticação do painel:', error);
-    passwordFeedback.textContent = error?.message || 'Não foi possível validar a senha.';
+    console.error('Falha no login administrativo:', error);
+    const messages = {
+      'auth/invalid-credential':'E-mail ou senha incorretos. Confira os dados e tente novamente.',
+      'auth/user-not-found':'Não existe uma conta administrativa com esse e-mail.',
+      'auth/wrong-password':'Senha incorreta. Tente novamente.',
+      'auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
+      'auth/invalid-email':'Informe um endereço de e-mail válido.'
+    };
+    showLogin(messages[error?.code] || 'Não foi possível entrar. Verifique sua conexão e tente novamente.');
   } finally {
-    passwordSubmit.disabled = false;
+    loginSubmit.disabled = false;
   }
 });
 
-lockButton.addEventListener('click', () => {
+lockButton.addEventListener('click', async () => {
   if (refreshHandle) clearInterval(refreshHandle);
   refreshHandle = null;
-  showPasswordGate(false);
+  await signOut(auth);
+  showLogin('Você saiu da Gestão do Radar.');
 });
 
 function render() {
@@ -324,9 +245,6 @@ function render() {
       : row.active
         ? '<span class="status on">Ativo</span>'
         : '<span class="status off">Alertas desativados</span>';
-    const campaign = row.futureCommunicationsConsent === true
-      ? '<span class="status on">Autorizou</span>'
-      : '<span class="status off">Não autorizou</span>';
     return '<tr>' +
       '<td>' + escapeHtml(formatDate(row.updatedAt)) + '</td>' +
       '<td><strong>' + escapeHtml(row.name || 'Sem nome') + '</strong></td>' +
@@ -339,7 +257,6 @@ function render() {
       '<td>' + prefHtml + '</td>' +
       '<td>' + status + '</td>' +
       '<td>' + escapeHtml(formatDate(row.unsubscribedAt)) + '</td>' +
-      '<td>' + campaign + '</td>' +
       '</tr>';
   }).join('');
   document.getElementById('empty').hidden = visible.length !== 0;
@@ -379,8 +296,6 @@ async function loadContacts() {
     document.getElementById('inactiveCount').textContent = (rows.length - active).toLocaleString('pt-BR');
     document.getElementById('unsubscribedCount').textContent =
       rows.filter(row => row.status === 'descadastrado').length.toLocaleString('pt-BR');
-    document.getElementById('campaignConsentCount').textContent =
-      rows.filter(row => row.futureCommunicationsConsent === true).length.toLocaleString('pt-BR');
     document.getElementById('accidentPrefsCount').textContent = rows.filter(row => row.notifyAccidents !== false).length.toLocaleString('pt-BR');
     document.getElementById('radarPrefsCount').textContent = rows.filter(row => row.notifyRadarUpdates === true).length.toLocaleString('pt-BR');
     document.getElementById('movementPrefsCount').textContent = rows.filter(row => row.notifyMovement === true).length.toLocaleString('pt-BR');
@@ -410,7 +325,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 document.getElementById('downloadCsv').addEventListener('click', () => {
-  const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Identificação','Empresa / Organização','Tipo de organização','Atividade','Recebe acidentes','Recebe atualizações do Radar','Recebe novidades de O Movimento','Status do cadastro','Data do descadastro','Autorizou campanhas pelo WhatsApp','Alertas ativos'];
+  const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Identificação','Empresa / Organização','Tipo de organização','Atividade','Recebe acidentes','Recebe atualizações do Radar','Recebe novidades de O Movimento','Status do cadastro','Data do descadastro','Alertas ativos'];
   const values = rows.map(row => [
     formatDate(row.updatedAt), row.name || '', row.phone || '',
     row.profile || '', row.audience || '', row.companyName || '',
@@ -420,7 +335,6 @@ document.getElementById('downloadCsv').addEventListener('click', () => {
     row.notifyMovement === true ? 'Sim' : 'Não',
     row.status === 'descadastrado' ? 'Descadastrado' : (row.active ? 'Ativo' : 'Alertas desativados'),
     formatDate(row.unsubscribedAt),
-    row.futureCommunicationsConsent === true ? 'Sim' : 'Não',
     row.active ? 'Sim' : 'Não'
   ]);
   const csv = [headings, ...values]
@@ -438,26 +352,23 @@ document.getElementById('downloadCsv').addEventListener('click', () => {
 onAuthStateChanged(auth, async user => {
   loading.hidden = true;
   currentUser = user;
-  if (!user) {
-    denied.hidden = false;
+  if (!user || user.isAnonymous) {
+    if (refreshHandle) clearInterval(refreshHandle);
+    refreshHandle = null;
+    showLogin();
     return;
   }
   try {
-    adminRef = doc(db, 'adminUsers', user.uid);
-    const adminSnapshot = await getDoc(adminRef);
+    const adminSnapshot = await getDoc(doc(db, 'adminUsers', user.uid));
     if (!adminSnapshot.exists() || adminSnapshot.data().enabled !== true) {
-      denied.hidden = false;
+      await signOut(auth);
+      showLogin('Esta conta não está autorizada a acessar a Gestão do Radar.');
       return;
     }
-    adminData = adminSnapshot.data();
-    if (adminData.passwordSalt && adminData.passwordHash) {
-      showPasswordGate(false);
-    } else {
-      showPasswordGate(true);
-    }
+    await unlockDashboard();
   } catch (error) {
     console.error('Falha ao validar administrador:', error);
-    denied.hidden = false;
+    showLogin('Não foi possível validar o acesso. Tente novamente.');
   }
 });
 </script>

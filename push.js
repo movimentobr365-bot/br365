@@ -63,7 +63,6 @@ window.__radarPushModuleReady = false;
     const enableButton = document.getElementById("ativarPush");
     const disableButton = document.getElementById("desativarPush");
     const deleteContactButton = document.getElementById("excluirContato");
-    const cancelFutureCommunicationsButton = document.getElementById("cancelarComunicacoes");
 
     const profileRadios = [
       ...document.querySelectorAll('input[name="perfil"]')
@@ -225,8 +224,8 @@ window.__radarPushModuleReady = false;
               pushConsent: true,
               status: "ativo",
               unsubscribedAt: null,
-              futureCommunicationsConsent: data.futureCommunicationsConsent === true,
-              futureCommunicationsConsentAt: data.futureCommunicationsConsent ? serverTimestamp() : null,
+              futureCommunicationsConsent: false,
+              futureCommunicationsConsentAt: null,
               updatedAt: serverTimestamp()
             }, { merge: true });
 
@@ -271,7 +270,6 @@ onAuthStateChanged(auth, async (user) => {
     if (enableButton) { enableButton.disabled = active; enableButton.textContent = active ? "✅ Cadastro ativo neste celular" : "🔔 Cadastrar e ativar alertas neste celular"; }
     if (disableButton) disableButton.hidden = !active;
     if (deleteContactButton) deleteContactButton.hidden = false;
-    if (cancelFutureCommunicationsButton) cancelFutureCommunicationsButton.hidden = contact.futureCommunicationsConsent !== true;
     if (active) setStatus("Este celular já está cadastrado. Você pode descadastrar dos alertas quando quiser.");
     else if (contact.status === "descadastrado") setStatus("Seu descadastro está registrado. Seu cadastro permanece no histórico do Radar.");
   } catch (error) { console.error("Falha ao restaurar o cadastro:", error); }
@@ -286,15 +284,12 @@ onAuthStateChanged(auth, async (user) => {
         return;
       }
 
-      const pushConsent =
-        document.getElementById("pushConsent");
-
       const contactConsent =
         document.getElementById("contactConsent");
 
-      if (!pushConsent?.checked || !contactConsent?.checked) {
+      if (!contactConsent?.checked) {
         setStatus(
-          "Marque as duas autorizações para concluir o cadastro.",
+          "Marque a autorização para concluir o cadastro.",
           true
         );
         return;
@@ -364,7 +359,7 @@ onAuthStateChanged(auth, async (user) => {
           notifyAccidents,
           notifyRadarUpdates,
           notifyMovement,
-          futureCommunicationsConsent: !!document.getElementById("futureCommunicationsConsent")?.checked
+          futureCommunicationsConsent: false
         };
 
         if (!data.name) {
@@ -519,10 +514,6 @@ onAuthStateChanged(auth, async (user) => {
         if (deleteContactButton) {
           deleteContactButton.hidden = false;
         }
-        if (cancelFutureCommunicationsButton) {
-          cancelFutureCommunicationsButton.hidden = data.futureCommunicationsConsent !== true;
-        }
-
         const avisos = [
           data.notifyAccidents && "acidentes",
           data.notifyRadarUpdates && "atualizações do Radar",
@@ -570,7 +561,7 @@ onAuthStateChanged(auth, async (user) => {
         enableButton.disabled = false;
         enableButton.textContent = "🔔 Cadastrar e ativar alertas neste celular";
         disableButton.hidden = true;
-        setStatus("Descadastro concluído. Os alertas foram interrompidos e seu cadastro permanece no histórico do Radar. Se você autorizou separadamente mensagens pelo WhatsApp, essa escolha continua registrada.");
+        setStatus("Descadastro concluído. Os alertas foram interrompidos e seu cadastro permanece no histórico do Radar. ");
       } catch (error) {
         console.error("Falha ao descadastrar alertas:", error);
         setStatus("Não foi possível concluir o descadastro. Tente novamente.", true);
@@ -579,23 +570,7 @@ onAuthStateChanged(auth, async (user) => {
       }
     });
 
-    // Revogar separadamente a autorização opcional para mensagens futuras pelo WhatsApp.
-cancelFutureCommunicationsButton?.addEventListener("click", async () => {
-  if (!window.confirm("Cancelar a autorização para receber novidades e campanhas pelo WhatsApp? O histórico do cadastro e os alertas não serão alterados.")) return;
-  cancelFutureCommunicationsButton.disabled = true;
-  try {
-    const user = await getAnonymousUser();
-    await updateDoc(doc(db, "contacts", user.uid), { futureCommunicationsConsent: false, futureCommunicationsConsentAt: null, updatedAt: serverTimestamp() });
-    cancelFutureCommunicationsButton.hidden = true;
-    const optin = document.getElementById("futureCommunicationsConsent");
-    if (optin) optin.checked = false;
-    setStatus("Autorização para mensagens futuras pelo WhatsApp cancelada. Histórico mantido.");
-  } catch (error) { console.error(error); setStatus("Não foi possível cancelar a autorização. Tente novamente.", true); }
-  finally { cancelFutureCommunicationsButton.disabled = false; }
-});
-
-
-// Pedido separado de exclusão dos dados pessoais.
+    // Pedido separado de exclusão dos dados pessoais.
     deleteContactButton?.addEventListener("click", async () => {
       const confirmed = window.confirm(
         "Deseja solicitar a exclusão dos seus dados pessoais do Radar? Isso também cancela os alertas deste dispositivo."
@@ -626,7 +601,7 @@ cancelFutureCommunicationsButton?.addEventListener("click", async () => {
     window.__radarPushModuleReady = true;
 
     setStatus(
-      "Formulário pronto. Preencha seus dados e autorizações para ativar os alertas."
+      "Formulário pronto. Preencha seus dados e marque a autorização para ativar os alertas."
     );
 
   } catch (error) {

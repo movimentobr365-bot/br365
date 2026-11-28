@@ -1920,7 +1920,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <a href="#alertas" class="menu-extra-alertas"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4M12 3V2" stroke-linecap="round"/></svg><span>Alertas</span></a>
     <a href="#promessas" data-sec="promessas">📋 Obras e promessas</a>
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
-    <a href="admin.html#lista-cadastrados" class="menu-extra-gestao"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8 8 10 4.6-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Gestão do Radar</span></a>
+    <a href="admin.html#login" class="menu-extra-gestao"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8 8 10 4.6-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Gestão do Radar</span></a>
     <a class="app" href="#" id="abaApp">📲 Instalar App</a>
     <a class="seguir" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Grupo do WhatsApp</a>
   </div>
@@ -2167,22 +2167,14 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
             <label class="alerta-opcao"><input type="checkbox" id="notifyMovement" checked><span>✊ Novidades na sessão O Movimento</span></label>
           </fieldset>
           <label class="alerta-consent">
-            <input type="checkbox" id="pushConsent" required>
-            <span>Autorizo este dispositivo a receber notificações do RADAR BR-365. Sei que preciso permitir as notificações no navegador e que posso desativá-las quando quiser.</span>
-          </label>
-          <label class="alerta-consent">
             <input type="checkbox" id="contactConsent" required>
-            <span>Autorizo o Movimento BR-365 a registrar meus dados para administrar minha inscrição e manter o histórico do cadastro e do eventual descadastro dos alertas. Posso cancelar os alertas a qualquer momento e solicitar a exclusão dos meus dados.</span>
-          </label>
-          <label class="alerta-consent">
-            <input type="checkbox" id="futureCommunicationsConsent">
-            <span>Autorizo, de forma opcional, receber pelo WhatsApp novidades, campanhas e convites do Movimento BR-365, mesmo se eu descadastrar os alertas do aplicativo. Posso cancelar essa autorização separadamente.</span>
+            <span>Autorizo o Movimento BR-365 a utilizar meu nome, WhatsApp e demais dados informados para realizar meu cadastro, administrar e enviar os alertas que selecionei. Meus dados não serão usados para publicidade ou campanhas. Posso cancelar os alertas e solicitar a exclusão dos meus dados a qualquer momento.</span>
           </label>
           <button type="submit" id="ativarPush" class="alertas-cta">🔔 Quero receber alertas no meu celular</button>
           <button type="button" id="desativarPush" class="alertas-cta alerta-push-off" hidden>Descadastrar dos alertas e manter meu cadastro</button>
           <button type="button" id="excluirContato" class="alertas-cta alerta-contact-remove" hidden>Excluir meus dados da base</button>
-          <button type="button" id="cancelarComunicacoes" class="alertas-cta alerta-push-off" hidden>Cancelar autorização de mensagens futuras no WhatsApp</button>
-          <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">Preencha seus dados e autorize o recebimento de alertas. A autorização para comunicações futuras é opcional.</p>
+          
+          <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">Preencha seus dados e marque a autorização para concluir o cadastro. O navegador também solicitará a permissão para enviar notificações.</p>
         </form>
           </div>
             </details>
@@ -3149,7 +3141,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=38', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=39', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
@@ -3255,7 +3247,7 @@ tracadoReal();
 })();
 </script>
 
-<script id="radarPushModule" type="module" src="push.js?v=18"></script>
+<script id="radarPushModule" type="module" src="push.js?v=19"></script>
 
 <div id="resumoAcidenteModal" class="resumo-acidente-backdrop" hidden>
   <section class="resumo-acidente-card" role="dialog" aria-modal="true" aria-labelledby="resumoAcidenteTitulo">
