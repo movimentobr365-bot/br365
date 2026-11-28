@@ -372,7 +372,8 @@
     main#painel>.radar-marca{order:-4;margin-top:14px;padding:12px 14px;gap:12px;border-radius:14px}
     main#painel>.painel-cab{order:-3}
     main#painel>.filtros{order:-2}
-    main#painel>.caixa-mapa,main#painel>.caixa-ultimos{order:-1}
+    main#painel>.caixa-mapa{order:0}
+    main#painel>.caixa-ultimos{order:0}
     #cameras .cams{grid-template-columns:1fr 1fr;gap:8px}
     #cameras .cam{border-width:2px}
     #cameras .cam figcaption{font-size:11px;padding:5px 7px}
@@ -832,17 +833,26 @@
   .caixa{border:1px solid #DDE5E8;border-radius:13px;box-shadow:0 8px 23px rgba(7,23,30,.07);background:#fff}
   .caixa h3{padding:17px 20px 5px;font-size:16px;font-weight:850;letter-spacing:-.02em;color:#172832}
   .caixa .dica{padding:0 20px 13px;color:#64737B;font-size:12px;line-height:1.5}
-  .caixa-mapa{background:#1B303A;border-color:#344A55;box-shadow:0 10px 28px rgba(0,0,0,.12)}
-  .caixa-mapa h3{color:#F5F8F9;padding-top:18px}
-  .caixa-mapa .dica{color:#BCC9CE}
-  #mapa{height:540px;border-top:1px solid #344A55;border-bottom:1px solid #344A55}
+  .caixa-mapa{background:#fff;border-color:#DDE5E8;box-shadow:0 8px 23px rgba(0,0,0,.12)}
+  .caixa-mapa h3{color:#172832;padding-top:18px}
+  .caixa-mapa .dica{color:#64737B}
+  #mapa{height:520px;border-top:1px solid #E1E7EA;border-bottom:1px solid #E1E7EA}
+  .fundo-mapa{filter:none}
   .legenda{color:#C3D0D5;font-size:11px;gap:11px;padding:12px 18px 16px}
-  .caixa-ultimos h3{padding-top:17px}
-  .lista{max-height:390px}
-  .item{padding:12px 18px;border-top:1px solid #E9EEF0;transition:background .15s}
+  .caixa-ultimos{margin:12px 0 14px;background:#fff;border:1px solid #DDE5E8}
+  .caixa-ultimos h3{padding-top:17px;color:#172832}
+  .caixa-ultimos .dica{color:#64737B}
+  .lista{max-height:420px}
+  .ultimos-destaque{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;padding:12px 16px;background:#FFF8DF;border-bottom:1px solid #EADCA6}
+  .ultimos-destaque .ud-label{grid-column:1/-1;font-size:9px;font-weight:900;letter-spacing:.12em;color:#806313}
+  .ultimos-destaque strong{font-size:19px;line-height:1.1;color:#172832;font-weight:950;font-variant-numeric:tabular-nums}
+  .ultimos-destaque span:last-child{font-size:12px;font-weight:750;color:#52636B}
+  .ultimos-itens{background:#fff}
+  .item{padding:12px 16px;border-top:1px solid #E9EEF0;transition:background .15s;align-items:flex-start}
   .item:hover{background:#F2F6F7}
   .item .k{color:#243C47}
-  .item small{color:#74828A}
+  .item small{color:#74828A;display:block;margin-top:4px;line-height:1.5}
+  .item-data{display:inline-flex;align-items:center;gap:4px;background:#EEF3F5;color:#253B46;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums;margin:0 0 4px}
   .placar{gap:12px;margin-top:18px}
   .lado{border:1px solid #3C5560;border-left:4px solid var(--conc);border-radius:13px;background:#1C333E;color:#F0F5F7;padding:17px}
   .lado.sem{border-left-color:#72A9D8;background:#1C333E}
@@ -1041,6 +1051,13 @@
     .num span{font-size:9px}
     .caixa h3{padding:14px 14px 4px}
     .caixa .dica{padding:0 14px 11px}
+    .caixa-mapa{margin-top:8px}
+    #mapa{height:420px}
+    .caixa-ultimos{margin:8px 0 10px}
+    .ultimos-destaque{padding:11px 12px;grid-template-columns:1fr;gap:4px}
+    .ultimos-destaque strong{font-size:21px}
+    .ultimos-destaque span:last-child{font-size:11px}
+    .item{padding:11px 12px}
     .alertas-in{padding:15px}
     #promessas{padding:25px 0 30px}
     .pm-in{padding:0 14px}
@@ -1234,12 +1251,13 @@
       <span><i class="bola nova"></i>Piscando: os 3 mais recentes</span>
     </div>
   </div>
+  <div class="caixa caixa-ultimos" id="caixa-ultimos">
+    <h3>🕒 Últimos acidentes registrados</h3>
+    <p class="dica">A ocorrência mais recente aparece em destaque. Abaixo, os registros do mais novo para o mais antigo; toque para consultar todos os detalhes.</p>
+    <div class="lista" id="ultimos"></div>
+  </div>
 
-    <div class="caixa caixa-ultimos" id="caixa-ultimos">
-      <h3>🕒 Últimos acidentes</h3>
-      <p class="dica">Do mais novo para o mais antigo. Toque em uma ocorrência para abrir os detalhes completos.</p>
-      <div class="lista" id="ultimos"></div>
-    </div>
+
 
   <section class="caixa alertas-cx" id="alertas" aria-labelledby="alertas-titulo">
     <div class="alertas-in">
@@ -1949,11 +1967,24 @@ function piores(lista) {
 
 function ultimos(lista) {
   const el = document.getElementById('ultimos');
-  el.innerHTML = [...lista].reverse().slice(0, 60).map(a =>
-    `<div class="item" data-id="${a.id}"><span class="ponto" style="background:${corHex(a)};margin-top:5px"></span>
-     <div><span class="k">${kmBR(a.km)}</span> · ${a.tipo || 'Acidente'}<br>
-     <small>${dataBR(a.data)} · ${a.mortos ? a.mortos + ' morte(s) · ' : ''}${a.feridos} ferido(s) · ${ehConc(a.km) ? 'com pedágio' : 'sem concessão'}</small></div></div>`).join('')
-    || '<p class="dica" style="padding:14px 18px">Nenhum acidente com esse filtro.</p>';
+  const ordenados = [...lista].sort((a, b) =>
+    (b.data + (b.hora || '')).localeCompare(a.data + (a.hora || '')));
+  const maisRecente = ordenados[0];
+  const destaque = maisRecente
+    ? `<div class="ultimos-destaque">
+        <span class="ud-label">OCORRÊNCIA MAIS RECENTE NESTA SELEÇÃO</span>
+        <strong>${dataBR(maisRecente.data)}${maisRecente.hora ? ' · ' + maisRecente.hora : ''}</strong>
+        <span>${kmBR(maisRecente.km)}${maisRecente.municipio ? ' · ' + maisRecente.municipio : ''} · ${maisRecente.tipo || 'Acidente'}</span>
+      </div>`
+    : '';
+  const itens = ordenados.slice(0, 60).map(a =>
+    `<div class="item" data-id="${a.id}">
+       <span class="ponto" style="background:${corHex(a)};margin-top:5px"></span>
+       <div><span class="item-data">📅 ${dataBR(a.data)}${a.hora ? ' · ' + a.hora : ''}</span><br>
+       <span class="k">${kmBR(a.km)}</span> · ${a.tipo || 'Acidente'}
+       <small>${a.mortos ? a.mortos + ' morte(s) · ' : ''}${a.feridos} ferido(s) · ${ehConc(a.km) ? 'com pedágio' : 'sem concessão'}</small></div>
+     </div>`).join('');
+  el.innerHTML = destaque + (itens || '<p class="dica" style="padding:14px 18px">Nenhum acidente com esse filtro.</p>');
   el.querySelectorAll('.item').forEach(i => i.onclick = () => {
     const m = marcadores[i.dataset.id]; if (!m) return;
     document.getElementById('mapa').scrollIntoView({behavior: 'smooth', block: 'center'});
