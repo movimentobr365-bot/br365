@@ -36,31 +36,67 @@ jobs:
           const admin = settings.data();
           if (!admin.fid) throw new Error('FID do dispositivo administrador não encontrado.');
 
-          const testId = 'teste-ultimo-acidente-20261128-epr-153708';
+          const testId = 'teste-entrega-push-20261128-v2';
           const testRef = db.collection('manualPushTests').doc(testId);
           if ((await testRef.get()).exists) {
             console.log('Este teste já foi processado; nenhum novo envio realizado.');
             process.exit(0);
           }
 
-          const title = '🚨 Acidente na BR-365 · km 482';
-          const body = '📍 Patrocínio · km 482 | 🗓️ 26/11/2026 às 12h04 | 🚍 Colisão traseira entre ônibus escolar e caminhão | 🚑 2 feridos: motorista do ônibus com fratura na perna e uma mulher. Ambos encaminhados à UPA de Patrocínio. Não houve interdição das pistas.';
-          const messageId = await getMessaging(app).send({
+          const [subscriptionsSnap, contactsSnap] = await Promise.all([
+            db.collection('pushSubscriptions').get(),
+            db.collection('contacts').get()
+          ]);
+          const contacts = new Map(contactsSnap.docs.map(d => [d.id, d.data()]));
+          const subscribers = subscriptionsSnap.docs
+            .map(d => ({ uid: d.id, ...d.data() }))
+            .filter(s => s.fid && s.platform === 'web' && s.pushConsent === true &&
+              contacts.get(s.uid)?.contactConsent === true &&
+              contacts.get(s.uid)?.status === 'ativo');
+
+          const messaging = getMessaging(app);
+          const title = '🔔 Teste de notificações · Radar BR-365';
+          const body = 'Este é um teste de entrega do Radar BR-365. Se você recebeu esta mensagem, as notificações estão funcionando neste dispositivo.';
+          const adminMessageId = await messaging.send({
             fid: admin.fid,
+            notification: { title, body },
             data: {
-              title,
-              body,
-              id: 'epr-153708',
-              tag: 'radar-br365-teste-ultimo-acidente-epr-153708',
-              url: 'https://www.movimentobr365.com.br/?acidente=epr-153708#resumo-acidente'
+              title, body, id: testId, tag: testId + '-admin',
+              url: 'https://www.movimentobr365.com.br/#painel'
             }
           });
 
+          const subscriberResults = [];
+          for (const subscriber of subscribers) {
+            try {
+              const messageId = await messaging.send({
+                fid: subscriber.fid,
+                notification: {
+                  title: '👋 Bem-vindo ao Radar BR-365!',
+                  body: 'Seu cadastro foi confirmado. Este é um teste de entrega das notificações no seu dispositivo.'
+                },
+                data: {
+                  title: '👋 Bem-vindo ao Radar BR-365!',
+                  body: 'Seu cadastro foi confirmado. Este é um teste de entrega das notificações no seu dispositivo.',
+                  id: testId, tag: testId + '-' + subscriber.uid,
+                  url: 'https://www.movimentobr365.com.br/#painel'
+                }
+              });
+              subscriberResults.push({ uid: subscriber.uid, status: 'accepted_by_fcm', messageId });
+            } catch (error) {
+              subscriberResults.push({ uid: subscriber.uid, status: 'failed', error: error.code || error.message });
+            }
+          }
+
           await testRef.set({
             sentAt: FieldValue.serverTimestamp(),
-            messageId,
-            accidentId: 'epr-153708',
-            status: 'accepted_by_fcm'
+            adminMessageId,
+            adminStatus: 'accepted_by_fcm',
+            activeSubscribers: subscribers.length,
+            subscriberResults,
+            status: 'completed'
           });
-          console.log('Notificação do último acidente aceita pelo Firebase:', messageId);
+          console.log('Teste administrativo aceito pelo Firebase:', adminMessageId);
+          console.log('Dispositivos inscritos encontrados:', subscribers.length);
+          console.log('Resultado por inscrito:', JSON.stringify(subscriberResults));
           NODE
