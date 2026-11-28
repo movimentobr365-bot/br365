@@ -420,15 +420,19 @@ window.__radarPushModuleReady = false;
             ? "aplicativo da Tela de Início"
             : "aba do navegador";
           const secure = window.isSecureContext ? "HTTPS ativo" : "HTTPS não detectado";
+          const platformHint = isIOS()
+            ? "No iPhone, o Web Push só funciona depois de adicionar o site à Tela de Início e abrir pelo ícone (iOS 16.4 ou superior)."
+            : "No Android e computador não é necessário instalar o Radar: tente no Chrome ou Edge atualizado, fora do navegador interno do WhatsApp ou Instagram.";
 
           throw new Error(
-            "O iPhone abriu o Radar em "
+            "O navegador abriu o Radar em "
             + mode
             + " ("
             + secure
             + "), mas o Firebase Messaging não validou: "
             + details
-            + ". Feche o Radar, abra pelo ícone da Tela de Início e tente novamente. Se já estiver no ícone, envie esta mensagem ao suporte."
+            + ". "
+            + platformHint
           );
         }
 
