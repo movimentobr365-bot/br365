@@ -959,6 +959,37 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
   #movimento .chamada{background:#ffd400!important;color:#171717!important}
   #movimento .chamada a{background:#171717!important;color:#ffd400!important;border:1px solid #171717}
 
+  /* O nome de Patos de Minas permanece visível sobre o traçado amarelo, inclusive no celular. */
+  #mapa .marca-cid{
+    display:inline-block;
+    max-width: min(210px, 58vw);
+    padding:5px 9px;
+    border:1px solid #fff;
+    border-radius:7px;
+    background:#171717;
+    color:#fff!important;
+    font-size:13px;
+    font-weight:900;
+    line-height:1.2;
+    white-space:normal;
+    text-align:center;
+    text-shadow:none!important;
+    box-shadow:0 2px 9px rgba(0,0,0,.32);
+  }
+  #mapa .marca-cid.cidade-patos{
+    background:#171717!important;
+    color:#FFD400!important;
+    border:2px solid #FFD400!important;
+    font-size:14px;
+    max-width:180px;
+    padding:6px 10px;
+    box-shadow:0 3px 12px rgba(0,0,0,.4);
+  }
+  #mapa .rotulo{overflow:visible}
+  @media(max-width:600px){
+    #mapa .marca-cid{font-size:11px;padding:4px 7px;max-width:145px}
+    #mapa .marca-cid.cidade-patos{font-size:12px;max-width:145px;padding:5px 8px}
+  }
 </style>
 
 </head>
@@ -1634,8 +1665,8 @@ setTimeout(() => { if (!mexeuNoMapa) enquadrar(); }, 1500);
 
 // cidades, km e praças
 const rotulo = (pt, html, dx, dy, z) => L.marker(pt, {interactive: false, zIndexOffset: z || 0, icon: L.divIcon({className: 'rotulo', html, iconSize: null, iconAnchor: [dx, dy]})}).addTo(mapa);
-[['BR-040 · São Gonçalo do Abaeté', 277, -12, 10], ['Varjão de Minas', 347, -12, 10], ['Patos de Minas', 404, 120, 30], ['Patrocínio', 473, -10, -14], ['Uberlândia', 613, 40, 34]].forEach(([n, k, dx, dy]) =>
-  rotulo(pontoDoKm(k), `<div class="marca-cid">${n}</div>`, dx, dy, 1000));
+[['BR-040 · São Gonçalo do Abaeté', 277, -12, 10], ['Varjão de Minas', 347, -12, 10], ['Patos de Minas', 404, 62, 30], ['Patrocínio', 473, -10, -14], ['Uberlândia', 613, 40, 34]].forEach(([n, k, dx, dy]) =>
+  rotulo(pontoDoKm(k), `<div class="marca-cid ${n === 'Patos de Minas' ? 'cidade-patos' : ''}">${n}</div>`, dx, dy, n === 'Patos de Minas' ? 1800 : 1000));
 [300, 350, 450, 500, 550, 600].forEach(k => rotulo(pontoDoKm(k), `<div class="marca-km">km ${k}</div>`, 20, -14, 900));
 C.pracas.forEach(p => L.marker(pontoDoKm(p.km), {icon: L.divIcon({className: '', html: '<div class="marca-praca">🚧</div>', iconSize: [24, 24], iconAnchor: [12, 12]})})
   .bindPopup(`<div class="pop"><h4>🚧 ${p.name || p.nome}</h4>${kmBR(p.km)} · cobra pedágio no trecho da EPR Triângulo</div>`).addTo(mapa));
@@ -1647,13 +1678,29 @@ const camada = L.layerGroup().addTo(mapa);
 function arrumarRotulos() {
   const caixaMapa = document.getElementById('mapa').getBoundingClientRect();
   const ocupados = [...document.querySelectorAll('#mapa .marca-praca, #mapa .leaflet-control')].map(e => e.getBoundingClientRect());
-  const els = [...document.querySelectorAll('#mapa .novo-tt'), ...document.querySelectorAll('#mapa .marca-cid'), ...document.querySelectorAll('#mapa .marca-km')];
+  const els = [
+    ...document.querySelectorAll('#mapa .novo-tt'),
+    ...document.querySelectorAll('#mapa .cidade-patos'),
+    ...document.querySelectorAll('#mapa .marca-cid:not(.cidade-patos)'),
+    ...document.querySelectorAll('#mapa .marca-km')
+  ];
   els.forEach(e => e.style.visibility = '');
   els.forEach(e => {
     const r = e.getBoundingClientRect();
     const fora = r.left < caixaMapa.left + 2 || r.right > caixaMapa.right - 2 || r.top < caixaMapa.top + 2 || r.bottom > caixaMapa.bottom - 2;
     const bate = ocupados.some(o => r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 2 && r.bottom > o.top - 2);
-    if (fora || bate) e.style.visibility = 'hidden'; else ocupados.push(r);
+    const patos = e.classList.contains('cidade-patos');
+    // Patos de Minas é o principal ponto de referência do corredor:
+    // nunca ocultar seu nome; conflitos menores são resolvidos pelos outros rótulos.
+    if (patos) {
+      e.style.visibility = 'visible';
+      e.style.zIndex = '1800';
+      ocupados.push(r);
+    } else if (fora || bate) {
+      e.style.visibility = 'hidden';
+    } else {
+      ocupados.push(r);
+    }
   });
 }
 mapa.on('zoomend moveend', () => requestAnimationFrame(arrumarRotulos));
@@ -2152,7 +2199,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=22', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=23', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
