@@ -1985,6 +1985,30 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     .menu-toggle{width:29px;height:30px;flex-basis:29px}
   }
 
+
+  /* Somente no celular: marca no centro exato da tela e atalhos logo abaixo. */
+  @media(max-width:760px){
+    nav.menu#menu{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:"marca mais" "abas abas";align-items:center;row-gap:8px;padding:9px 9px 8px}
+    nav.menu#menu > a.marca{position:absolute;left:50%;top:8px;transform:translateX(-50%);grid-area:auto;justify-self:auto;width:max-content;max-width:calc(100% - 88px);margin:0;display:flex;align-items:center;justify-content:center;gap:6px}
+    nav.menu#menu > a.marca svg{width:34px;height:31px;flex:0 0 auto}
+    nav.menu#menu > a.marca .marca-texto{display:flex;align-items:center;justify-content:center;text-align:center}
+    nav.menu#menu > a.marca .marca-texto strong{font-size:clamp(17px,4.6vw,21px);line-height:1}
+    nav.menu#menu > a.marca .marca-texto strong b,
+    nav.menu#menu > a.marca .marca-texto small{display:none}
+    nav.menu#menu > button.menu-toggle{grid-area:mais;grid-row:1;grid-column:2;justify-self:end;align-self:center}
+    nav.menu#menu > .abas{grid-area:abas;grid-row:2;grid-column:1 / -1;width:100%;display:flex;justify-content:center;align-items:center;gap:clamp(3px,2vw,12px);padding-top:37px}
+    nav.menu#menu > .abas a{flex:0 1 auto;min-width:0;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;padding:7px clamp(4px,1.8vw,9px);font-size:clamp(9px,2.7vw,12px);line-height:1.1;white-space:nowrap}
+    nav.menu#menu > .abas .nav-ico{width:14px;height:14px;flex:0 0 14px}
+  }
+  @media(max-width:380px){
+    nav.menu#menu > a.marca{max-width:calc(100% - 72px)}
+    nav.menu#menu > a.marca svg{width:29px;height:27px}
+    nav.menu#menu > a.marca .marca-texto strong{font-size:16px}
+    nav.menu#menu > .abas{gap:2px;padding-top:35px}
+    nav.menu#menu > .abas a{font-size:9px;padding-left:3px;padding-right:3px;gap:2px}
+    nav.menu#menu > .abas .nav-ico{width:12px;height:12px;flex-basis:12px}
+  }
+
 </style>
 
 </head>
@@ -3233,7 +3257,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=41', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=42', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
