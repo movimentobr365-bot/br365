@@ -11,12 +11,31 @@ service cloud.firestore {
     // (Firebase Admin SDK). Clientes comuns não conseguem se promover.
     function isAdmin() {
       return request.auth != null
-        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid));
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.enabled == true;
     }
 
     match /adminUsers/{uid} {
-      allow get: if isOwner(uid);
-      allow list, create, update, delete: if false;
+      allow get: if isOwner(uid) && resource.data.enabled == true;
+
+      // The original admin device may set/change only its own password verifier.
+      // Admin role, UID, enabled flag and creation time remain server-controlled.
+      allow update: if isOwner(uid)
+        && resource.data.enabled == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'passwordSalt',
+          'passwordHash',
+          'passwordIterations',
+          'passwordSetAt'
+        ])
+        && request.resource.data.passwordSalt is string
+        && request.resource.data.passwordSalt.size() == 32
+        && request.resource.data.passwordHash is string
+        && request.resource.data.passwordHash.size() == 64
+        && request.resource.data.passwordIterations == 210000
+        && request.resource.data.passwordSetAt is timestamp;
+
+      allow list, create, delete: if false;
     }
 
     match /contacts/{uid} {
