@@ -1,0 +1,1 @@
+Disparar uma única notificação de teste ao dispositivo administrador do Radar BR-365.
