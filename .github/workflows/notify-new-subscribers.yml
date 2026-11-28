@@ -78,10 +78,10 @@ jobs:
                 String(a.data) + String(a.hora || '')
               )
             )
-            .slice(0, 3);
+            .slice(0, 1);
 
-          if (latest.length !== 3) {
-            throw new Error('São necessárias três ocorrências válidas para enviar o resumo.');
+          if (latest.length !== 1) {
+            throw new Error('Não foi possível identificar o acidente mais recente para o resumo de boas-vindas.');
           }
 
           function dateBR(value) {
@@ -95,7 +95,7 @@ jobs:
             const when = dateBR(accident.data) +
               (accident.hora ? ' às ' + accident.hora : '');
             const parts = [
-              'Resumo ' + (index + 1) + ' de 3',
+              'Resumo do acidente mais recente',
               '📍 ' + place,
               '🗓️ ' + when
             ];
@@ -186,7 +186,7 @@ jobs:
                 const messageId = await messaging.send({
                   fid: subscriber.fid,
                   data: {
-                    title: '📚 RADAR BR-365 — Resumo ' + (index + 1) + ' de 3',
+                    title: '🚨 RADAR BR-365 — Último acidente registrado',
                     body: buildSummary(accident, index),
                     id: String(accident.id),
                     tag: 'radar-br365-resumo-' + String(accident.id),
