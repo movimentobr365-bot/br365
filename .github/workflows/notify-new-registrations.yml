@@ -1,13 +1,7 @@
 name: RADAR BR-365 · Avisos de novos cadastros
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - notify-new-registrations.trigger
 
 concurrency:
   group: radar-br365-novos-cadastros
@@ -112,7 +106,7 @@ jobs:
             if (!adminSent) {
               try {
                 const messageId = await messaging.send({
-                  fid: adminFid,
+                  token: adminFid,
                   notification: { title: adminMessage.title, body: adminMessage.body },
                   data: adminMessage
                 });
@@ -129,7 +123,7 @@ jobs:
             if (!welcomeSent) {
               try {
                 const messageId = await messaging.send({
-                  fid: subscription.fid,
+                  token: subscription.fid,
                   notification: { title: welcomeMessage.title, body: welcomeMessage.body },
                   data: welcomeMessage
                 });
