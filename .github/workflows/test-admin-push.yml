@@ -1,4 +1,4 @@
-name: RADAR BR-365 · Teste de notificação no administrador
+name: RADAR BR-365 · Teste com o último acidente real
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save firebase-admin
-      - name: Enviar notificação de teste ao dispositivo administrador
+      - name: Enviar último acidente confirmado ao dispositivo administrador
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -31,33 +31,36 @@ jobs:
           if (!raw) throw new Error('Segredo FIREBASE_SERVICE_ACCOUNT_JSON não configurado.');
           const app = initializeApp({ credential: cert(JSON.parse(raw)) });
           const db = getFirestore(app);
-          const settingsRef = db.collection('adminSettings').doc('primary');
-          const settings = await settingsRef.get();
+          const settings = await db.collection('adminSettings').doc('primary').get();
           if (!settings.exists) throw new Error('Dispositivo administrador não configurado.');
           const admin = settings.data();
           if (!admin.fid) throw new Error('FID do dispositivo administrador não encontrado.');
 
-          const testRef = db.collection('manualPushTests').doc('teste-admin-20261128-4');
-          const previous = await testRef.get();
-          if (previous.exists) {
+          const testId = 'teste-ultimo-acidente-20261128-epr-153708';
+          const testRef = db.collection('manualPushTests').doc(testId);
+          if ((await testRef.get()).exists) {
             console.log('Este teste já foi processado; nenhum novo envio realizado.');
             process.exit(0);
           }
 
+          const title = '🚨 Acidente na BR-365 · km 482';
+          const body = '📍 Patrocínio · km 482 | 🗓️ 26/11/2026 às 12h04 | 🚍 Colisão traseira entre ônibus escolar e caminhão | 🚑 2 feridos: motorista do ônibus com fratura na perna e uma mulher. Ambos encaminhados à UPA de Patrocínio. Não houve interdição das pistas.';
           const messageId = await getMessaging(app).send({
             fid: admin.fid,
             data: {
-              title: '🔔 Teste: abra esta mensagem — Radar BR-365',
-              body: 'Ao tocar nesta notificação, o Radar deve abrir esta mensagem completa. Ela ficará na tela até você tocar em Fechar.',
-              tag: 'radar-br365-teste-admin-20261128-4',
-              url: 'https://www.movimentobr365.com.br/#painel'
+              title,
+              body,
+              id: 'epr-153708',
+              tag: 'radar-br365-teste-ultimo-acidente-epr-153708',
+              url: 'https://www.movimentobr365.com.br/?acidente=epr-153708#resumo-acidente'
             }
           });
 
           await testRef.set({
             sentAt: FieldValue.serverTimestamp(),
             messageId,
+            accidentId: 'epr-153708',
             status: 'accepted_by_fcm'
           });
-          console.log('Notificação de teste aceita pelo Firebase:', messageId);
+          console.log('Notificação do último acidente aceita pelo Firebase:', messageId);
           NODE
