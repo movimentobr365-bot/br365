@@ -1,7 +1,1 @@
-Disparar uma única notificação de teste ao dispositivo administrador do Radar BR-365.
-
-Segundo teste solicitado em 2026-11-28.
-
-Terceiro teste: nova tela de leitura do alerta, manter aberto até fechar manualmente.
-
-Quarto teste: confirmar que tocar na notificação abre a mensagem completa no Radar e mantém a tela até Fechar.
+Teste prático: enviar ao administrador o último acidente confirmado na base, ocorrência EPR nº 153708, km 482, Patrocínio, registrada em 26/11/2026.
