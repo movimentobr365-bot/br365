@@ -1910,16 +1910,16 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
   </a>
   <div class="abas" aria-label="Navegação principal">
     <a href="#painel" data-sec="painel" class="on"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Radar</a>
+    <a href="#alertas" data-sec="alertas"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4M12 3V2" stroke-linecap="round"/></svg>Alertas</a>
     <a href="#analises" data-sec="analises"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V5h4v15M16 20V8h4v12"/></svg>Estatísticas</a>
     <a href="#cameras" data-sec="cameras"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3"/></svg>Câmeras</a>
-    <a href="#fontes" data-sec="fontes"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Metodologia</a>
     <a href="#movimento" data-sec="movimento"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.6 2.4-6 6-6s6 2.4 6 6m.5-5c3.1-.4 5.5 1.5 5.5 5"/></svg>O Movimento</a>
   </div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir demais opções" aria-expanded="false" aria-controls="menuExtra">
     <span></span><span></span><span></span>
   </button>
   <div class="menu-extra" id="menuExtra" hidden>
-    <a href="#alertas" class="menu-extra-alertas"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4M12 3V2" stroke-linecap="round"/></svg><span>Alertas</span></a>
+    <a href="#fontes" data-sec="fontes">ℹ️ Metodologia</a>
     <a href="#promessas" data-sec="promessas">📋 Obras e promessas</a>
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
     <a href="admin.html#login" class="menu-extra-gestao"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8 8 10 4.6-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Gestão do Radar</span></a>
@@ -3143,7 +3143,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=43', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=44', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
