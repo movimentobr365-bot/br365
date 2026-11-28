@@ -1,0 +1,52 @@
+name: RADAR BR-365 · Teste imediato somente administrador
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - test-admin-only-notification.txt
+
+permissions:
+  contents: read
+
+jobs:
+  send-admin-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save firebase-admin
+      - name: Enviar notificação somente ao administrador
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { initializeApp, cert } from 'firebase-admin/app';
+          import { getFirestore } from 'firebase-admin/firestore';
+          import { getMessaging } from 'firebase-admin/messaging';
+
+          const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+          if (!raw) throw new Error('Segredo FIREBASE_SERVICE_ACCOUNT_JSON não configurado.');
+          const app = initializeApp({ credential: cert(JSON.parse(raw)) });
+          const db = getFirestore(app);
+          const settings = await db.collection('adminSettings').doc('primary').get();
+          if (!settings.exists || !settings.data()?.fid) {
+            throw new Error('FID do dispositivo administrador não encontrado em adminSettings/primary.');
+          }
+
+          const testId = 'teste-admin-only-' + process.env.GITHUB_RUN_ID;
+          const title = '🔔 Teste de notificação · Radar BR-365';
+          const body = 'Se esta mensagem apareceu no seu iPhone, o recebimento de notificações do Radar BR-365 está funcionando.';
+          const messageId = await getMessaging(app).send({
+            fid: settings.data().fid,
+            notification: { title, body },
+            data: {
+              title, body, id: testId, tag: testId,
+              url: 'https://www.movimentobr365.com.br/#painel'
+            }
+          });
+          console.log('FCM_ACCEPTED_ADMIN_ONLY:', messageId);
+          console.log('Nenhum assinante foi incluído neste envio.');
+          NODE
