@@ -4,3 +4,5 @@ Teste único com dados completos e atalho para o mapa.
 
 Execução solicitada pelo administrador em 28/11/2026.
 Reenvio do teste de validação do cartão completo - 28/11/2026 3
+
+Disparo de teste para os aparelhos cadastrados com consentimento - 28/11/2026.
