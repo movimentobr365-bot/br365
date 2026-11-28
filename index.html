@@ -838,7 +838,7 @@
   .caixa-mapa .dica{color:#64737B}
   #mapa{height:520px;border-top:1px solid #E1E7EA;border-bottom:1px solid #E1E7EA}
   .fundo-mapa{filter:none}
-  .legenda{color:#C3D0D5;font-size:11px;gap:11px;padding:12px 18px 16px}
+  .legenda{color:#52636B;font-size:11px;gap:11px;padding:12px 18px 16px}
   .caixa-ultimos{margin:12px 0 14px;background:#fff;border:1px solid #DDE5E8}
   .caixa-ultimos h3{padding-top:17px;color:#172832}
   .caixa-ultimos .dica{color:#64737B}
@@ -848,7 +848,7 @@
   .ultimos-destaque strong{font-size:19px;line-height:1.1;color:#172832;font-weight:950;font-variant-numeric:tabular-nums}
   .ultimos-destaque span:last-child{font-size:12px;font-weight:750;color:#52636B}
   .ultimos-itens{background:#fff}
-  .item{padding:12px 16px;border-top:1px solid #E9EEF0;transition:background .15s;align-items:flex-start}
+  .item{padding:12px 16px;border-top:1px solid #E9EEF0;transition:background .15s;align-items:flex-start;color:#243640}
   .item:hover{background:#F2F6F7}
   .item .k{color:#243C47}
   .item small{color:#74828A;display:block;margin-top:4px;line-height:1.5}
@@ -1237,6 +1237,12 @@
     <button class="chip on" data-t="">Todo o caminho</button>
   </div>
 
+  <div class="caixa caixa-ultimos" id="caixa-ultimos">
+    <h3>🕒 Últimos acidentes registrados</h3>
+    <p class="dica">A ocorrência mais recente aparece em destaque. Abaixo, os registros do mais novo para o mais antigo; toque para consultar todos os detalhes.</p>
+    <div class="lista" id="ultimos"></div>
+  </div>
+
   <div class="caixa caixa-mapa">
     <h3>📡 Radar BR-365: o mapa da rodovia</h3>
     <p class="dica">Cada marcador representa uma ocorrência georreferenciada. Selecione um ponto para abrir os detalhes em uma janela própria, fora do mapa, com data, local, informações e fontes.</p>
@@ -1251,13 +1257,6 @@
       <span><i class="bola nova"></i>Piscando: os 3 mais recentes</span>
     </div>
   </div>
-  <div class="caixa caixa-ultimos" id="caixa-ultimos">
-    <h3>🕒 Últimos acidentes registrados</h3>
-    <p class="dica">A ocorrência mais recente aparece em destaque. Abaixo, os registros do mais novo para o mais antigo; toque para consultar todos os detalhes.</p>
-    <div class="lista" id="ultimos"></div>
-  </div>
-
-
 
   <section class="caixa alertas-cx" id="alertas" aria-labelledby="alertas-titulo">
     <div class="alertas-in">
