@@ -151,6 +151,7 @@ jobs:
               item.fid &&
               item.platform === 'web' &&
               item.pushConsent === true &&
+              item.notifyAccidents !== false &&
               contactMap.get(item.uid)?.contactConsent === true
             );
 
