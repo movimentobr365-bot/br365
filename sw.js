@@ -57,6 +57,14 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
+  // Quando o FCM recebe o bloco `notification`, o próprio navegador já exibe
+  // a notificação em segundo plano. Não chamar showNotification novamente,
+  // pois isso fazia cada push aparecer duas vezes.
+  if (payload.notification) {
+    console.log('[Radar BR-365] Notificação exibida automaticamente pelo FCM; evitando duplicidade.');
+    return;
+  }
+
   const data = payload.data || {};
   const title = data.title || '🚨 Novo acidente na BR-365';
   const body = data.body || 'Um novo acidente foi registrado na BR-365.';
@@ -81,7 +89,7 @@ messaging.onBackgroundMessage((payload) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v50';
+const CACHE = 'br365-v51';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
