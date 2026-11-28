@@ -2138,7 +2138,7 @@ tracadoReal();
 /* ---------- app no celular ---------- */
 (() => {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js?v=17', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=18', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
