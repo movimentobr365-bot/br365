@@ -205,10 +205,18 @@ window.__radarPushModuleReady = false;
         unsubscribe = onRegistered(messaging, async (fid) => {
           try {
             const batch = writeBatch(db);
+            const contactRef = doc(db, "contacts", user.uid);
+            const existingContact = await getDoc(contactRef);
+
+            // Preserva a data original; cria createdAt para registros legados sem esse campo.
+            const createdAt = existingContact.exists()
+              ? (existingContact.data().createdAt || serverTimestamp())
+              : serverTimestamp();
 
             // Base de contatos autorizados.
-            batch.set(doc(db, "contacts", user.uid), {
+            batch.set(contactRef, {
               name: data.name,
+              createdAt,
               phone: data.phone,
               profile: data.profile,
               companyName: data.companyName,
