@@ -1699,6 +1699,11 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     .alertas-cx .alerta-opcao{font-size:12px;padding:8px!important}
   }
 
+
+  .menu-extra .menu-extra-alertas{gap:10px;font-weight:850!important}
+  .menu-extra .menu-extra-alertas .nav-ico{display:block;flex:0 0 21px;width:21px;height:21px;color:#ffd400;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  .menu-extra .menu-extra-alertas span{min-width:0}
+
 </style>
 
 </head>
@@ -1718,14 +1723,12 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <a href="#cameras" data-sec="cameras"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3"/></svg>Câmeras</a>
     <a href="#fontes" data-sec="fontes"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Metodologia</a>
     <a href="#movimento" data-sec="movimento"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.6 2.4-6 6-6s6 2.4 6 6m.5-5c3.1-.4 5.5 1.5 5.5 5"/></svg>O Movimento</a>
-    <a href="admin.html" class="admin-nav"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 1.2 2-2 2-2-1a8 8 0 0 1-1.5.6L15 21h-3l-.4-2.4a8 8 0 0 1-1.5-.6l-2 1.1-2-2 1.2-2a8 8 0 0 1-.6-1.5L4 13v-3l2.5-.4a8 8 0 0 1 .6-1.5L6 6.2l2-2 2 1.1a8 8 0 0 1 1.5-.6L12 2h3l.5 2.5a8 8 0 0 1 1.5.6l2-1.1 2 2-1.1 2a8 8 0 0 1 .6 1.5L23 10v3l-2.5.4a8 8 0 0 1-1.1 1.6z"/></svg>Painel de Controle</a>
   </div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir demais opções" aria-expanded="false" aria-controls="menuExtra">
     <span></span><span></span><span></span>
   </button>
   <div class="menu-extra" id="menuExtra" hidden>
-    <a href="#alertas">🔔 Receber alertas</a>
-    <a href="admin.html">⚙ Painel de Controle</a>
+    <a href="#alertas" class="menu-extra-alertas"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4M12 3V2" stroke-linecap="round"/></svg><span>Alertas</span></a>
     <a href="#promessas" data-sec="promessas">📋 Obras e promessas</a>
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
     <a href="admin.html">🔐 Gestão do Radar</a>
@@ -2918,7 +2921,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=28', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=29', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
