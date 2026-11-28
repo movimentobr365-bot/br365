@@ -37,7 +37,15 @@
   .status.off{background:#f0f1f3;color:#606772}
   .empty,.notice{padding:18px;color:var(--muted)}
   .notice{background:#fff7e5;color:#765610;border:1px solid #f0dfb6;border-radius:12px;margin:16px 0}
-  #app[hidden],#loading[hidden]{display:none}
+  #app[hidden],#loading[hidden],#passwordGate[hidden]{display:none}
+  .auth-box{max-width:520px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;margin:14px 0}
+  .auth-box h2{font-size:19px;margin:0 0 6px}
+  .auth-box p{font-size:13px;color:var(--muted);margin:0 0 14px}
+  .auth-box form{display:grid;gap:9px}
+  .auth-box label{font-size:13px;font-weight:800}
+  .auth-box input{width:100%;min-width:0;min-height:46px}
+  .auth-feedback{font-size:13px;color:#a12622;min-height:20px}
+  .auth-box button:disabled{opacity:.6;cursor:wait}
   .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   input{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;min-width:210px}
   @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}.stat strong{font-size:27px}}
@@ -54,6 +62,7 @@
   <div class="topline">
     <a href="/">← Voltar ao Radar BR-365</a>
     <span id="adminIdentity" style="font-size:12px;color:#6d7480"></span>
+    <button class="action" id="lockPanel" type="button" hidden>Bloquear painel</button>
   </div>
 
   <div id="loading" class="notice">Verificando a sessão administrativa…</div>
@@ -61,6 +70,21 @@
     <b>Acesso não autorizado.</b><br>
     Abra este painel pelo mesmo navegador ou pelo ícone do RADAR BR-365 em que o administrador ativou os alertas. A lista de contatos é privada e só a conta administrativa pode consultá-la.
   </div>
+
+  <section id="passwordGate" class="auth-box" hidden>
+    <h2 id="passwordTitle">Acesso ao painel privado</h2>
+    <p id="passwordHelp">Informe sua senha de administrador para consultar os contatos cadastrados.</p>
+    <form id="adminPasswordForm">
+      <label for="adminPassword">Senha de administrador</label>
+      <input id="adminPassword" type="password" minlength="12" maxlength="128" autocomplete="current-password" required placeholder="Digite sua senha">
+      <div id="passwordConfirmWrap" hidden>
+        <label for="adminPasswordConfirm">Confirme a senha</label>
+        <input id="adminPasswordConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Digite a senha novamente">
+      </div>
+      <button class="action" id="passwordSubmit" type="submit">Entrar no painel</button>
+      <div class="auth-feedback" id="passwordFeedback" role="status" aria-live="polite"></div>
+    </form>
+  </section>
 
   <section id="app" hidden>
     <div class="stats">
@@ -89,14 +113,14 @@
       </div>
       <div class="empty" id="empty" hidden>Nenhum contato autorizado encontrado.</div>
     </div>
-    <p class="notice">A lista inclui os contatos que autorizaram o cadastro. Quem desativou apenas as notificações continua listado; quem pediu exclusão do contato deixa de aparecer. O acesso a esta página é restrito à conta administrativa.</p>
+    <p class="notice">O histórico do contato permanece nesta lista quando a pessoa apenas desativa os alertas. Ela aparece com status “Desativado”. Se a própria pessoa solicitar a exclusão dos dados pessoais, o registro será removido da lista para respeitar esse pedido. O acesso a esta página é restrito à conta administrativa e protegido por senha.</p>
   </section>
 </main>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getFirestore, doc, getDoc, collection, getDocs, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDIBf6TH4OZPGaOQqVhfOxu--u41QAy7Wc",
@@ -113,11 +137,26 @@ const db = getFirestore(app);
 
 const loading = document.getElementById('loading');
 const denied = document.getElementById('accessDenied');
+const gate = document.getElementById('passwordGate');
 const appPanel = document.getElementById('app');
-const body = document.getElementById('contactsBody');
+const tableBody = document.getElementById('contactsBody');
 const filter = document.getElementById('filter');
+const passwordForm = document.getElementById('adminPasswordForm');
+const passwordInput = document.getElementById('adminPassword');
+const confirmInput = document.getElementById('adminPasswordConfirm');
+const confirmWrap = document.getElementById('passwordConfirmWrap');
+const passwordTitle = document.getElementById('passwordTitle');
+const passwordHelp = document.getElementById('passwordHelp');
+const passwordFeedback = document.getElementById('passwordFeedback');
+const passwordSubmit = document.getElementById('passwordSubmit');
+const lockButton = document.getElementById('lockPanel');
+
 let rows = [];
 let currentUser = null;
+let adminRef = null;
+let adminData = null;
+let refreshHandle = null;
+let isFirstPasswordSetup = false;
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -133,6 +172,123 @@ function formatDate(value) {
   const date = asDate(value);
   return date ? date.toLocaleString('pt-BR', {dateStyle:'short',timeStyle:'short'}) : '—';
 }
+function toHex(bytes) {
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+function fromHex(value) {
+  return new Uint8Array((value.match(/.{2}/g) || []).map(byte => parseInt(byte, 16)));
+}
+async function derivePasswordHash(password, saltHex, iterations) {
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits({
+    name: 'PBKDF2',
+    salt: fromHex(saltHex),
+    iterations,
+    hash: 'SHA-256'
+  }, keyMaterial, 256);
+  return toHex(new Uint8Array(bits));
+}
+function timingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function showPasswordGate(setup) {
+  isFirstPasswordSetup = setup;
+  gate.hidden = false;
+  appPanel.hidden = true;
+  lockButton.hidden = true;
+  passwordInput.value = '';
+  confirmInput.value = '';
+  confirmWrap.hidden = !setup;
+  confirmInput.required = setup;
+  passwordInput.autocomplete = setup ? 'new-password' : 'current-password';
+  passwordTitle.textContent = setup ? 'Crie sua senha de administrador' : 'Acesso ao painel privado';
+  passwordHelp.textContent = setup
+    ? 'Este é o primeiro acesso neste aparelho. Crie uma senha com pelo menos 12 caracteres e confirme abaixo. Depois, ela será solicitada sempre que abrir o painel.'
+    : 'Digite sua senha de administrador para consultar a lista privada de contatos.';
+  passwordSubmit.textContent = setup ? 'Criar senha e abrir painel' : 'Entrar no painel';
+  passwordFeedback.textContent = '';
+}
+async function unlockDashboard() {
+  gate.hidden = true;
+  denied.hidden = true;
+  appPanel.hidden = false;
+  lockButton.hidden = false;
+  document.getElementById('adminIdentity').textContent = 'Administrador autenticado';
+  await loadContacts();
+  if (!refreshHandle) refreshHandle = setInterval(loadContacts, 60 * 1000);
+}
+
+passwordForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  passwordSubmit.disabled = true;
+  passwordFeedback.textContent = '';
+  const password = passwordInput.value;
+
+  try {
+    if (password.length < 12) {
+      throw new Error('Use uma senha com pelo menos 12 caracteres.');
+    }
+
+    if (isFirstPasswordSetup) {
+      if (password !== confirmInput.value) {
+        throw new Error('A confirmação não confere com a senha.');
+      }
+      const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      const iterations = 210000;
+      const passwordHash = await derivePasswordHash(password, salt, iterations);
+      await updateDoc(adminRef, {
+        passwordSalt: salt,
+        passwordHash,
+        passwordIterations: iterations,
+        passwordSetAt: serverTimestamp()
+      });
+      adminData = {
+        ...adminData,
+        passwordSalt: salt,
+        passwordHash,
+        passwordIterations: iterations
+      };
+      passwordInput.value = '';
+      confirmInput.value = '';
+      await unlockDashboard();
+      return;
+    }
+
+    const iterations = Number(adminData.passwordIterations) || 210000;
+    const attemptedHash = await derivePasswordHash(
+      password,
+      adminData.passwordSalt,
+      iterations
+    );
+    if (!timingSafeEqual(attemptedHash, adminData.passwordHash)) {
+      throw new Error('Senha incorreta. Confira e tente novamente.');
+    }
+
+    passwordInput.value = '';
+    await unlockDashboard();
+  } catch (error) {
+    console.error('Falha na autenticação do painel:', error);
+    passwordFeedback.textContent = error?.message || 'Não foi possível validar a senha.';
+  } finally {
+    passwordSubmit.disabled = false;
+  }
+});
+
+lockButton.addEventListener('click', () => {
+  if (refreshHandle) clearInterval(refreshHandle);
+  refreshHandle = null;
+  showPasswordGate(false);
+});
+
 function render() {
   const term = filter.value.trim().toLocaleLowerCase('pt-BR');
   const visible = rows.filter(row =>
@@ -140,7 +296,7 @@ function render() {
     (row.phone || '').includes(term) ||
     (row.companyName || '').toLocaleLowerCase('pt-BR').includes(term)
   );
-  body.innerHTML = visible.map(row => `
+  tableBody.innerHTML = visible.map(row => `
     <tr>
       <td>${escapeHtml(formatDate(row.updatedAt))}</td>
       <td><strong>${escapeHtml(row.name || 'Sem nome')}</strong>${row.companyName ? '<br><small>' + escapeHtml(row.companyName) + '</small>' : ''}</td>
@@ -150,7 +306,7 @@ function render() {
     </tr>
   `).join('');
   document.getElementById('empty').hidden = visible.length !== 0;
-  if (!visible.length) body.innerHTML = '';
+  if (!visible.length) tableBody.innerHTML = '';
 }
 
 async function loadContacts() {
@@ -162,11 +318,12 @@ async function loadContacts() {
       getDocs(collection(db, 'contacts')),
       getDocs(collection(db, 'pushSubscriptions'))
     ]);
-
     const subscriptionMap = new Map(
       subscriptionsSnapshot.docs.map(item => [item.id, item.data()])
     );
 
+    // A coleção contacts é o histórico de consentimento.
+    // Desativar o push remove só pushSubscriptions; o contato permanece aqui.
     rows = contactsSnapshot.docs.map(item => {
       const contact = item.data();
       const subscription = subscriptionMap.get(item.id);
@@ -189,7 +346,7 @@ async function loadContacts() {
   } catch (error) {
     console.error('Falha ao carregar painel administrativo:', error);
     document.getElementById('updatedAt').textContent =
-      'Não foi possível carregar a lista. Verifique as regras de acesso e tente novamente.';
+      'Não foi possível carregar a lista. Verifique o acesso administrativo e as regras de segurança.';
   } finally {
     document.getElementById('reload').disabled = false;
   }
@@ -198,13 +355,11 @@ async function loadContacts() {
 document.getElementById('reload').addEventListener('click', loadContacts);
 filter.addEventListener('input', render);
 
-// Mantém o contador e a lista atualizados enquanto a área administrativa estiver aberta.
-let refreshHandle = null;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (refreshHandle) clearInterval(refreshHandle);
     refreshHandle = null;
-  } else if (currentUser) {
+  } else if (currentUser && !appPanel.hidden) {
     loadContacts();
     if (!refreshHandle) refreshHandle = setInterval(loadContacts, 60 * 1000);
   }
@@ -236,15 +391,18 @@ onAuthStateChanged(auth, async user => {
     return;
   }
   try {
-    const admin = await getDoc(doc(db, 'adminUsers', user.uid));
-    if (!admin.exists() || admin.data().enabled !== true) {
+    adminRef = doc(db, 'adminUsers', user.uid);
+    const adminSnapshot = await getDoc(adminRef);
+    if (!adminSnapshot.exists() || adminSnapshot.data().enabled !== true) {
       denied.hidden = false;
       return;
     }
-    document.getElementById('adminIdentity').textContent = 'Sessão administrativa confirmada';
-    appPanel.hidden = false;
-    await loadContacts();
-    if (!refreshHandle) refreshHandle = setInterval(loadContacts, 60 * 1000);
+    adminData = adminSnapshot.data();
+    if (adminData.passwordSalt && adminData.passwordHash) {
+      showPasswordGate(false);
+    } else {
+      showPasswordGate(true);
+    }
   } catch (error) {
     console.error('Falha ao validar administrador:', error);
     denied.hidden = false;
