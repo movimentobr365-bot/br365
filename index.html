@@ -38,11 +38,11 @@
   .selo{display:inline-block;background:var(--amarelo);color:var(--preto);font-weight:900;font-size:12px;letter-spacing:.08em;padding:5px 10px;border-radius:6px;text-transform:uppercase}
 
   /* Menu claro e acessível: tipografia padrão do sistema e texto escuro para alto contraste. */
-  .menu{position:sticky;top:0;z-index:2000;background:var(--menu-bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-bottom:3px solid var(--menu-border)}
-  .menu .marca{display:flex;align-items:center;gap:8px;color:var(--menu-text);font-family:inherit;text-decoration:none;font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:14px;white-space:nowrap}
-  .menu .marca img{width:34px;height:34px;border-radius:6px}
-  .abas{display:flex;gap:4px;overflow-x:auto}
-  .abas a{color:var(--menu-text);font-family:inherit;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:8px;white-space:nowrap;transition:background .2s,color .2s}
+  .menu{position:sticky;top:0;z-index:2000;background:var(--menu-bg);display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:3px solid var(--menu-border)}
+  .menu .marca{display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;color:var(--menu-text);font-family:inherit;text-decoration:none}
+  .menu .marca img{width:30px;height:30px;border-radius:6px}
+  .abas{display:flex;flex:1;min-width:0;align-items:center;justify-content:space-between;gap:3px;overflow:visible}
+  .abas a{display:inline-flex;align-items:center;justify-content:center;min-width:0;color:var(--menu-text);font-family:inherit;text-decoration:none;font-weight:600;font-size:12px;padding:7px 7px;border-radius:7px;white-space:nowrap;transition:background .2s,color .2s}
   .abas a:hover{background:var(--menu-hover);color:var(--menu-text)}
   .abas a:focus-visible{outline:3px solid var(--menu-text);outline-offset:2px}
   .abas a.on{background:var(--amarelo);color:var(--preto)}
@@ -317,12 +317,12 @@
   footer{max-width:1200px;margin:auto;padding:0 20px 40px;color:var(--suave);font-size:13px;line-height:1.5}
   .alerta{background:#FFF8D6;border:1px solid #EAD98A;border-radius:12px;padding:10px 14px;font-size:13px;margin-top:10px}
   @media (max-width:760px){
-    /* No celular, deixa Alertas e Radar como os dois primeiros atalhos do topo. */
-    .menu{gap:6px;padding:7px 9px;background:var(--menu-bg)}
-    .menu .marca{flex:none}
-    .abas{flex:1;min-width:0;gap:3px;scrollbar-width:none}
-    .abas::-webkit-scrollbar{display:none}
-    .abas a{flex:none;padding:8px 9px;font-size:13px}
+    /* No celular, todos os atalhos ficam visíveis em duas fileiras, sem rolagem horizontal. */
+    .menu{gap:5px;padding:6px 7px;background:var(--menu-bg)}
+    .menu .marca{flex:0 0 27px;width:27px}
+    .menu .marca img{width:26px;height:26px}
+    .abas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;min-width:0;overflow:visible}
+    .abas a{min-width:0;width:100%;min-height:31px;padding:5px 1px;font-size:10px;line-height:1.15;white-space:normal;text-align:center;overflow-wrap:anywhere}
     .placar,.grade{grid-template-columns:1fr}
     #mapa{height:420px}
     .nums{grid-template-columns:repeat(2,1fr)}
@@ -530,16 +530,16 @@
 </head>
 <body>
 <nav class="menu" id="menu">
-  <a class="marca" href="#topo"><img src="fotos/perfil.jpg" alt="">Movimento BR-365</a>
+  <a class="marca" href="#topo" aria-label="Movimento BR-365"><img src="fotos/perfil.jpg" alt=""></a>
   <div class="abas">
-    <a href="#painel" data-sec="painel">📡 Radar BR-365</a>
-    <a href="#cameras" data-sec="cameras">📹 BR-365 agora</a>
-    <a href="#promessas" data-sec="promessas">📋 Promessas</a>
+    <a href="#alertas" class="zap" aria-label="Alertas">🔔 Alertas</a>
+    <a href="#painel" data-sec="painel" aria-label="Radar BR-365">📡 Radar</a>
+    <a href="#cameras" data-sec="cameras">📹 Câmeras</a>
+    <a href="#promessas" data-sec="promessas">📋 Obras</a>
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
-    <a href="#movimento" data-sec="movimento">✊ Nossa luta</a>
+    <a href="#movimento" data-sec="movimento">✊ Movimento</a>
     <a class="app" href="#" id="abaApp">📲 App</a>
-    <a class="app" href="admin.html">🔐 Controle</a>
-    <a class="zap" href="#alertas">🔔 Alertas</a>
+    <a class="app" href="admin.html">🔐 Gestão</a>
     <a class="zap" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Grupo</a>
     <a class="seguir" href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">Seguir</a>
   </div>
