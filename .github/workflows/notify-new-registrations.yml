@@ -83,9 +83,9 @@ jobs:
             const eventSnap = await eventRef.get();
             const event = eventSnap.exists ? eventSnap.data() : {};
             const subscription = subscriptions.get(person.uid);
-            const firstName = String(person.name || 'participante').trim().split(/\\s+/)[0].slice(0,60);
-            const phoneDigits = String(person.phone || '').replace(/\\D/g, '');
-            const whatsappUrl = /^55\\d{10,11}$/.test(phoneDigits)
+            const firstName = String(person.name || 'participante').trim().split(/\s+/)[0].slice(0,60);
+            const phoneDigits = String(person.phone || '').replace(/\D/g, '');
+            const whatsappUrl = /^55\d{10,11}$/.test(phoneDigits)
               ? 'https://wa.me/' + phoneDigits
               : 'https://www.movimentobr365.com.br/#painel';
             const phoneLabel = phoneDigits ? (' · WhatsApp: +' + phoneDigits) : ' · contato não informado';
