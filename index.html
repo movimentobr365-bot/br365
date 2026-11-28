@@ -1797,6 +1797,49 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     }
   }
 
+
+  /* Cabeçalho limpo: a parceria editorial permanece somente no módulo próprio do portal */
+  .dashboard-partner{display:none!important}
+  /* Ícones 3D inteiros: preservar o desenho original e apenas harmonizar o coração em vermelho */
+  .dashboard-kpi .kpi-icone,.dashboard-kpi .kpi-icone-morte{
+    overflow:visible!important;
+    background:transparent!important;
+  }
+  .dashboard-kpi .kpi-icone .kpi-3d{
+    width:100%;height:100%;object-fit:contain;display:block;
+  }
+  .dashboard-kpi .kpi-icone-morte .kpi-3d{
+    filter:hue-rotate(315deg) saturate(1.35);
+  }
+  .dashboard-pesquisa-resultado{
+    display:block;margin-top:3px;max-width:460px;font-size:10px;line-height:1.35;
+    color:#68727d;font-style:normal;font-weight:650;
+  }
+  .mapa-filtro-resumo{
+    width:100%;padding:11px 14px 12px;background:#fff;border-top:1px solid #e7eaee;
+    border-bottom:1px solid #e7eaee;
+  }
+  .mapa-filtro-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .mapa-filtro-topo small{font-size:10px;font-weight:950;letter-spacing:.07em;color:#7b5d00}
+  .mapa-filtro-topo span{font-size:11px;color:#6d7680;font-weight:700}
+  .mapa-filtro-numeros{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+  .mapa-filtro-numeros>div{display:flex;flex-direction:column;gap:1px;min-width:0;padding:7px 9px;border-radius:9px;background:#f5f6f7}
+  .mapa-filtro-numeros strong{font-size:22px;line-height:1.1;font-weight:950;color:#171b20;font-variant-numeric:tabular-nums}
+  .mapa-filtro-numeros span{font-size:10px;color:#65707b;font-weight:750}
+  .mapa-filtro-numeros .mortes strong{color:#c51e2d}
+  .menu-extra .menu-extra-gestao{display:flex;align-items:center;gap:10px}
+  .menu-extra .menu-extra-gestao .nav-ico{width:21px;height:21px;flex:0 0 21px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;color:#ffd400}
+  @media(max-width:620px){
+    .dashboard-pesquisa-resultado{font-size:9px}
+    .mapa-filtro-resumo{padding:9px 10px}
+    .mapa-filtro-topo{align-items:flex-start;flex-direction:column;gap:3px}
+    .mapa-filtro-numeros{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .mapa-filtro-numeros>div{padding:7px}
+    .mapa-filtro-numeros strong{font-size:19px}
+    .mapa-filtro-numeros span{font-size:9px}
+    .dashboard-kpi .kpi-icone,.dashboard-kpi .kpi-icone-morte{overflow:visible!important}
+  }
+
 </style>
 
 </head>
@@ -1824,7 +1867,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <a href="#alertas" class="menu-extra-alertas"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4M12 3V2" stroke-linecap="round"/></svg><span>Alertas</span></a>
     <a href="#promessas" data-sec="promessas">📋 Obras e promessas</a>
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
-    <a href="admin.html">🔐 Gestão do Radar</a>
+    <a href="admin.html#lista-cadastrados" class="menu-extra-gestao"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8 8 10 4.6-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Gestão do Radar</span></a>
     <a class="app" href="#" id="abaApp">📲 Instalar App</a>
     <a class="seguir" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Grupo do WhatsApp</a>
   </div>
@@ -1889,27 +1932,24 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     </div>
     <div class="dashboard-atualizacao">
       <span class="dashboard-relogio" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></span>
-      <span><small>Última atualização</small><strong id="dashUltimaAtualizacao">Consultando registros...</strong></span>
+      <span><small>Última pesquisa de acidentes</small><strong id="dashUltimaAtualizacao">Consultando registros...</strong><em id="dashResultadoPesquisa" class="dashboard-pesquisa-resultado"></em></span>
       <span class="dashboard-ok" aria-label="Painel atualizado">✓</span>
     </div>
-    <div class="dashboard-partner">
-      <small>Parceria de conteúdo:</small>
-      <a href="https://www.zapcoro.com.br/" target="_blank" rel="noopener" aria-label="Portal de notícias ZapCoró"><img src="icones/zapcoro-logo.webp" alt="ZapCoró — portal de notícias"></a>
-    </div>
+
   </section>
 
-  <section class="dashboard-kpis" aria-label="Indicadores dos últimos sete dias e do mês">
+  <section class="dashboard-kpis" aria-label="Totais acumulados desde a manifestação e acidentes no mês">
     <article class="dashboard-kpi">
       <span class="kpi-icone"><img class="kpi-3d" src="icones/kpi-acidentes.webp" alt="Dois carros em colisão" width="144" height="128" decoding="async"></span>
-      <div><strong id="kpiAcidentes7">—</strong><b>Acidentes recentes</b><small>(últimos 7 dias)</small></div>
+      <div><strong id="kpiAcidentes7">—</strong><b>Acidentes</b><small id="kpiAcidentesRotulo">(desde a manifestação)</small></div>
     </article>
     <article class="dashboard-kpi">
-      <span class="kpi-icone kpi-icone-morte"><img class="kpi-3d" src="icones/kpi-vitimas.webp" alt="Coração com símbolo de atendimento médico" width="144" height="128" decoding="async"></span>
-      <div><strong id="kpiMortes7">—</strong><b>Vítimas fatais</b><small>(últimos 7 dias)</small></div>
+      <span class="kpi-icone kpi-icone-morte"><img class="kpi-3d" src="icones/kpi-vitimas.webp" alt="Coração com cruz médica em 3D" width="144" height="128" decoding="async"></span>
+      <div><strong id="kpiMortes7">—</strong><b>Mortes</b><small id="kpiMortesRotulo">(desde a manifestação)</small></div>
     </article>
     <article class="dashboard-kpi">
       <span class="kpi-icone"><img class="kpi-3d" src="icones/kpi-feridos.webp" alt="Pessoa com braço imobilizado" width="144" height="128" decoding="async"></span>
-      <div><strong id="kpiFeridos7">—</strong><b>Feridos</b><small>(últimos 7 dias)</small></div>
+      <div><strong id="kpiFeridos7">—</strong><b>Feridos</b><small id="kpiFeridosRotulo">(desde a manifestação)</small></div>
     </article>
     <article class="dashboard-kpi">
       <span class="kpi-icone"><img class="kpi-3d" src="icones/kpi-calendario.webp" alt="Calendário" width="144" height="128" decoding="async"></span>
@@ -1981,6 +2021,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <button class="chip" data-f="frontal">Só batida frontal</button>
   </div>
   </details>
+    <div class="mapa-filtro-resumo" id="mapaFiltroResumo" role="status" aria-live="polite"></div>
     <div id="mapa"></div>
     <div class="legenda">
       <span><i class="bola" style="background:#d71920"></i>Acidente com morte</span>
@@ -2070,12 +2111,16 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
           </label>
           <label class="alerta-consent">
             <input type="checkbox" id="contactConsent" required>
-            <span>Autorizo o Movimento BR-365 a armazenar meu nome, WhatsApp, perfil, identificação (pessoa ou imprensa), dados de empresa/atividade quando informados e minhas preferências de avisos para administrar os alertas do Radar BR-365 e comunicações relacionadas à segurança viária e ao Movimento. Sei que posso desativar os alertas ou solicitar a exclusão dos meus dados.</span>
+            <span>Autorizo o Movimento BR-365 a registrar meus dados para administrar minha inscrição e manter o histórico do cadastro e do eventual descadastro dos alertas. Posso cancelar os alertas a qualquer momento e solicitar a exclusão dos meus dados.</span>
+          </label>
+          <label class="alerta-consent">
+            <input type="checkbox" id="futureCommunicationsConsent">
+            <span>Autorizo, de forma opcional, receber pelo WhatsApp novidades, campanhas e convites do Movimento BR-365, mesmo se eu descadastrar os alertas do aplicativo. Posso cancelar essa autorização separadamente.</span>
           </label>
           <button type="submit" id="ativarPush" class="alertas-cta">🔔 Quero receber alertas no meu celular</button>
-          <button type="button" id="desativarPush" class="alertas-cta alerta-push-off" hidden>Desativar alertas neste dispositivo</button>
-          <button type="button" id="excluirContato" class="alertas-cta alerta-contact-remove" hidden>Excluir meu contato da base do RADAR</button>
-          <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">Preencha seus dados e marque as duas autorizações para se cadastrar.</p>
+          <button type="button" id="desativarPush" class="alertas-cta alerta-push-off" hidden>Descadastrar dos alertas e manter meu cadastro</button>
+          <button type="button" id="excluirContato" class="alertas-cta alerta-contact-remove" hidden>Excluir meus dados da base</button>
+          <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">Preencha seus dados e autorize o recebimento de alertas. A autorização para comunicações futuras é opcional.</p>
         </form>
           </div>
             </details>
@@ -2692,20 +2737,20 @@ function atualizarIndicadoresTopo() {
   const agora = new Date();
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const hoje = iso(agora);
-  const inicioSete = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
-  inicioSete.setDate(inicioSete.getDate() - 6);
-  const desdeSete = iso(inicioSete);
-  const recentes = D.acidentes.filter(a => a.km != null && a.data >= desdeSete && a.data <= hoje);
-  const resumo = soma(recentes);
+  const desdeManifestacao = D.acidentes.filter(a => a.km != null && a.data >= C.data_manifestacao && a.data <= hoje);
+  const acumulado = soma(desdeManifestacao);
   const mesAtual = hoje.slice(0, 7);
-  const doMes = D.acidentes.filter(a => a.km != null && a.data.startsWith(mesAtual));
-  const atualizacao = (D.gerado_em || 'Data não informada').replace(/^(\d{2}\/\d{2}\/\d{4})\s+(\d{2}):(\d{2})$/, '$1 às $2h$3');
-  document.getElementById('kpiAcidentes7').textContent = fmt(resumo.ac);
-  document.getElementById('kpiMortes7').textContent = fmt(resumo.m);
-  document.getElementById('kpiFeridos7').textContent = fmt(resumo.f);
+  const doMes = D.acidentes.filter(a => a.km != null && a.data.startsWith(mesAtual) && a.data <= hoje);
+  const dataPesquisa = D.ultima_pesquisa_em || D.gerado_em || 'Data não informada';
+  const dataFormatada = String(dataPesquisa).replace(/^(\d{2}\/\d{2}\/\d{4})\s+(\d{2}):(\d{2})$/, '$1 às $2h$3');
+  document.getElementById('kpiAcidentes7').textContent = fmt(acumulado.ac);
+  document.getElementById('kpiMortes7').textContent = fmt(acumulado.m);
+  document.getElementById('kpiFeridos7').textContent = fmt(acumulado.f);
   document.getElementById('kpiAcidentesMes').textContent = fmt(doMes.length);
   document.getElementById('kpiMesRotulo').textContent = '(' + agora.toLocaleDateString('pt-BR', {month:'long', year:'numeric'}) + ')';
-  document.getElementById('dashUltimaAtualizacao').textContent = atualizacao;
+  document.getElementById('dashUltimaAtualizacao').textContent = dataFormatada;
+  const resultado = document.getElementById('dashResultadoPesquisa');
+  if (resultado) resultado.textContent = D.ultima_pesquisa_resultado || 'Pesquisa de acidentes registrada na última atualização da base.';
 }
 function caixaNums(id, s) {
   document.getElementById(id).innerHTML =
@@ -2730,6 +2775,27 @@ function desenhar() {
   document.getElementById('periodo').innerHTML =
     `De <b>${dataBR(inpDesde.value)}</b> até hoje: <b>${fmt(tot.ac)} ${tot.ac === 1 ? 'acidente' : 'acidentes'}</b>, <b style="color:var(--morte)">${fmt(tot.m)} ${tot.m === 1 ? 'morte' : 'mortes'}</b>, <b>${fmt(tot.f)} ${tot.f === 1 ? 'ferido' : 'feridos'}</b> e <b>${fmt(tot.fr)} ${tot.fr === 1 ? 'batida frontal' : 'batidas frontais'}</b> na BR-365 ${nomeTrecho()}.`;
 
+  const mapaResumo = document.getElementById('mapaFiltroResumo');
+  if (mapaResumo) {
+    const locais = lista.filter(a => a.lat != null && a.lon != null).length;
+    const criterios = [];
+    if (filtro === 'mortes') criterios.push('somente acidentes com morte');
+    else if (filtro === 'frontal') criterios.push('somente batidas frontais');
+    else criterios.push('todos os acidentes');
+    if (mesSel) criterios.push('mês ' + NOMES[mesSel.slice(5) - 1] + '/' + mesSel.slice(0, 4));
+    if (diaSel) criterios.push('dia ' + dataBR(diaSel));
+    if (semSel != null) criterios.push('somente ' + DIAS_LONGO[semSel]);
+    criterios.push(nomeTrecho());
+    mapaResumo.innerHTML = `<div class="mapa-filtro-topo"><small>RESULTADO DO FILTRO ATUAL</small><span>${criterios.join(' · ')}</span></div>
+      <div class="mapa-filtro-numeros">
+        <div><strong>${fmt(tot.ac)}</strong><span>acidentes</span></div>
+        <div class="mortes"><strong>${fmt(tot.m)}</strong><span>mortes</span></div>
+        <div><strong>${fmt(tot.f)}</strong><span>feridos</span></div>
+        <div><strong>${fmt(tot.fr)}</strong><span>batidas frontais</span></div>
+        <div><strong>${fmt(locais)}</strong><span>locais no mapa</span></div>
+      </div>`;
+  }
+
   // bolinhas
   camada.clearLayers();
   lista.forEach(a => {
@@ -2741,6 +2807,12 @@ function desenhar() {
     m.on('click', () => window.abrirResumoAcidente?.(a));
     camada.addLayer(m); marcadores[a.id] = m;
   });
+  if (window.__radarZoomFiltro) {
+    const pontosFiltro = lista.filter(a => a.lat != null && a.lon != null).map(a => [a.lat, a.lon]);
+    if (pontosFiltro.length > 1) mapa.fitBounds(L.latLngBounds(pontosFiltro).pad(.35), {maxZoom: 12});
+    else if (pontosFiltro.length === 1) mapa.setView(pontosFiltro[0], 12);
+    window.__radarZoomFiltro = false;
+  }
   // mortes por cima
   camada.eachLayer(l => { if (l.options.fillColor === '#C8102E') l.bringToFront(); });
   // os 3 acidentes mais recentes piscam no mapa
@@ -2892,7 +2964,7 @@ const desenharBase = desenhar;
 desenhar = () => { desenharBase(); mesesGrafico();
   if (mesSel) document.getElementById('periodo').innerHTML = document.getElementById('periodo').innerHTML.replace(/^De <b>[^<]+<\/b> até hoje/, `Em <b>${NOMES[mesSel.slice(5) - 1]}/${mesSel.slice(0, 4)}</b>`); };
 document.querySelectorAll('.chip[data-f]').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.chip[data-f]').forEach(x => x.classList.remove('on')); b.classList.add('on'); filtro = b.dataset.f; desenhar();
+  document.querySelectorAll('.chip[data-f]').forEach(x => x.classList.remove('on')); b.classList.add('on'); filtro = b.dataset.f; window.__radarZoomFiltro = true; desenhar();
 });
 
 document.getElementById('fontesGrade').innerHTML = FONTES.map(f => `<div class="fonte"><b>${f.nome}</b><div>
@@ -2916,7 +2988,7 @@ function semanaGrafico() {
   document.getElementById('semana').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d =>
     `<button class="dsem ${semSel === d ? 'on' : ''} ${d === top && c[d].n ? 'top' : ''}" data-d="${d}" title="${DIAS_LONGO[d]}: ${c[d].n} acidentes, ${c[d].m} mortes">
       <span class="barra"><i style="height:${c[d].n / max * 100}%"></i></span><b>${c[d].n}</b><small>${c[d].m ? '✝' + c[d].m : '&nbsp;'}</small><em>${DIAS[d]}</em></button>`).join('');
-  document.querySelectorAll('.dsem').forEach(b => b.onclick = () => { const d = +b.dataset.d; semSel = semSel === d ? null : d; desenhar(); });
+  document.querySelectorAll('.dsem').forEach(b => b.onclick = () => { const d = +b.dataset.d; semSel = semSel === d ? null : d; window.__radarZoomFiltro = true; desenhar(); });
 }
 
 function calendario() {
@@ -3015,7 +3087,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=30', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=32', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
@@ -3121,7 +3193,7 @@ tracadoReal();
 })();
 </script>
 
-<script id="radarPushModule" type="module" src="push.js?v=15"></script>
+<script id="radarPushModule" type="module" src="push.js?v=17"></script>
 
 <div id="resumoAcidenteModal" class="resumo-acidente-backdrop" hidden>
   <section class="resumo-acidente-card" role="dialog" aria-modal="true" aria-labelledby="resumoAcidenteTitulo">

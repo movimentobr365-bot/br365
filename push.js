@@ -26,6 +26,7 @@ window.__radarPushModuleReady = false;
       doc,
       writeBatch,
       deleteDoc,
+      updateDoc,
       serverTimestamp
     } = firestoreSdk;
 
@@ -220,8 +221,12 @@ window.__radarPushModuleReady = false;
               notifyMovement: data.notifyMovement,
               contactConsent: true,
               pushConsent: true,
+              status: "ativo",
+              unsubscribedAt: null,
+              futureCommunicationsConsent: data.futureCommunicationsConsent === true,
+              futureCommunicationsConsentAt: data.futureCommunicationsConsent ? serverTimestamp() : null,
               updatedAt: serverTimestamp()
-            });
+            }, { merge: true });
 
             // Cadastro técnico do dispositivo para receber push.
             batch.set(doc(db, "pushSubscriptions", user.uid), {
@@ -335,7 +340,8 @@ window.__radarPushModuleReady = false;
           activity: isCompany ? activityInput.value.trim() : "",
           notifyAccidents,
           notifyRadarUpdates,
-          notifyMovement
+          notifyMovement,
+          futureCommunicationsConsent: !!document.getElementById("futureCommunicationsConsent")?.checked
         };
 
         if (!data.name) {
@@ -515,102 +521,61 @@ window.__radarPushModuleReady = false;
       }
     });
 
-    // Desativar somente as notificações do dispositivo.
+    // Descadastrar dos alertas e manter o registro histórico do contato.
     disableButton?.addEventListener("click", async () => {
+      const confirmed = window.confirm(
+        "Deseja cancelar os alertas deste dispositivo? Seu cadastro ficará marcado como descadastrado e continuará no histórico do Radar."
+      );
+      if (!confirmed) return;
       disableButton.disabled = true;
-
       try {
         const user = await getAnonymousUser();
-
-        const messaging =
-          currentMessaging || getMessaging(app);
-
-        await unregister(messaging);
-
-        await deleteDoc(
-          doc(db, "pushSubscriptions", user.uid)
-        );
-
+        const messaging = currentMessaging || getMessaging(app);
+        await unregister(messaging).catch(() => {});
+        const batch = writeBatch(db);
+        batch.delete(doc(db, "pushSubscriptions", user.uid));
+        batch.update(doc(db, "contacts", user.uid), {
+          status: "descadastrado",
+          pushConsent: false,
+          unsubscribedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        await batch.commit();
         enableButton.disabled = false;
-
-        enableButton.textContent =
-          "🔔 Cadastrar e ativar alertas neste celular";
-
+        enableButton.textContent = "🔔 Cadastrar e ativar alertas neste celular";
         disableButton.hidden = true;
-
-        setStatus(
-          "As notificações foram desativadas neste dispositivo. Seu contato e suas preferências continuam salvos na base. Para excluir seus dados, use o botão de exclusão."
-        );
-
+        setStatus("Descadastro concluído. Os alertas foram interrompidos e seu cadastro permanece no histórico do Radar. Se você autorizou separadamente mensagens pelo WhatsApp, essa escolha continua registrada.");
       } catch (error) {
-        console.error(
-          "Falha ao desativar alertas:",
-          error
-        );
-
-        setStatus(
-          "Não foi possível desativar os alertas. Tente novamente.",
-          true
-        );
-
+        console.error("Falha ao descadastrar alertas:", error);
+        setStatus("Não foi possível concluir o descadastro. Tente novamente.", true);
       } finally {
         disableButton.disabled = false;
       }
     });
 
-    // Excluir o contato e cancelar os alertas deste dispositivo.
+    // Pedido separado de exclusão dos dados pessoais.
     deleteContactButton?.addEventListener("click", async () => {
       const confirmed = window.confirm(
-        "Deseja excluir seu contato da base do RADAR BR-365 e cancelar os alertas deste dispositivo?"
+        "Deseja solicitar a exclusão dos seus dados pessoais do Radar? Isso também cancela os alertas deste dispositivo."
       );
-
       if (!confirmed) return;
-
       deleteContactButton.disabled = true;
-
       try {
         const user = await getAnonymousUser();
-
-        const messaging =
-          currentMessaging || getMessaging(app);
-
+        const messaging = currentMessaging || getMessaging(app);
         await unregister(messaging).catch(() => {});
-
         const batch = writeBatch(db);
-
-        batch.delete(
-          doc(db, "pushSubscriptions", user.uid)
-        );
-
-        batch.delete(
-          doc(db, "contacts", user.uid)
-        );
-
+        batch.delete(doc(db, "pushSubscriptions", user.uid));
+        batch.delete(doc(db, "contacts", user.uid));
         await batch.commit();
-
         enableButton.disabled = false;
-
-        enableButton.textContent =
-          "🔔 Cadastrar e ativar alertas neste celular";
-
+        enableButton.textContent = "🔔 Cadastrar e ativar alertas neste celular";
         disableButton.hidden = true;
         deleteContactButton.hidden = true;
-
-        setStatus(
-          "Seu contato foi excluído da base e os alertas deste dispositivo foram desativados."
-        );
-
+        setStatus("Seus dados pessoais foram excluídos da base e os alertas deste dispositivo foram cancelados.");
       } catch (error) {
-        console.error(
-          "Falha ao excluir contato:",
-          error
-        );
-
-        setStatus(
-          "Não foi possível excluir o cadastro. Tente novamente.",
-          true
-        );
-
+        console.error("Falha ao excluir cadastro:", error);
+        setStatus("Não foi possível excluir o cadastro. Tente novamente.", true);
       } finally {
         deleteContactButton.disabled = false;
       }

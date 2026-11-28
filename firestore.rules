@@ -53,6 +53,10 @@ service cloud.firestore {
           'notifyMovement',
           'contactConsent',
           'pushConsent',
+          'status',
+          'unsubscribedAt',
+          'futureCommunicationsConsent',
+          'futureCommunicationsConsentAt',
           'updatedAt'
         ])
         && request.resource.data.keys().hasOnly([
@@ -68,6 +72,10 @@ service cloud.firestore {
           'notifyMovement',
           'contactConsent',
           'pushConsent',
+          'status',
+          'unsubscribedAt',
+          'futureCommunicationsConsent',
+          'futureCommunicationsConsentAt',
           'updatedAt'
         ])
         && request.resource.data.name is string
@@ -76,10 +84,7 @@ service cloud.firestore {
         && request.resource.data.phone is string
         && request.resource.data.phone.size() >= 13
         && request.resource.data.phone.size() <= 14
-        && request.resource.data.profile in [
-          'Pessoa física',
-          'Pessoa jurídica'
-        ]
+        && request.resource.data.profile in ['Pessoa física', 'Pessoa jurídica']
         && request.resource.data.companyName is string
         && request.resource.data.companyType is string
         && request.resource.data.activity is string
@@ -92,6 +97,11 @@ service cloud.firestore {
           || request.resource.data.notifyMovement == true)
         && request.resource.data.contactConsent == true
         && request.resource.data.pushConsent == true
+        && request.resource.data.status == 'ativo'
+        && request.resource.data.unsubscribedAt == null
+        && request.resource.data.futureCommunicationsConsent is bool
+        && (request.resource.data.futureCommunicationsConsentAt == null
+          || request.resource.data.futureCommunicationsConsentAt is timestamp)
         && request.resource.data.updatedAt is timestamp
         && (
           request.resource.data.profile != 'Pessoa jurídica'
@@ -103,9 +113,22 @@ service cloud.firestore {
         );
       }
 
-      allow create, update:
-        if isOwner(uid) && validContact();
+      function validUnsubscribe() {
+        return resource.data.contactConsent == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status',
+            'pushConsent',
+            'unsubscribedAt',
+            'updatedAt'
+          ])
+          && request.resource.data.status == 'descadastrado'
+          && request.resource.data.pushConsent == false
+          && request.resource.data.unsubscribedAt is timestamp
+          && request.resource.data.updatedAt is timestamp;
+      }
 
+      allow create: if isOwner(uid) && validContact();
+      allow update: if isOwner(uid) && (validContact() || validUnsubscribe());
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
       allow delete: if isOwner(uid);

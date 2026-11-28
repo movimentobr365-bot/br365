@@ -21,6 +21,7 @@
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
   .stat,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}
   .stat small{display:block;color:var(--muted);font-weight:700}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
   .stat strong{display:block;font-size:32px;line-height:1.2;margin-top:5px;font-variant-numeric:tabular-nums}
   .panel{padding:0;overflow:hidden}
   .panel-head{padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
@@ -52,7 +53,7 @@
   .auth-box button:disabled{opacity:.6;cursor:wait}
   .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   input{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;min-width:210px}
-  @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}.stat strong{font-size:27px}}
+  @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:auto}.stat strong{font-size:27px}}
 </style>
 </head>
 <body>
@@ -95,12 +96,14 @@
       <div class="stat"><small>Alertas ativos</small><strong id="activeCount">—</strong></div>
       <div class="stat"><small>Contatos autorizados</small><strong id="contactCount">—</strong></div>
       <div class="stat"><small>Cadastros com alerta desativado</small><strong id="inactiveCount">—</strong></div>
+      <div class="stat"><small>Descadastrados</small><strong id="unsubscribedCount">—</strong></div>
+      <div class="stat"><small>Autorizados a receber campanhas</small><strong id="campaignConsentCount">—</strong></div>
       <div class="stat"><small>Recebem alertas de acidentes</small><strong id="accidentPrefsCount">—</strong></div>
       <div class="stat"><small>Recebem atualizações do Radar</small><strong id="radarPrefsCount">—</strong></div>
       <div class="stat"><small>Recebem novidades de O Movimento</small><strong id="movementPrefsCount">—</strong></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="lista-cadastrados">
       <div class="panel-head">
         <div>
           <h2>Lista de contatos cadastrados</h2>
@@ -114,13 +117,13 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Cadastro</th><th>Nome</th><th>WhatsApp</th><th>Perfil</th><th>Identificação</th><th>Empresa / Organização</th><th>Tipo / Atividade</th><th>Preferências</th><th>Dispositivo</th></tr></thead>
-          <tbody id="contactsBody"><tr><td colspan="9" class="empty">Carregando contatos…</td></tr></tbody>
+          <thead><tr><th>Cadastro</th><th>Nome</th><th>WhatsApp</th><th>Perfil</th><th>Identificação</th><th>Empresa / Organização</th><th>Tipo / Atividade</th><th>Preferências</th><th>Status do cadastro</th><th>Descadastrado em</th><th>Campanhas WhatsApp</th></tr></thead>
+          <tbody id="contactsBody"><tr><td colspan="11" class="empty">Carregando contatos…</td></tr></tbody>
         </table>
       </div>
       <div class="empty" id="empty" hidden>Nenhum contato autorizado encontrado.</div>
     </div>
-    <p class="notice">O histórico do contato permanece nesta lista quando a pessoa apenas desativa os alertas. Ela aparece com status “Desativado”. Se a própria pessoa solicitar a exclusão dos dados pessoais, o registro será removido da lista para respeitar esse pedido. O acesso a esta página é restrito à conta administrativa e protegido por senha.</p>
+    <p class="notice">Quando a pessoa se descadastra dos alertas, o envio é interrompido e o cadastro permanece no histórico com data e status. A autorização para campanhas futuras pelo WhatsApp é independente e só vale quando a própria pessoa marca essa opção. Se ela pedir a exclusão dos dados, o registro pessoal será removido da base. O acesso a esta página é restrito à conta administrativa e protegido por senha.</p>
   </section>
 </main>
 
@@ -316,6 +319,14 @@ function render() {
       return '<span class="' + (item[1] ? 'yes' : '') + '">' +
         (item[1] ? '✓ ' : '— ') + item[0] + '</span>';
     }).join('') + '</div>';
+    const status = row.status === 'descadastrado'
+      ? '<span class="status off">Descadastrado</span>'
+      : row.active
+        ? '<span class="status on">Ativo</span>'
+        : '<span class="status off">Alertas desativados</span>';
+    const campaign = row.futureCommunicationsConsent === true
+      ? '<span class="status on">Autorizou</span>'
+      : '<span class="status off">Não autorizou</span>';
     return '<tr>' +
       '<td>' + escapeHtml(formatDate(row.updatedAt)) + '</td>' +
       '<td><strong>' + escapeHtml(row.name || 'Sem nome') + '</strong></td>' +
@@ -326,8 +337,9 @@ function render() {
       '<td><span class="contact-meta">' + escapeHtml(row.companyType || '—') +
         '<br>' + escapeHtml(row.activity || '—') + '</span></td>' +
       '<td>' + prefHtml + '</td>' +
-      '<td><span class="status ' + (row.active ? 'on' : 'off') + '">' +
-        (row.active ? 'Ativo neste celular' : 'Desativado') + '</span></td>' +
+      '<td>' + status + '</td>' +
+      '<td>' + escapeHtml(formatDate(row.unsubscribedAt)) + '</td>' +
+      '<td>' + campaign + '</td>' +
       '</tr>';
   }).join('');
   document.getElementById('empty').hidden = visible.length !== 0;
@@ -356,7 +368,7 @@ async function loadContacts() {
         uid: item.id,
         ...contact,
         active: !!(subscription && subscription.pushConsent === true &&
-          subscription.platform === 'web' && subscription.fid)
+          subscription.platform === 'web' && subscription.fid && contact.status !== 'descadastrado')
       };
     }).filter(row => row.contactConsent === true)
       .sort((a,b) => (asDate(b.updatedAt)?.getTime() || 0) - (asDate(a.updatedAt)?.getTime() || 0));
@@ -365,6 +377,10 @@ async function loadContacts() {
     document.getElementById('activeCount').textContent = active.toLocaleString('pt-BR');
     document.getElementById('contactCount').textContent = rows.length.toLocaleString('pt-BR');
     document.getElementById('inactiveCount').textContent = (rows.length - active).toLocaleString('pt-BR');
+    document.getElementById('unsubscribedCount').textContent =
+      rows.filter(row => row.status === 'descadastrado').length.toLocaleString('pt-BR');
+    document.getElementById('campaignConsentCount').textContent =
+      rows.filter(row => row.futureCommunicationsConsent === true).length.toLocaleString('pt-BR');
     document.getElementById('accidentPrefsCount').textContent = rows.filter(row => row.notifyAccidents !== false).length.toLocaleString('pt-BR');
     document.getElementById('radarPrefsCount').textContent = rows.filter(row => row.notifyRadarUpdates === true).length.toLocaleString('pt-BR');
     document.getElementById('movementPrefsCount').textContent = rows.filter(row => row.notifyMovement === true).length.toLocaleString('pt-BR');
@@ -394,7 +410,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 document.getElementById('downloadCsv').addEventListener('click', () => {
-  const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Identificação','Empresa / Organização','Tipo de organização','Atividade','Recebe acidentes','Recebe atualizações do Radar','Recebe novidades de O Movimento','Alertas ativos'];
+  const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Identificação','Empresa / Organização','Tipo de organização','Atividade','Recebe acidentes','Recebe atualizações do Radar','Recebe novidades de O Movimento','Status do cadastro','Data do descadastro','Autorizou campanhas pelo WhatsApp','Alertas ativos'];
   const values = rows.map(row => [
     formatDate(row.updatedAt), row.name || '', row.phone || '',
     row.profile || '', row.audience || '', row.companyName || '',
@@ -402,6 +418,9 @@ document.getElementById('downloadCsv').addEventListener('click', () => {
     row.notifyAccidents !== false ? 'Sim' : 'Não',
     row.notifyRadarUpdates === true ? 'Sim' : 'Não',
     row.notifyMovement === true ? 'Sim' : 'Não',
+    row.status === 'descadastrado' ? 'Descadastrado' : (row.active ? 'Ativo' : 'Alertas desativados'),
+    formatDate(row.unsubscribedAt),
+    row.futureCommunicationsConsent === true ? 'Sim' : 'Não',
     row.active ? 'Sim' : 'Não'
   ]);
   const csv = [headings, ...values]
