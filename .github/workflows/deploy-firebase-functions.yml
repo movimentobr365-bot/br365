@@ -34,4 +34,4 @@ jobs:
         working-directory: functions
         run: npm install
       - name: Publicar função no Firebase
-        run: firebase deploy --only functions,firestore:rules --project radar-br-365 --non-interactive
+        run: firebase deploy --only functions,firestore:rules --project radar-br-365 --non-interactive --force
