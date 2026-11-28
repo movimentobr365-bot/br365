@@ -7,6 +7,18 @@ service cloud.firestore {
         && request.auth.uid == uid;
     }
 
+    // O documento de administrador só pode ser criado pelo servidor confiável
+    // (Firebase Admin SDK). Clientes comuns não conseguem se promover.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid));
+    }
+
+    match /adminUsers/{uid} {
+      allow get: if isOwner(uid);
+      allow list, create, update, delete: if false;
+    }
+
     match /contacts/{uid} {
       function validContact() {
         return request.resource.data.keys().hasAll([
@@ -57,8 +69,8 @@ service cloud.firestore {
       allow create, update:
         if isOwner(uid) && validContact();
 
-      allow get: if isOwner(uid);
-      allow list: if false;
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
       allow delete: if isOwner(uid);
     }
 
@@ -87,9 +99,29 @@ service cloud.firestore {
       allow create, update:
         if isOwner(uid) && validPush();
 
-      allow get: if isOwner(uid);
-      allow list: if false;
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
       allow delete: if isOwner(uid);
+    }
+
+    match /adminSettings/{settingId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /adminSignupEvents/{eventId} {
+      allow get, list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /onboardingDigests/{eventId} {
+      allow get, list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /onboardingDigestDeliveries/{deliveryId} {
+      allow get, list: if isAdmin();
+      allow write: if false;
     }
 
     match /{document=**} {
