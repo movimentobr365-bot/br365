@@ -93,12 +93,17 @@ jobs:
             const event = eventSnap.exists ? eventSnap.data() : {};
             const subscription = subscriptions.get(person.uid);
             const firstName = String(person.name || 'participante').trim().split(/\\s+/)[0].slice(0,60);
+            const phoneDigits = String(person.phone || '').replace(/\\D/g, '');
+            const whatsappUrl = /^55\\d{10,11}$/.test(phoneDigits)
+              ? 'https://wa.me/' + phoneDigits
+              : 'https://www.movimentobr365.com.br/#painel';
+            const phoneLabel = phoneDigits ? (' · WhatsApp: +' + phoneDigits) : ' · contato não informado';
             const adminMessage = {
               title: '👤 Novo cadastro no Radar BR-365',
-              body: 'Um novo participante concluiu o cadastro: ' + firstName + '. Acesse o painel para consultar os registros.',
+              body: 'Novo participante: ' + firstName + phoneLabel + '. Toque para conversar pelo WhatsApp.',
               id: 'cadastro-' + eventId,
               tag: 'radar-br365-cadastro-' + eventId,
-              url: 'https://www.movimentobr365.com.br/#painel'
+              url: whatsappUrl
             };
             const welcomeMessage = {
               title: '👋 Bem-vindo ao Radar BR-365!',
