@@ -40,10 +40,9 @@ jobs:
           const id = 'teste-ultimo-acidente-' + process.env.GITHUB_RUN_ID;
           const messageId = await getMessaging(app).send({
             fid: admin.fid,
-            notification: { title, body },
             data: {
-              title, body, id, tag: id,
-              url: 'https://www.movimentobr365.com.br/#painel'
+              title, body, id: 'epr-153708', tag: id,
+              url: 'https://www.movimentobr365.com.br/?acidente=epr-153708#resumo-acidente'
             }
           });
           console.log('FCM_ACCEPTED_ADMIN_ONLY:', messageId);
