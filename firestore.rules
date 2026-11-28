@@ -47,7 +47,12 @@ service cloud.firestore {
           'companyName',
           'companyType',
           'activity',
+          'audience',
+          'notifyAccidents',
+          'notifyRadarUpdates',
+          'notifyMovement',
           'contactConsent',
+          'pushConsent',
           'updatedAt'
         ])
         && request.resource.data.keys().hasOnly([
@@ -57,7 +62,12 @@ service cloud.firestore {
           'companyName',
           'companyType',
           'activity',
+          'audience',
+          'notifyAccidents',
+          'notifyRadarUpdates',
+          'notifyMovement',
           'contactConsent',
+          'pushConsent',
           'updatedAt'
         ])
         && request.resource.data.name is string
@@ -73,7 +83,15 @@ service cloud.firestore {
         && request.resource.data.companyName is string
         && request.resource.data.companyType is string
         && request.resource.data.activity is string
+        && request.resource.data.audience in ['Pessoa', 'Imprensa']
+        && request.resource.data.notifyAccidents is bool
+        && request.resource.data.notifyRadarUpdates is bool
+        && request.resource.data.notifyMovement is bool
+        && (request.resource.data.notifyAccidents == true
+          || request.resource.data.notifyRadarUpdates == true
+          || request.resource.data.notifyMovement == true)
         && request.resource.data.contactConsent == true
+        && request.resource.data.pushConsent == true
         && request.resource.data.updatedAt is timestamp
         && (
           request.resource.data.profile != 'Pessoa jurídica'
@@ -99,12 +117,18 @@ service cloud.firestore {
           'fid',
           'platform',
           'pushConsent',
+          'notifyAccidents',
+          'notifyRadarUpdates',
+          'notifyMovement',
           'updatedAt'
         ])
         && request.resource.data.keys().hasOnly([
           'fid',
           'platform',
           'pushConsent',
+          'notifyAccidents',
+          'notifyRadarUpdates',
+          'notifyMovement',
           'updatedAt'
         ])
         && request.resource.data.fid is string
@@ -112,6 +136,12 @@ service cloud.firestore {
         && request.resource.data.fid.size() <= 4096
         && request.resource.data.platform == 'web'
         && request.resource.data.pushConsent == true
+        && request.resource.data.notifyAccidents is bool
+        && request.resource.data.notifyRadarUpdates is bool
+        && request.resource.data.notifyMovement is bool
+        && (request.resource.data.notifyAccidents == true
+          || request.resource.data.notifyRadarUpdates == true
+          || request.resource.data.notifyMovement == true)
         && request.resource.data.updatedAt is timestamp;
       }
 
