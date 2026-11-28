@@ -237,7 +237,9 @@
   .item .k{font-weight:900;min-width:66px}
   .item small{color:var(--suave)}
 
-  .leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.35}
+  .leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .leaflet-popup-content-wrapper{max-width:calc(100vw - 28px)}
+  .leaflet-popup{max-width:calc(100vw - 20px)!important}
   .pop h4{margin:0 0 4px;font-size:16px}
   .pop .t{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;color:#fff;margin-bottom:6px}
   .pop .v{display:flex;gap:10px;margin:6px 0;font-weight:800}
@@ -1176,6 +1178,18 @@ function textoZap(a) {
     `📡 Veja no RADAR BR-365: https://www.movimentobr365.com.br\n#DuplicaçãoJá #BR365`;
 }
 
+function opcoesPopupMapa() {
+  const el = document.getElementById('mapa');
+  const alturaMapa = el?.clientHeight || 420;
+  return {
+    maxWidth: Math.min(420, Math.max(240, window.innerWidth - 48)),
+    maxHeight: Math.max(180, Math.min(alturaMapa - 56, window.innerHeight - 150)),
+    autoPan: true,
+    keepInView: true,
+    autoPanPadding: [18, 18]
+  };
+}
+
 function popup(a) {
   const tr = trechoDe(a.km);
   const fontes = a.fontes.map(f => (f.link ? `<a href="${f.link}" target="_blank" rel="noopener">${f.nome}</a>` : f.nome) + (redesDe(f.nome) ? ' ' + redesDe(f.nome) : '')).join(' · ');
@@ -1253,7 +1267,7 @@ function desenhar() {
     if (a.lat == null) return;
     const r = a.mortos > 0 ? 8 + Math.min(8, a.mortos * 2.5) : (a.feridos > 0 ? 5 + Math.min(5, a.feridos) : 4);
     const m = L.circleMarker([a.lat, a.lon], {radius: r, color: '#fff', weight: 2, fillColor: corHex(a), fillOpacity: .92})
-      .bindPopup(popup(a));
+      .bindPopup(popup(a), opcoesPopupMapa());
     camada.addLayer(m); marcadores[a.id] = m;
   });
   // mortes por cima
@@ -1265,7 +1279,7 @@ function desenhar() {
       const lado = [['top', [0, -16]], ['right', [16, 0]], ['left', [-16, 0]]][i];
       const p = L.marker([a.lat, a.lon], {icon: L.divIcon({className: 'pisca-ic', html: '<span class="pisca"></span>', iconSize: [44, 44], iconAnchor: [22, 22]}), zIndexOffset: 1000, keyboard: false})
         .bindTooltip(`NOVO · ${a.data.slice(8, 10)}/${a.data.slice(5, 7)}`, {permanent: true, interactive: true, direction: lado[0], offset: lado[1], className: 'novo-tt'})
-        .bindPopup(popup(a));
+        .bindPopup(popup(a), opcoesPopupMapa());
       camada.addLayer(p);
       // a etiqueta "NOVO" também abre o cartão do acidente
       const et = p.getTooltip() && p.getTooltip().getElement();
