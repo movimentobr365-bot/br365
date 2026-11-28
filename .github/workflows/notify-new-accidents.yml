@@ -138,7 +138,7 @@ jobs:
               body: buildBody(accident),
               id: String(accident.id),
               tag: 'radar-br365-' + String(accident.id),
-              url: 'https://www.movimentobr365.com.br/#painel'
+              url: 'https://www.movimentobr365.com.br/?acidente=' + encodeURIComponent(String(accident.id)) + '#resumo-acidente'
             };
 
             let sent = 0;
