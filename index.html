@@ -1704,6 +1704,99 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
   .menu-extra .menu-extra-alertas .nav-ico{display:block;flex:0 0 21px;width:21px;height:21px;color:#ffd400;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;fill:none}
   .menu-extra .menu-extra-alertas span{min-width:0}
 
+
+  /* Filtros de período integrados ao módulo do mapa de ocorrências */
+  .caixa-mapa>.filtros-avancados{
+    display:block;
+    margin:0!important;
+    border:0!important;
+    border-top:1px solid #e4e8ec!important;
+    border-bottom:1px solid #e4e8ec!important;
+    border-radius:0!important;
+    background:#f8f9fa!important;
+    box-shadow:none!important;
+    overflow:visible;
+  }
+  .caixa-mapa>.filtros-avancados>summary{
+    padding:10px 15px!important;
+    border:0!important;
+    background:#f8f9fa!important;
+    color:#252c34!important;
+    font-size:12px!important;
+    letter-spacing:.01em;
+  }
+  .caixa-mapa>.filtros-avancados[open]>summary{
+    border-bottom:1px solid #e8ebef!important;
+  }
+  .caixa-mapa>.filtros-avancados>.filtros{
+    display:flex!important;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:7px;
+    margin:0!important;
+    padding:10px 14px 12px!important;
+    background:#f8f9fa;
+  }
+  .caixa-mapa>.filtros-avancados>.filtros label{
+    font-size:11px;
+    font-weight:900;
+    color:#39434e;
+  }
+  .caixa-mapa>.filtros-avancados>.filtros input[type=month]{
+    width:auto;
+    min-width:145px;
+    min-height:38px;
+    padding:7px 9px;
+    border:1px solid #cbd2d9;
+    border-radius:8px;
+    background:#fff;
+    color:#20242a;
+    font:inherit;
+    font-size:12px;
+  }
+  .caixa-mapa>.filtros-avancados>.filtros .chip{
+    min-height:38px;
+    padding:7px 11px;
+    border:1px solid #d3d9df;
+    border-radius:8px;
+    background:#fff;
+    color:#303943;
+    font-size:11px;
+    font-weight:850;
+    line-height:1.2;
+    white-space:normal;
+  }
+  .caixa-mapa>.filtros-avancados>.filtros .chip.on{
+    border-color:#d6ae00;
+    background:#ffd400;
+    color:#171717;
+  }
+  @media(max-width:620px){
+    .caixa-mapa>.filtros-avancados>summary{padding:9px 12px!important}
+    .caixa-mapa>.filtros-avancados>.filtros{
+      display:grid!important;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:7px;
+      padding:9px 10px 11px!important;
+    }
+    .caixa-mapa>.filtros-avancados>.filtros label{
+      grid-column:1/-1;
+      margin:0;
+    }
+    .caixa-mapa>.filtros-avancados>.filtros input[type=month]{
+      grid-column:1/-1;
+      width:100%;
+      min-width:0;
+    }
+    .caixa-mapa>.filtros-avancados>.filtros .chip{
+      width:100%;
+      min-width:0;
+      min-height:42px;
+      padding:8px 7px;
+      font-size:10.5px;
+    }
+  }
+
 </style>
 
 </head>
@@ -1866,16 +1959,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <p class="sub" id="periodo"></p>
     <p class="radar-ass">Uma iniciativa do <b>Movimento BR-365</b></p>
   </div>
-<details class="filtros-avancados" open><summary>Filtros de período e ocorrências</summary>
-  <div class="filtros">
-    <label for="mesCal">📅 Mês:</label><input type="month" id="mesCal">
-    <button class="chip" id="verTudo">Ver tudo desde a manifestação</button>
-    <input type="hidden" id="desde">
-    <button class="chip on" data-f="todos">Todos</button>
-    <button class="chip" data-f="mortes">Só com morte</button>
-    <button class="chip" data-f="frontal">Só batida frontal</button>
-  </div>
-  </details>
+
   <div class="dashboard-grid">
     <div class="caixa caixa-mapa">
       <div class="mapa-cabecalho">
@@ -1887,6 +1971,16 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
           <button class="chip on" data-t="">Todos os trechos</button>
         </div>
       </div>
+<details class="filtros-avancados" open><summary>Filtros de período e ocorrências</summary>
+  <div class="filtros">
+    <label for="mesCal">📅 Mês:</label><input type="month" id="mesCal">
+    <button class="chip" id="verTudo">Ver tudo desde a manifestação</button>
+    <input type="hidden" id="desde">
+    <button class="chip on" data-f="todos">Todos</button>
+    <button class="chip" data-f="mortes">Só com morte</button>
+    <button class="chip" data-f="frontal">Só batida frontal</button>
+  </div>
+  </details>
     <div id="mapa"></div>
     <div class="legenda">
       <span><i class="bola" style="background:#d71920"></i>Acidente com morte</span>
@@ -2921,7 +3015,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=29', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=30', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
