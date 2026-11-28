@@ -3,3 +3,5 @@ Disparar uma única notificação de teste ao dispositivo administrador do Radar
 Segundo teste solicitado em 2026-11-28.
 
 Terceiro teste: nova tela de leitura do alerta, manter aberto até fechar manualmente.
+
+Quarto teste: confirmar que tocar na notificação abre a mensagem completa no Radar e mantém a tela até Fechar.
