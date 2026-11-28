@@ -1,0 +1,1 @@
+Teste de notificação com o último acidente já registrado na base. Envio exclusivo ao administrador.
