@@ -69,7 +69,8 @@ messaging.onBackgroundMessage((payload) => {
     data: {
       title,
       body,
-      accidentId: data.id || ''
+      accidentId: data.id || '',
+      url: data.url || ''
     }
   };
   return self.registration.showNotification(title, options);
