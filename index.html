@@ -527,6 +527,7 @@
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
     <a href="#movimento" data-sec="movimento">✊ Nossa luta</a>
     <a class="app" href="#" id="abaApp">📲 App</a>
+    <a class="app" href="admin.html">🔐 Controle</a>
     <a class="zap" href="#alertas">🔔 Alertas</a>
     <a class="zap" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Grupo</a>
     <a class="seguir" href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">Seguir</a>
@@ -660,7 +661,7 @@
           <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">Preencha seus dados e marque as duas autorizações para se cadastrar.</p>
         </form>
       </div>
-      <p class="alertas-nota"><b>Privacidade:</b> o nome e o WhatsApp serão usados para a base de contatos autorizada do RADAR BR-365. O identificador técnico do dispositivo será usado apenas para encaminhar as notificações push. O serviço de alertas é gratuito e não exige WhatsApp instalado. No iPhone, é necessário adicionar o site à Tela de Início e abri-lo pelo ícone (iOS 16.4 ou superior). A entrega depende da permissão e do suporte do navegador.</p>
+      <p class="alertas-nota"><b>Privacidade:</b> o nome e o WhatsApp serão usados para a base de contatos autorizada do RADAR BR-365. O identificador técnico do dispositivo será usado apenas para encaminhar as notificações push. O serviço de alertas é gratuito e não exige WhatsApp instalado. <b>Android e computador:</b> use um navegador compatível e permita as notificações; não precisa instalar o app. <b>iPhone:</b> é necessário adicionar o site à Tela de Início e abri-lo pelo ícone (iOS 16.4 ou superior). Evite abrir pelo navegador interno do WhatsApp ou Instagram.</p>
     </div>
   </section>
 
@@ -1490,7 +1491,7 @@ tracadoReal();
 /* ---------- app no celular ---------- */
 (() => {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js?v=16', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=17', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
@@ -1596,7 +1597,7 @@ tracadoReal();
 })();
 </script>
 
-<script id="radarPushModule" type="module" src="push.js?v=13"></script>
+<script id="radarPushModule" type="module" src="push.js?v=14"></script>
 
 <div id="resumoAcidenteModal" class="resumo-acidente-backdrop" hidden>
   <section class="resumo-acidente-card" role="dialog" aria-modal="true" aria-labelledby="resumoAcidenteTitulo">
