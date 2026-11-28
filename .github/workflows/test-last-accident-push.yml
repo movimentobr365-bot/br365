@@ -1,0 +1,51 @@
+name: RADAR BR-365 · Teste com último acidente registrado
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - test-last-accident-notification.txt
+
+permissions:
+  contents: read
+
+jobs:
+  send-last-accident-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save firebase-admin
+      - name: Enviar último registro ao administrador (marcado como teste)
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { initializeApp, cert } from 'firebase-admin/app';
+          import { getFirestore } from 'firebase-admin/firestore';
+          import { getMessaging } from 'firebase-admin/messaging';
+
+          const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+          if (!raw) throw new Error('Segredo FIREBASE_SERVICE_ACCOUNT_JSON não configurado.');
+          const app = initializeApp({ credential: cert(JSON.parse(raw)) });
+          const db = getFirestore(app);
+          const settings = await db.collection('adminSettings').doc('primary').get();
+          const admin = settings.data();
+          if (!settings.exists || !admin?.fid) throw new Error('FID do dispositivo administrador não encontrado.');
+
+          const title = '🧪 TESTE · Último acidente registrado na BR-365';
+          const body = 'Patrocínio · km 482 · 26/11/2026 às 12h04. Colisão traseira entre ônibus escolar e caminhão. Duas pessoas receberam atendimento. O motorista do ônibus teve fratura na perna; uma mulher também foi atendida. Sem interdição das pistas. Esta é uma notificação de TESTE baseada em ocorrência já registrada — não é um novo acidente.';
+          const id = 'teste-ultimo-acidente-' + process.env.GITHUB_RUN_ID;
+          const messageId = await getMessaging(app).send({
+            fid: admin.fid,
+            notification: { title, body },
+            data: {
+              title, body, id, tag: id,
+              url: 'https://www.movimentobr365.com.br/#painel'
+            }
+          });
+          console.log('FCM_ACCEPTED_ADMIN_ONLY:', messageId);
+          console.log('Somente administrador; nenhum assinante notificado; base pública não alterada.');
+          NODE
