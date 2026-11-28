@@ -81,8 +81,11 @@ jobs:
           RELEASE_BODY="$(python3 - "$RULESET_NAME" <<'PY'
           import json, sys
           print(json.dumps({
-              "name": "projects/radar-br-365/releases/cloud.firestore",
-              "rulesetName": sys.argv[1]
+              "release": {
+                  "name": "projects/radar-br-365/releases/cloud.firestore",
+                  "rulesetName": sys.argv[1]
+              },
+              "updateMask": "rulesetName"
           }))
           PY
           )"
@@ -92,7 +95,7 @@ jobs:
             --header "Authorization: Bearer $TOKEN" \
             --header "Content-Type: application/json" \
             --data "$RELEASE_BODY" \
-            "https://firebaserules.googleapis.com/v1/projects/radar-br-365/releases/cloud.firestore?updateMask=rulesetName")"
+            "https://firebaserules.googleapis.com/v1/projects/radar-br-365/releases/cloud.firestore")"
 
           echo "Update release HTTP status: $RELEASE_STATUS"
 
