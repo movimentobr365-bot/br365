@@ -1,1 +1,1 @@
-Teste prático: enviar ao administrador o último acidente confirmado na base, ocorrência EPR nº 153708, km 482, Patrocínio, registrada em 26/11/2026.
+Teste prático v2: validar a entrega de push ao administrador e aos dispositivos inscritos no Radar BR-365.
