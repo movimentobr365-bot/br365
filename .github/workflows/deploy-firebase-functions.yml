@@ -1,0 +1,36 @@
+name: RADAR BR-365 · Publicar Cloud Functions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "functions/**"
+      - "firebase.json"
+      - ".firebaserc"
+      - ".github/workflows/deploy-firebase-functions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Autenticar no Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      - name: Instalar Firebase CLI
+        run: npm install --global firebase-tools
+      - name: Instalar dependências da função
+        working-directory: functions
+        run: npm install
+      - name: Publicar função no Firebase
+        run: firebase deploy --only functions --project radar-br-365 --non-interactive
