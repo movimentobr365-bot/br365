@@ -534,6 +534,14 @@
   .alerta-contact-remove{background:#fff!important;color:#a12622!important;border:1px solid #a12622!important;margin-top:8px}
   .alertas-push-panel [hidden]{display:none!important}
 
+  /* Faixa temática de asfalto: textura discreta e sinalização horizontal amarela. */
+  .fita{position:relative;height:24px;background-color:#59636f;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.15) 1px,transparent 1.6px),linear-gradient(180deg,#68727d,#48515b);background-size:7px 7px,100% 100%;background-position:0 0,0 0;background-repeat:repeat,repeat;border-top:1px solid #39414a;border-bottom:1px solid #39414a}
+  .fita::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,var(--amarelo) 0 28px,transparent 28px 50px)}
+  /* O total de vidas perdidas recebe destaque vermelho, sem comprometer a leitura. */
+  .cont.morte{background:#fff;border:2px solid #C8102E;border-left-width:7px;color:#202833;box-shadow:0 4px 12px rgba(200,16,46,.12)}
+  .cont.morte b{color:#C8102E}
+  .cont.morte span{color:#202833}
+
 
   /* Tema claro para as áreas de apresentação: cinza-claro, texto escuro e amarelo de sinalização. */
   :root{--amarelo:#FFD400;--painel-claro:#E9ECEF;--painel-texto:#202833;--painel-suave:#4B5563;--painel-borda:#C7CFD8}
