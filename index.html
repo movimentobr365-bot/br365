@@ -945,6 +945,20 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     .admin-nav{display:none!important}
   }
 
+
+  /* Legibilidade reforçada na sessão O Movimento */
+  #movimento,#movimento *{text-shadow:none}
+  #movimento{background:#171717!important;color:#f7f7f7!important}
+  #movimento h3,#movimento h4.ato{color:#ffd400!important}
+  #movimento .dica,#movimento .linha-tempo span,#movimento p{color:#f0f0f0!important}
+  #movimento .linha-tempo b,#movimento .linha-tempo li.vitoria b{color:#ffd400!important}
+  #movimento .linha-tempo a{color:#dfe7ef!important;text-decoration:underline}
+  #movimento .linha-tempo li{border-left-color:#ffd400}
+  #movimento .linha-tempo li::before{background:#ffd400;border-color:#171717;box-shadow:0 0 0 2px #ffd400}
+  #movimento .linha-tempo li.vitoria::before{background:#73d69a;box-shadow:0 0 0 2px #73d69a}
+  #movimento .chamada{background:#ffd400!important;color:#171717!important}
+  #movimento .chamada a{background:#171717!important;color:#ffd400!important;border:1px solid #171717}
+
 </style>
 
 </head>
@@ -1210,7 +1224,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
           </label>
           <label class="alerta-consent">
             <input type="checkbox" id="contactConsent" required>
-            <span>Autorizo o Movimento BR-365 a armazenar meu nome, WhatsApp e perfil na base de contatos do RADAR BR-365 para futuras comunicações relacionadas a acidentes, segurança viária e atividades do movimento. Sei que posso solicitar a exclusão dos meus dados.</span>
+            <span>Autorizo o Movimento BR-365 a armazenar meu nome, WhatsApp, perfil, identificação (pessoa ou imprensa), dados de empresa/atividade quando informados e minhas preferências de avisos para administrar os alertas do Radar BR-365 e comunicações relacionadas à segurança viária e ao Movimento. Sei que posso desativar os alertas ou solicitar a exclusão dos meus dados.</span>
           </label>
           <button type="submit" id="ativarPush" class="alertas-cta">🔔 Quero receber alertas no meu celular</button>
           <button type="button" id="desativarPush" class="alertas-cta alerta-push-off" hidden>Desativar alertas neste dispositivo</button>
@@ -2132,7 +2146,13 @@ tracadoReal();
 /* ---------- app no celular ---------- */
 (() => {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js?v=21', { updateViaCache: 'none' })
+    let reloadedForNewWorker = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloadedForNewWorker) return;
+      reloadedForNewWorker = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('sw.js?v=22', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
