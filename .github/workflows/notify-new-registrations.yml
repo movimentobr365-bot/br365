@@ -1,0 +1,140 @@
+name: RADAR BR-365 · Avisos de novos cadastros
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: radar-br365-novos-cadastros
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify-registrations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Firebase Admin
+        run: npm install --no-save firebase-admin
+      - name: Verificar novos cadastros e enviar avisos
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { initializeApp, cert } from 'firebase-admin/app';
+          import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+          import { getMessaging } from 'firebase-admin/messaging';
+
+          const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+          if (!raw) throw new Error('Segredo FIREBASE_SERVICE_ACCOUNT_JSON não configurado.');
+          const app = initializeApp({ credential: cert(JSON.parse(raw)) });
+          const db = getFirestore(app);
+          const messaging = getMessaging(app);
+
+          const stateRef = db.collection('systemNotificationState').doc('newRegistrations');
+          const stateSnap = await stateRef.get();
+
+          // Primeira execução: registra o marco inicial sem disparar avisos
+          // para pessoas que já estavam cadastradas antes da ativação.
+          if (!stateSnap.exists) {
+            await stateRef.create({
+              startedAt: Timestamp.now(),
+              initializedAt: Timestamp.now(),
+              note: 'Marco inicial; somente cadastros posteriores geram notificações.'
+            });
+            console.log('Monitoramento inicializado. Cadastros antigos não serão notificados.');
+            process.exit(0);
+          }
+
+          const startedAt = stateSnap.data().startedAt;
+          const [contactsSnap, subscriptionsSnap, adminSnap] = await Promise.all([
+            db.collection('contacts').get(),
+            db.collection('pushSubscriptions').get(),
+            db.collection('adminSettings').doc('primary').get()
+          ]);
+
+          if (!adminSnap.exists || !adminSnap.data().fid) {
+            throw new Error('Dispositivo administrador não configurado em adminSettings/primary.');
+          }
+          const adminFid = adminSnap.data().fid;
+          const subscriptions = new Map(subscriptionsSnap.docs.map(d => [d.id, d.data()]));
+          const candidates = contactsSnap.docs
+            .map(d => ({ uid: d.id, ...d.data() }))
+            .filter(c => {
+              const sub = subscriptions.get(c.uid);
+              const created = c.createdAt || c.updatedAt;
+              return c.contactConsent === true &&
+                c.pushConsent === true &&
+                c.status === 'ativo' &&
+                created && typeof created.toMillis === 'function' &&
+                created.toMillis() > startedAt.toMillis() &&
+                sub && sub.fid && sub.platform === 'web' &&
+                sub.pushConsent === true;
+            })
+            .sort((a,b) => a.updatedAt.toMillis() - b.updatedAt.toMillis());
+
+          console.log('Novos cadastros elegíveis encontrados:', candidates.length);
+
+          for (const person of candidates) {
+            const eventRef = db.collection('registrationNotificationEvents').doc(person.uid);
+            const eventSnap = await eventRef.get();
+            const event = eventSnap.exists ? eventSnap.data() : {};
+            const subscription = subscriptions.get(person.uid);
+            const firstName = String(person.name || 'participante').trim().split(/\\s+/)[0].slice(0,60);
+            const adminMessage = {
+              title: '👤 Novo cadastro no Radar BR-365',
+              body: 'Um novo participante concluiu o cadastro: ' + firstName + '. Acesse o painel para consultar os registros.',
+              id: 'cadastro-' + person.uid,
+              tag: 'radar-br365-cadastro-' + person.uid,
+              url: 'https://www.movimentobr365.com.br/#painel'
+            };
+            const welcomeMessage = {
+              title: '👋 Bem-vindo ao Radar BR-365!',
+              body: 'Olá, ' + firstName + '! Seu cadastro foi concluído. Você receberá os alertas e atualizações que escolheu. Obrigado por fazer parte deste movimento!',
+              id: 'boas-vindas-' + person.uid,
+              tag: 'radar-br365-boas-vindas-' + person.uid,
+              url: 'https://www.movimentobr365.com.br/#painel'
+            };
+
+            let adminSent = event.adminSent === true;
+            let welcomeSent = event.welcomeSent === true;
+
+            if (!adminSent) {
+              try {
+                const id = await messaging.send({ fid: adminFid, data: adminMessage });
+                adminSent = true;
+                console.log('Aviso de novo cadastro aceito para administrador:', person.uid, id);
+              } catch (error) {
+                console.error('Falha no aviso ao administrador:', person.uid, error.code || error.message);
+              }
+            }
+
+            if (!welcomeSent) {
+              try {
+                const id = await messaging.send({ fid: subscription.fid, data: welcomeMessage });
+                welcomeSent = true;
+                console.log('Boas-vindas aceitas pelo Firebase:', person.uid, id);
+              } catch (error) {
+                console.error('Falha no envio das boas-vindas:', person.uid, error.code || error.message);
+              }
+            }
+
+            await eventRef.set({
+              uid: person.uid,
+              name: firstName,
+              adminSent,
+              welcomeSent,
+              checkedAt: Timestamp.now(),
+              ...(adminSent && !event.adminSent ? { adminSentAt: Timestamp.now() } : {}),
+              ...(welcomeSent && !event.welcomeSent ? { welcomeSentAt: Timestamp.now() } : {})
+            }, { merge: true });
+          }
+          NODE
