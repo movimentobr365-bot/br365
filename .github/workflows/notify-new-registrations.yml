@@ -1,7 +1,13 @@
 name: RADAR BR-365 · Avisos de novos cadastros
 
 on:
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - notify-new-registrations.trigger
 
 concurrency:
   group: radar-br365-novos-cadastros
@@ -76,6 +82,8 @@ jobs:
             const eventRef = db.collection('registrationNotificationEvents').doc(eventId);
             const eventSnap = await eventRef.get();
             const event = eventSnap.exists ? eventSnap.data() : {};
+            const processingAt = event.processingAt?.toMillis?.() || 0;
+            if (event.status === 'processing' && Date.now() - processingAt < 120000) continue;
             const subscription = subscriptions.get(person.uid);
             const firstName = String(person.name || 'participante').trim().split(/\s+/)[0].slice(0,60);
             const phoneDigits = String(person.phone || '').replace(/\D/g, '');
