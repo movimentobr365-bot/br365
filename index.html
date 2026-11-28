@@ -3312,6 +3312,12 @@ tracadoReal();
     }, 450);
   }
 
+  window.irParaAcidenteNoMapa = (acidente) => {
+    if (!acidente) return;
+    acidenteAtual = acidente;
+    abrirMapaDoAcidente();
+  };
+
   fechar?.addEventListener('click', fecharResumo);
   verMapa?.addEventListener('click', abrirMapaDoAcidente);
   modal.addEventListener('click', event => {
@@ -3347,7 +3353,7 @@ tracadoReal();
     <h2 id="radarAvisoTitulo" style="font-size:23px;line-height:1.2;margin:4px 0 12px;color:#17191d"></h2>
     <p id="radarAvisoMensagem" style="font-size:17px;line-height:1.6;white-space:pre-line;margin:0"></p>
     <div class="resumo-acidente-acoes" style="flex-direction:column">
-      <button type="button" class="resumo-acidente-mapa" id="verOcorrenciaPush">📍 Ver ocorrência</button>
+      <button type="button" class="resumo-acidente-mapa" id="verOcorrenciaPush">📍 Ver ocorrência no mapa</button>
       <button type="button" class="resumo-acidente-mapa" id="dispensarAvisoPush" style="background:#eceff2;color:#222">Fechar</button>
     </div>
   </section>
@@ -3381,13 +3387,13 @@ tracadoReal();
     const acidente = (typeof D !== 'undefined' && Array.isArray(D.acidentes))
       ? D.acidentes.find(item => String(item.id) === id) : null;
     limparAviso();
-    if (acidente && typeof window.abrirResumoAcidente === 'function') {
-      window.abrirResumoAcidente(acidente);
+    if (acidente && typeof window.irParaAcidenteNoMapa === 'function') {
+      window.irParaAcidenteNoMapa(acidente);
     } else {
       const resumo = document.getElementById('resumoAcidenteModal');
       const conteudo = document.getElementById('resumoAcidenteConteudo');
       const mapa = document.getElementById('abrirAcidenteNoMapa');
-      if (conteudo) conteudo.innerHTML = '<div class="resumo-acidente-aviso"><b>Não encontramos o resumo desta ocorrência.</b><br>O registro pode ainda não estar disponível na versão atualizada do painel.</div>';
+      if (conteudo) conteudo.innerHTML = '<div class="resumo-acidente-aviso"><b>Não encontramos a localização desta ocorrência.</b><br>O registro pode ainda não estar disponível na versão atualizada do painel.</div>';
       if (mapa) mapa.hidden = true;
       if (resumo) { resumo.hidden = false; document.body.classList.add('resumo-acidente-aberto'); }
     }
