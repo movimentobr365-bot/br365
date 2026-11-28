@@ -892,6 +892,59 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     .menu .marca .marca-texto small{display:block!important}
   }
 
+
+  /* CONTRASTE E COMUNIDADE · Alertas, canais oficiais e parceria editorial */
+  .admin-nav{background:#ffd400!important;color:#171717!important;font-weight:900!important}
+  .dashboard-social-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:14px;margin:10px 0 24px;align-items:stretch}
+  .dashboard-social-grid>.alertas-cx{margin:0;background:#171717!important;border:2px solid #ffd400!important;border-radius:16px;color:#fff!important;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+  .alertas-cx .alertas-in{padding:18px}
+  .alertas-cx .alertas-selo{background:#ffd400!important;color:#171717!important;border:0!important}
+  .alertas-cx h3{color:#fff!important;padding:10px 0 5px!important;font-size:clamp(20px,2vw,26px)!important}
+  .alertas-cx .alertas-intro,.alertas-cx p{color:#f0f0f0!important;line-height:1.55}
+  .alertas-cx .alertas-push-panel,.alertas-cx .alertas-cadastro-detalhes{background:#fff!important;color:#171717!important;border-radius:12px}
+  .alertas-cx .alertas-cadastro-detalhes>summary{color:#171717!important;background:#fff!important;font-weight:900}
+  .alertas-cx .alertas-cadastro-conteudo{background:#fff!important;color:#171717!important}
+  .alertas-cx .form-alertas,.alertas-cx .form-alertas label,.alertas-cx .form-alertas legend,
+  .alertas-cx .alerta-opcao,.alertas-cx .alerta-consent{color:#20242a!important}
+  .alertas-cx .form-alertas input:not([type=checkbox]):not([type=radio]),.alertas-cx .form-alertas select{color:#20242a!important;background:#fff!important;border:1px solid #aeb6bf!important}
+  .alertas-preferencias{display:grid;gap:7px;margin:10px 0 14px;padding:12px;border:1px solid #d8dde2;border-radius:11px;background:#f7f8fa}
+  .alertas-preferencias legend{padding:0 5px;font-size:13px;font-weight:900;color:#171717!important}
+  .alertas-preferencias .alerta-opcao{margin:5px 0}
+  .alertas-cx .alertas-cta{background:#ffd400!important;color:#171717!important;border:0!important;font-weight:900}
+  .alertas-cx .alerta-push-off{background:#475569!important;color:#fff!important}
+  .alertas-cx .alerta-contact-remove{background:#fff!important;color:#a12622!important;border:1px solid #a12622!important}
+  .alertas-cx .alertas-push-status{color:#222!important;background:#f4f6f8!important;border-radius:8px;padding:9px 11px}
+  .alertas-cx .alertas-nota{color:#ececec!important;background:#242424!important;border-left:4px solid #ffd400!important;border-radius:6px;padding:10px 12px}
+  .alertas-cx .alertas-nota b{color:#ffd400!important}
+  .dashboard-comunidade{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+  .comunidade-card{background:#fff;border:1px solid #dce2e8;border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(20,25,30,.05);color:#20242a}
+  .comunidade-card h3{margin:0 0 5px;font-size:19px;font-weight:900;color:#171b20}
+  .comunidade-card p{margin:0 0 12px;color:#515d69;font-size:13px;line-height:1.5}
+  .social-link{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #e4e8ec;color:#20242a;text-decoration:none}
+  .social-link>span:first-child{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:10px;font-size:26px;font-weight:900}
+  .instagram-link>span:first-child{background:#fce7f3;color:#b42370}
+  .whatsapp-link>span:first-child{background:#e1f7e9;color:#128c4a}
+  .social-link>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column}
+  .social-link b{font-size:13px;color:#171b20}
+  .social-link small{font-size:11px;color:#596575}
+  .social-link strong{font-size:11px;color:#20242a;border:1px solid #cdd4da;border-radius:999px;padding:5px 8px}
+  .zapcoro-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-top:4px solid #d9232e}
+  .zapcoro-card>small{font-size:10px;letter-spacing:.09em;font-weight:900;color:#5b6570}
+  .zapcoro-card>a:not(.zapcoro-visit){display:flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1}
+  .zapcoro-card>a:not(.zapcoro-visit) strong{font-size:clamp(28px,3vw,38px);font-weight:950;letter-spacing:-.06em;color:#c5212c;font-style:italic}
+  .zapcoro-card>a:not(.zapcoro-visit) span{font-size:10px;letter-spacing:.08em;font-weight:900;color:#20242a;margin-top:5px}
+  .zapcoro-card p{margin:9px 0 10px}
+  .zapcoro-visit{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border-radius:8px;background:#20242a;color:#fff;text-decoration:none;font-size:12px;font-weight:900}
+  @media(max-width:1050px){.dashboard-social-grid{grid-template-columns:1fr}.dashboard-comunidade{grid-template-columns:1fr 1fr}}
+  @media(max-width:620px){
+    .dashboard-social-grid{grid-template-columns:1fr;margin-top:8px}
+    .dashboard-comunidade{grid-template-columns:1fr}
+    .alertas-cx .alertas-in{padding:13px}
+    .alertas-cx h3{font-size:21px!important}
+    .alertas-cx .alertas-nota{font-size:11px}
+    .admin-nav{display:none!important}
+  }
+
 </style>
 
 </head>
@@ -911,12 +964,15 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <a href="#cameras" data-sec="cameras">▣ Câmeras</a>
     <a href="#fontes" data-sec="fontes">ⓘ Metodologia</a>
     <a href="#movimento" data-sec="movimento">♟ O Movimento</a>
+    <a href="#alertas" data-sec="alertas">🔔 Alertas</a>
+    <a href="admin.html" class="admin-nav">⚙ Painel de Controle</a>
   </div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir demais opções" aria-expanded="false" aria-controls="menuExtra">
     <span></span><span></span><span></span>
   </button>
   <div class="menu-extra" id="menuExtra" hidden>
     <a href="#alertas">🔔 Receber alertas</a>
+    <a href="admin.html">⚙ Painel de Controle</a>
     <a href="#promessas" data-sec="promessas">📋 Obras e promessas</a>
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
     <a href="admin.html">🔐 Gestão do Radar</a>
@@ -1095,11 +1151,12 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <a class="dashboard-atalho" href="#movimento"><span>♟</span><div><strong>O Movimento</strong><small>Conheça o Movimento BR-365</small></div></a>
   </nav>
 
-  <section class="caixa alertas-cx" id="alertas" aria-labelledby="alertas-titulo">
+  <div class="dashboard-social-grid">
+<section class="caixa alertas-cx" id="alertas" aria-labelledby="alertas-titulo">
     <div class="alertas-in">
       <div class="alertas-selo">📡 RADAR BR-365</div>
       <h3 id="alertas-titulo">🔔 Receba alertas de acidentes na BR-365</h3>
-      <p class="alertas-intro">O Radar pode avisar você quando uma nova ocorrência for cadastrada após conferência. O serviço é gratuito e o cadastro é opcional.</p>
+      <p class="alertas-intro">Receba avisos diretamente no celular quando houver um novo acidente, quando o painel do Radar for atualizado ou quando houver novidades na sessão O Movimento. É gratuito e você escolhe quais avisos deseja receber.</p>
       <div class="alertas-push-panel">
         <details class="alertas-cadastro-detalhes">
           <summary><span>🔔 Quero receber alertas</span><small>Abra para preencher seus dados e ativar as notificações</small></summary>
@@ -1122,10 +1179,31 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
               </label>
             </div>
           </fieldset>
+          <fieldset class="alerta-perfil">
+            <legend>Você acompanha o Radar como:</legend>
+            <div class="alerta-perfis">
+              <label class="alerta-opcao"><input type="radio" name="audiencia" value="Pessoa" checked required><span>👤 Pessoa / motorista</span></label>
+              <label class="alerta-opcao"><input type="radio" name="audiencia" value="Imprensa"><span>📰 Imprensa / veículo de comunicação</span></label>
+            </div>
+          </fieldset>
           <div id="pushJuridicaWrap" hidden>
-            <label for="pushEmpresa">De qual empresa ou organização você faz parte?</label>
+            <label for="pushEmpresa">Nome da empresa ou organização</label>
             <input id="pushEmpresa" name="empresa" type="text" maxlength="120" placeholder="Digite o nome da empresa ou organização">
+            <label for="pushCompanyType">Tipo de organização</label>
+            <select id="pushCompanyType" name="companyType">
+              <option value="">Selecione</option>
+              <option>Empresa privada</option><option>Comércio</option><option>Entidade ou associação</option>
+              <option>Órgão público</option><option>Veículo de comunicação</option><option>Outro</option>
+            </select>
+            <label for="pushActivity">Atividade / área de atuação</label>
+            <input id="pushActivity" name="activity" type="text" maxlength="120" placeholder="Ex.: transporte, imprensa, comércio...">
           </div>
+          <fieldset class="alerta-preferencias">
+            <legend>Quais avisos você deseja receber?</legend>
+            <label class="alerta-opcao"><input type="checkbox" id="notifyAccidents" checked><span>🚨 Novo acidente registrado na BR-365</span></label>
+            <label class="alerta-opcao"><input type="checkbox" id="notifyRadarUpdates" checked><span>📡 Atualizações dos dados e do painel Radar</span></label>
+            <label class="alerta-opcao"><input type="checkbox" id="notifyMovement" checked><span>✊ Novidades na sessão O Movimento</span></label>
+          </fieldset>
           <label class="alerta-consent">
             <input type="checkbox" id="pushConsent" required>
             <span>Autorizo este dispositivo a receber notificações do RADAR BR-365. Sei que preciso permitir as notificações no navegador e que posso desativá-las quando quiser.</span>
@@ -1134,7 +1212,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
             <input type="checkbox" id="contactConsent" required>
             <span>Autorizo o Movimento BR-365 a armazenar meu nome, WhatsApp e perfil na base de contatos do RADAR BR-365 para futuras comunicações relacionadas a acidentes, segurança viária e atividades do movimento. Sei que posso solicitar a exclusão dos meus dados.</span>
           </label>
-          <button type="submit" id="ativarPush" class="alertas-cta">🔔 Cadastrar e ativar alertas neste celular</button>
+          <button type="submit" id="ativarPush" class="alertas-cta">🔔 Quero receber alertas no meu celular</button>
           <button type="button" id="desativarPush" class="alertas-cta alerta-push-off" hidden>Desativar alertas neste dispositivo</button>
           <button type="button" id="excluirContato" class="alertas-cta alerta-contact-remove" hidden>Excluir meu contato da base do RADAR</button>
           <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">Preencha seus dados e marque as duas autorizações para se cadastrar.</p>
@@ -1142,9 +1220,30 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
           </div>
         </details>
       </div>
-      <p class="alertas-nota"><b>Privacidade:</b> o nome e o WhatsApp serão usados para a base de contatos autorizada do RADAR BR-365. O identificador técnico do dispositivo será usado apenas para encaminhar as notificações push. O serviço de alertas é gratuito e não exige WhatsApp instalado. <b>Android e computador:</b> use um navegador compatível e permita as notificações; não precisa instalar o app. <b>iPhone:</b> é necessário adicionar o site à Tela de Início e abri-lo pelo ícone (iOS 16.4 ou superior). Evite abrir pelo navegador interno do WhatsApp ou Instagram.</p>
+      <p class="alertas-nota"><b>Privacidade:</b> o nome, WhatsApp, perfil e preferências ficam na base de contatos autorizada do Radar. O identificador técnico do dispositivo é usado somente para enviar notificações. O serviço é gratuito. <b>Android e computador:</b> permita as notificações no navegador. <b>iPhone:</b> adicione o site à Tela de Início e abra pelo ícone (iOS 16.4 ou superior). Você pode desativar os alertas ou solicitar a exclusão do contato a qualquer momento.</p>
     </div>
   </section>
+  <div class="dashboard-comunidade">
+    <section class="comunidade-card">
+      <h3>✊ Acompanhe o Movimento BR-365</h3>
+      <p>Informação, mobilização e cobrança por uma rodovia mais segura.</p>
+      <a class="social-link instagram-link" href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">
+        <span>◎</span><span><b>Instagram</b><small>@movimentobr365</small></span><strong>Seguir ↗</strong>
+      </a>
+      <a class="social-link whatsapp-link" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">
+        <span>◉</span><span><b>Grupo no WhatsApp</b><small>Receba informações e participe</small></span><strong>Entrar ↗</strong>
+      </a>
+    </section>
+    <section class="comunidade-card zapcoro-card" aria-label="Portal de notícias parceiro">
+      <small>PORTAL DE NOTÍCIAS PARCEIRO</small>
+      <a href="https://www.zapcoro.com.br/" target="_blank" rel="noopener" aria-label="Acessar ZapCoró">
+        <strong>ZapCoró</strong><span>PORTAL DE NOTÍCIAS</span>
+      </a>
+      <p>Informação local e cobertura jornalística de Coromandel e região.</p>
+      <a class="zapcoro-visit" href="https://www.zapcoro.com.br/" target="_blank" rel="noopener">Acessar o portal ↗</a>
+    </section>
+  </div>
+  </div>
 
   <section class="placar">
     <div class="lado conc">
@@ -2027,13 +2126,13 @@ tracadoReal();
   const abas = [...document.querySelectorAll('.abas a[data-sec], .menu-extra a[data-sec]')];
   const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting)
     abas.forEach(a => a.classList.toggle('on', a.dataset.sec === e.target.id)); }), {rootMargin: '-45% 0px -50% 0px'});
-  ['painel', 'analises', 'cameras', 'fontes', 'movimento'].forEach(id => { const alvo = document.getElementById(id); if (alvo) io2.observe(alvo); });
+  ['painel', 'analises', 'cameras', 'fontes', 'movimento', 'alertas'].forEach(id => { const alvo = document.getElementById(id); if (alvo) io2.observe(alvo); });
 })();
 
 /* ---------- app no celular ---------- */
 (() => {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js?v=20', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=21', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
@@ -2139,7 +2238,7 @@ tracadoReal();
 })();
 </script>
 
-<script id="radarPushModule" type="module" src="push.js?v=14"></script>
+<script id="radarPushModule" type="module" src="push.js?v=15"></script>
 
 <div id="resumoAcidenteModal" class="resumo-acidente-backdrop" hidden>
   <section class="resumo-acidente-card" role="dialog" aria-modal="true" aria-labelledby="resumoAcidenteTitulo">
