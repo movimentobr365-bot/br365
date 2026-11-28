@@ -1,1 +1,3 @@
 Disparar uma única notificação de teste ao dispositivo administrador do Radar BR-365.
+
+Segundo teste solicitado em 2026-11-28.
