@@ -1,0 +1,65 @@
+name: RADAR BR-365 · Simulação de alerta de acidente
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - test-accident-alert.txt
+
+permissions:
+  contents: read
+
+jobs:
+  simulate-accident-alert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save firebase-admin
+      - name: Enviar simulação somente ao dispositivo administrador
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { initializeApp, cert } from 'firebase-admin/app';
+          import { getFirestore } from 'firebase-admin/firestore';
+          import { getMessaging } from 'firebase-admin/messaging';
+
+          const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+          if (!raw) throw new Error('Segredo FIREBASE_SERVICE_ACCOUNT_JSON não configurado.');
+          const app = initializeApp({ credential: cert(JSON.parse(raw)) });
+          const db = getFirestore(app);
+          const settings = await db.collection('adminSettings').doc('primary').get();
+          const admin = settings.data();
+          if (!settings.exists || !admin?.fid) throw new Error('Dispositivo administrador sem FID cadastrado.');
+
+          const simulated = {
+            id: 'SIMULACAO-' + process.env.GITHUB_RUN_ID,
+            municipio: 'TESTE — NÃO É OCORRÊNCIA REAL',
+            km: '000',
+            data: new Date().toISOString().slice(0, 10),
+            hora: new Date().toISOString().slice(11, 16),
+            tipo: 'Simulação de alerta',
+            mortos: 0,
+            feridos: 0,
+            descricao: 'Mensagem de teste. Não houve acidente real. Nenhuma informação foi adicionada ao painel público.'
+          };
+          const place = simulated.municipio + ' · km ' + simulated.km;
+          const body = '📍 ' + place + ' | 🗓️ ' + simulated.data.split('-').reverse().join('/') +
+            ' às ' + simulated.hora + ' | 🚗 ' + simulated.tipo + ' | ' +
+            simulated.descricao + ' | Toque para abrir o painel.';
+          const title = '🧪 TESTE — Alerta de acidente · Radar BR-365';
+          const messageId = await getMessaging(app).send({
+            fid: admin.fid,
+            notification: { title, body },
+            data: {
+              title, body, id: simulated.id, tag: simulated.id,
+              url: 'https://www.movimentobr365.com.br/#painel'
+            }
+          });
+          console.log('SIMULACAO_ACEITA_PELO_FCM:', messageId);
+          console.log('Envio exclusivo ao administrador. Nenhum assinante foi notificado.');
+          console.log('Nenhum acidente foi inserido em dados.js ou no painel público.');
+          NODE
