@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#151515">
+<title>Administração · RADAR BR-365</title>
+<style>
+  :root{color-scheme:light;--ink:#17191d;--muted:#6d7480;--line:#e4e6e9;--paper:#f5f6f8;--yellow:#f4c430;--green:#177a46}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  header{background:#17191d;color:#fff;padding:22px 18px;border-bottom:5px solid var(--yellow)}
+  header .wrap,main{max-width:1100px;margin:0 auto}
+  header h1{font-size:22px;margin:0 0 4px;font-weight:900}
+  header p{margin:0;color:#d7d9dd;font-size:13px}
+  main{padding:20px 16px 48px}
+  .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .topline a{color:#1e5b8a;font-weight:800;text-decoration:none}
+  .topline button,.action{border:0;border-radius:10px;padding:10px 14px;background:#17191d;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+  .stat,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}
+  .stat small{display:block;color:var(--muted);font-weight:700}
+  .stat strong{display:block;font-size:32px;line-height:1.2;margin-top:5px;font-variant-numeric:tabular-nums}
+  .panel{padding:0;overflow:hidden}
+  .panel-head{padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  .panel-head h2{font-size:17px;margin:0}
+  .panel-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+  .table-wrap{overflow:auto}
+  table{width:100%;border-collapse:collapse;min-width:760px}
+  th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#fafafa;color:#606772;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  td{font-size:13px}
+  td strong{font-size:14px}
+  .status{display:inline-flex;align-items:center;border-radius:99px;padding:4px 8px;font-weight:800;font-size:11px;white-space:nowrap}
+  .status.on{background:#e8f5ed;color:#17633c}
+  .status.off{background:#f0f1f3;color:#606772}
+  .empty,.notice{padding:18px;color:var(--muted)}
+  .notice{background:#fff7e5;color:#765610;border:1px solid #f0dfb6;border-radius:12px;margin:16px 0}
+  #app[hidden],#loading[hidden]{display:none}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  input{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;min-width:210px}
+  @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}.stat strong{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>📡 RADAR BR-365 · Administração</h1>
+    <p>Contatos autorizados, alertas ativos e novos cadastros</p>
+  </div>
+</header>
+<main>
+  <div class="topline">
+    <a href="/">← Voltar ao Radar BR-365</a>
+    <span id="adminIdentity" style="font-size:12px;color:#6d7480"></span>
+  </div>
+
+  <div id="loading" class="notice">Verificando a sessão administrativa…</div>
+  <div id="accessDenied" class="notice" hidden>
+    <b>Acesso não autorizado.</b><br>
+    Abra este painel pelo mesmo navegador ou pelo ícone do RADAR BR-365 em que o administrador ativou os alertas. A lista de contatos é privada e só a conta administrativa pode consultá-la.
+  </div>
+
+  <section id="app" hidden>
+    <div class="stats">
+      <div class="stat"><small>Alertas ativos</small><strong id="activeCount">—</strong></div>
+      <div class="stat"><small>Contatos autorizados</small><strong id="contactCount">—</strong></div>
+      <div class="stat"><small>Cadastros com alerta desativado</small><strong id="inactiveCount">—</strong></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Lista de contatos cadastrados</h2>
+          <p id="updatedAt">Carregando…</p>
+        </div>
+        <div class="toolbar">
+          <input id="filter" type="search" placeholder="Buscar nome ou telefone">
+          <button class="action" id="downloadCsv" type="button">Baixar CSV</button>
+          <button class="action" id="reload" type="button">Atualizar</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Cadastro</th><th>Nome / Empresa</th><th>WhatsApp</th><th>Perfil</th><th>Alertas</th></tr></thead>
+          <tbody id="contactsBody"><tr><td colspan="5" class="empty">Carregando contatos…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>Nenhum contato autorizado encontrado.</div>
+    </div>
+    <p class="notice">A lista inclui os contatos que autorizaram o cadastro. Quem desativou apenas as notificações continua listado; quem pediu exclusão do contato deixa de aparecer. O acesso a esta página é restrito à conta administrativa.</p>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDIBf6TH4OZPGaOQqVhfOxu--u41QAy7Wc",
+  authDomain: "radar-br-365.firebaseapp.com",
+  projectId: "radar-br-365",
+  storageBucket: "radar-br-365.firebasestorage.app",
+  messagingSenderId: "779247236992",
+  appId: "1:779247236992:web:cb745ebc4e14c075b8b365"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loading = document.getElementById('loading');
+const denied = document.getElementById('accessDenied');
+const appPanel = document.getElementById('app');
+const body = document.getElementById('contactsBody');
+const filter = document.getElementById('filter');
+let rows = [];
+let currentUser = null;
+
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[ch]));
+
+function asDate(value) {
+  if (!value) return null;
+  if (typeof value.toDate === 'function') return value.toDate();
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+function formatDate(value) {
+  const date = asDate(value);
+  return date ? date.toLocaleString('pt-BR', {dateStyle:'short',timeStyle:'short'}) : '—';
+}
+function render() {
+  const term = filter.value.trim().toLocaleLowerCase('pt-BR');
+  const visible = rows.filter(row =>
+    (row.name || '').toLocaleLowerCase('pt-BR').includes(term) ||
+    (row.phone || '').includes(term) ||
+    (row.companyName || '').toLocaleLowerCase('pt-BR').includes(term)
+  );
+  body.innerHTML = visible.map(row => `
+    <tr>
+      <td>${escapeHtml(formatDate(row.updatedAt))}</td>
+      <td><strong>${escapeHtml(row.name || 'Sem nome')}</strong>${row.companyName ? '<br><small>' + escapeHtml(row.companyName) + '</small>' : ''}</td>
+      <td>${escapeHtml(row.phone || '—')}</td>
+      <td>${escapeHtml(row.profile || '—')}</td>
+      <td><span class="status ${row.active ? 'on' : 'off'}">${row.active ? 'Ativo' : 'Desativado'}</span></td>
+    </tr>
+  `).join('');
+  document.getElementById('empty').hidden = visible.length !== 0;
+  if (!visible.length) body.innerHTML = '';
+}
+
+async function loadContacts() {
+  if (!currentUser) return;
+  document.getElementById('reload').disabled = true;
+  document.getElementById('updatedAt').textContent = 'Atualizando…';
+  try {
+    const [contactsSnapshot, subscriptionsSnapshot] = await Promise.all([
+      getDocs(collection(db, 'contacts')),
+      getDocs(collection(db, 'pushSubscriptions'))
+    ]);
+
+    const subscriptionMap = new Map(
+      subscriptionsSnapshot.docs.map(item => [item.id, item.data()])
+    );
+
+    rows = contactsSnapshot.docs.map(item => {
+      const contact = item.data();
+      const subscription = subscriptionMap.get(item.id);
+      return {
+        uid: item.id,
+        ...contact,
+        active: !!(subscription && subscription.pushConsent === true &&
+          subscription.platform === 'web' && subscription.fid)
+      };
+    }).filter(row => row.contactConsent === true)
+      .sort((a,b) => (asDate(b.updatedAt)?.getTime() || 0) - (asDate(a.updatedAt)?.getTime() || 0));
+
+    const active = rows.filter(row => row.active).length;
+    document.getElementById('activeCount').textContent = active.toLocaleString('pt-BR');
+    document.getElementById('contactCount').textContent = rows.length.toLocaleString('pt-BR');
+    document.getElementById('inactiveCount').textContent = (rows.length - active).toLocaleString('pt-BR');
+    document.getElementById('updatedAt').textContent =
+      'Atualizado em ' + new Date().toLocaleString('pt-BR');
+    render();
+  } catch (error) {
+    console.error('Falha ao carregar painel administrativo:', error);
+    document.getElementById('updatedAt').textContent =
+      'Não foi possível carregar a lista. Verifique as regras de acesso e tente novamente.';
+  } finally {
+    document.getElementById('reload').disabled = false;
+  }
+}
+
+document.getElementById('reload').addEventListener('click', loadContacts);
+filter.addEventListener('input', render);
+
+document.getElementById('downloadCsv').addEventListener('click', () => {
+  const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Empresa','Alertas ativos'];
+  const values = rows.map(row => [
+    formatDate(row.updatedAt), row.name || '', row.phone || '',
+    row.profile || '', row.companyName || '', row.active ? 'Sim' : 'Não'
+  ]);
+  const csv = [headings, ...values]
+    .map(line => line.map(value => '"' + String(value).replace(/"/g,'""') + '"').join(';'))
+    .join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'cadastros-radar-br365.csv';
+  anchor.click();
+  URL.revokeObjectURL(url);
+});
+
+onAuthStateChanged(auth, async user => {
+  loading.hidden = true;
+  currentUser = user;
+  if (!user) {
+    denied.hidden = false;
+    return;
+  }
+  try {
+    const admin = await getDoc(doc(db, 'adminUsers', user.uid));
+    if (!admin.exists() || admin.data().enabled !== true) {
+      denied.hidden = false;
+      return;
+    }
+    document.getElementById('adminIdentity').textContent = 'Sessão administrativa confirmada';
+    appPanel.hidden = false;
+    await loadContacts();
+  } catch (error) {
+    console.error('Falha ao validar administrador:', error);
+    denied.hidden = false;
+  }
+});
+</script>
+</body>
+</html>
