@@ -1,0 +1,137 @@
+name: RADAR BR-365 · Avisos de novidades em O Movimento
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - index.html
+
+concurrency:
+  group: radar-br365-movement-updates
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify-movement-subscribers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar Firebase Admin
+        run: npm install --no-save firebase-admin
+
+      - name: Detectar alteração editorial e enviar avisos
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          BEFORE_SHA: ${{ github.event.before }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { initializeApp, cert } from 'firebase-admin/app';
+          import { getFirestore } from 'firebase-admin/firestore';
+          import { getMessaging } from 'firebase-admin/messaging';
+
+          const rawCredentials = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+          if (!rawCredentials) throw new Error('Configure FIREBASE_SERVICE_ACCOUNT_JSON no GitHub.');
+
+          const app = initializeApp({ credential: cert(JSON.parse(rawCredentials)) });
+          const db = getFirestore(app);
+          const messaging = getMessaging(app);
+
+          const before = process.env.BEFORE_SHA || '';
+          const commit = process.env.COMMIT_SHA || 'movement-update-' + Date.now();
+          if (!before || /^0+$/.test(before)) {
+            console.log('Primeira publicação/sem versão anterior; nenhum aviso será enviado.');
+            process.exit(0);
+          }
+
+          function movementSection(source) {
+            const start = source.indexOf('<section class="mov" id="movimento">');
+            if (start < 0) throw new Error('Seção O Movimento não encontrada no index.html.');
+            const next = source.indexOf('<section class="caixa fontes-cx"', start);
+            if (next < 0) throw new Error('Não foi possível localizar o fim da seção O Movimento.');
+            return source.slice(start, next).replace(/\s+/g, ' ').trim();
+          }
+
+          const currentHtml = execFileSync('git', ['show', 'HEAD:index.html'], { encoding: 'utf8' });
+          const previousHtml = execFileSync('git', ['show', before + ':index.html'], { encoding: 'utf8' });
+
+          if (movementSection(currentHtml) === movementSection(previousHtml)) {
+            console.log('Nenhuma alteração editorial em O Movimento. Nenhum aviso enviado.');
+            process.exit(0);
+          }
+
+          const eventRef = db.collection('movementUpdateEvents').doc(commit);
+          const alreadySent = await eventRef.get();
+          if (alreadySent.exists) {
+            console.log('Este aviso já foi processado.');
+            process.exit(0);
+          }
+
+          const [subscriptionsSnapshot, contactsSnapshot] = await Promise.all([
+            db.collection('pushSubscriptions').get(),
+            db.collection('contacts').get()
+          ]);
+          const contactMap = new Map(
+            contactsSnapshot.docs.map(document => [document.id, document.data()])
+          );
+          const subscribers = subscriptionsSnapshot.docs
+            .map(document => ({ uid: document.id, ...document.data() }))
+            .filter(item =>
+              item.fid &&
+              item.platform === 'web' &&
+              item.pushConsent === true &&
+              item.notifyMovement === true &&
+              contactMap.get(item.uid)?.contactConsent === true
+            );
+
+          console.log('Inscritos autorizados para novidades de O Movimento:', subscribers.length);
+          let sent = 0;
+          let failed = 0;
+
+          const messageData = {
+            title: '✊ Novidade no Movimento BR-365',
+            body: 'A sessão O Movimento foi atualizada. Veja as informações, ações e novidades da mobilização.',
+            id: 'movement-update-' + commit,
+            tag: 'radar-br365-movement-' + commit,
+            url: 'https://www.movimentobr365.com.br/#movimento'
+          };
+
+          for (const subscriber of subscribers) {
+            try {
+              await messaging.send({ fid: subscriber.fid, data: messageData });
+              sent++;
+            } catch (error) {
+              failed++;
+              console.error('Falha ao enviar aviso de O Movimento:', subscriber.uid, error.code || error.message);
+              if ([
+                'messaging/installation-id-not-registered',
+                'messaging/registration-token-not-registered',
+                'messaging/invalid-registration-token'
+              ].includes(error.code)) {
+                await db.collection('pushSubscriptions').doc(subscriber.uid).delete().catch(() => {});
+              }
+            }
+          }
+
+          await eventRef.set({
+            commit,
+            sentAt: new Date(),
+            sentDevices: sent,
+            failedDevices: failed
+          });
+
+          console.log('Avisos de O Movimento enviados:', sent, 'falhas:', failed);
+          NODE
