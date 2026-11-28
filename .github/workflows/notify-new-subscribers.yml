@@ -1,14 +1,9 @@
 name: RADAR BR-365 · Novos inscritos e resumo de boas-vindas
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
+  # Execução manual apenas. O fluxo automático de novos cadastros e boas-vindas
+  # fica centralizado em notify-new-registrations.yml para evitar avisos duplicados.
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/notify-new-subscribers.yml
 
 concurrency:
   group: radar-br365-new-subscribers
