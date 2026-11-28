@@ -1,0 +1,133 @@
+name: Deploy Firestore security rules
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - firestore.rules
+      - .github/workflows/deploy-firestore-rules.yml
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-firestore-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy validated Firestore rules
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "DEPLOY_ERROR=FIREBASE_SERVICE_ACCOUNT_JSON secret is not configured"
+            exit 1
+          fi
+
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/firebase-sa.json"
+          trap 'rm -f "$RUNNER_TEMP/firebase-sa.json"' EXIT
+
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/firebase-sa.json" --quiet
+          TOKEN="$(gcloud auth print-access-token)"
+
+          RULESET_BODY="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path("firestore.rules").read_text(encoding="utf-8")
+          print(json.dumps({
+              "source": {
+                  "files": [
+                      {"name": "firestore.rules", "content": source}
+                  ]
+              }
+          }))
+          PY
+          )"
+
+          CREATE_STATUS="$(curl --silent --show-error --output "$RUNNER_TEMP/ruleset-create.json" --write-out '%{http_code}' \
+            --request POST \
+            --header "Authorization: Bearer $TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$RULESET_BODY" \
+            "https://firebaserules.googleapis.com/v1/projects/radar-br-365/rulesets")"
+
+          echo "Create ruleset HTTP status: $CREATE_STATUS"
+
+          if [ "$CREATE_STATUS" != "200" ]; then
+            python3 - "$RUNNER_TEMP/ruleset-create.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          error = data.get("error", {})
+          print("Rules API status:", error.get("status", "unknown"))
+          print("Rules API message:", error.get("message", "unknown"))
+          PY
+            exit 1
+          fi
+
+          RULESET_NAME="$(python3 - "$RUNNER_TEMP/ruleset-create.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          print(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["name"])
+          PY
+          )"
+
+          RELEASE_BODY="$(python3 - "$RULESET_NAME" <<'PY'
+          import json, sys
+          print(json.dumps({
+              "name": "projects/radar-br-365/releases/cloud.firestore",
+              "rulesetName": sys.argv[1]
+          }))
+          PY
+          )"
+
+          RELEASE_STATUS="$(curl --silent --show-error --output "$RUNNER_TEMP/release-update.json" --write-out '%{http_code}' \
+            --request PATCH \
+            --header "Authorization: Bearer $TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$RELEASE_BODY" \
+            "https://firebaserules.googleapis.com/v1/projects/radar-br-365/releases/cloud.firestore?updateMask=rulesetName")"
+
+          echo "Update release HTTP status: $RELEASE_STATUS"
+
+          if [ "$RELEASE_STATUS" != "200" ]; then
+            python3 - "$RUNNER_TEMP/release-update.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          error = data.get("error", {})
+          print("Release API status:", error.get("status", "unknown"))
+          print("Release API message:", error.get("message", "unknown"))
+          PY
+            exit 1
+          fi
+
+          VERIFY_STATUS="$(curl --silent --show-error --output "$RUNNER_TEMP/release-verify.json" --write-out '%{http_code}' \
+            --header "Authorization: Bearer $TOKEN" \
+            "https://firebaserules.googleapis.com/v1/projects/radar-br-365/releases/cloud.firestore")"
+
+          if [ "$VERIFY_STATUS" != "200" ]; then
+            echo "VERIFY_ERROR=Could not verify active Firestore release"
+            exit 1
+          fi
+
+          ACTIVE_RULESET="$(python3 - "$RUNNER_TEMP/release-verify.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          print(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["rulesetName"])
+          PY
+          )"
+
+          if [ "$ACTIVE_RULESET" != "$RULESET_NAME" ]; then
+            echo "VERIFY_ERROR=Active ruleset does not match newly deployed ruleset"
+            exit 1
+          fi
+
+          echo "RESULT=FIRESTORE_RULES_DEPLOYED_AND_VERIFIED"
+          echo "Active ruleset: $ACTIVE_RULESET"
