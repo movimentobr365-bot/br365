@@ -3142,7 +3142,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=44', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=46', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
@@ -3323,6 +3323,7 @@ tracadoReal();
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get('acidente');
+  if (params.has('aviso')) return;
   if (!id) return;
 
   acidenteAtual = D.acidentes.find(item => String(item.id) === id) || null;
@@ -3336,5 +3337,70 @@ tracadoReal();
   }
 })();
 </script>
+
+<div id="radarAvisoPush" class="resumo-acidente-backdrop" hidden>
+  <section class="resumo-acidente-card" role="dialog" aria-modal="true" aria-labelledby="radarAvisoTitulo">
+    <div class="resumo-acidente-topo">
+      <span class="resumo-acidente-selo">🔔 Alerta recebido · Radar BR-365</span>
+      <button type="button" class="resumo-acidente-fechar" id="fecharAvisoPush" aria-label="Fechar alerta">×</button>
+    </div>
+    <h2 id="radarAvisoTitulo" style="font-size:23px;line-height:1.2;margin:4px 0 12px;color:#17191d"></h2>
+    <p id="radarAvisoMensagem" style="font-size:17px;line-height:1.6;white-space:pre-line;margin:0"></p>
+    <div class="resumo-acidente-acoes" style="flex-direction:column">
+      <button type="button" class="resumo-acidente-mapa" id="verOcorrenciaPush">📍 Ver ocorrência</button>
+      <button type="button" class="resumo-acidente-mapa" id="dispensarAvisoPush" style="background:#eceff2;color:#222">Fechar</button>
+    </div>
+  </section>
+</div>
+<script id="radarAvisoPushScript">
+(() => {
+  const params = new URLSearchParams(location.search);
+  if (!params.has('aviso')) return;
+  const modal = document.getElementById('radarAvisoPush');
+  const titulo = document.getElementById('radarAvisoTitulo');
+  const mensagem = document.getElementById('radarAvisoMensagem');
+  const ver = document.getElementById('verOcorrenciaPush');
+  const fechar = document.getElementById('fecharAvisoPush');
+  const dispensar = document.getElementById('dispensarAvisoPush');
+  const id = params.get('acidente') || '';
+  titulo.textContent = params.get('titulo') || 'Alerta do Radar BR-365';
+  mensagem.textContent = params.get('mensagem') || 'Você recebeu um novo aviso do Radar BR-365.';
+  ver.hidden = !id;
+  function limparAviso() {
+    const url = new URL(location.href);
+    ['aviso','titulo','mensagem'].forEach(key => url.searchParams.delete(key));
+    url.searchParams.delete('acidente');
+    url.hash = 'painel';
+    history.replaceState({}, '', url.pathname + url.search + url.hash);
+    modal.hidden = true;
+    document.body.classList.remove('resumo-acidente-aberto');
+  }
+  function abrirOcorrencia() {
+    if (!id) return;
+    const acidente = (typeof D !== 'undefined' && Array.isArray(D.acidentes))
+      ? D.acidentes.find(item => String(item.id) === id) : null;
+    limparAviso();
+    if (acidente && typeof window.abrirResumoAcidente === 'function') {
+      window.abrirResumoAcidente(acidente);
+    } else {
+      const resumo = document.getElementById('resumoAcidenteModal');
+      const conteudo = document.getElementById('resumoAcidenteConteudo');
+      const mapa = document.getElementById('abrirAcidenteNoMapa');
+      if (conteudo) conteudo.innerHTML = '<div class="resumo-acidente-aviso"><b>Não encontramos o resumo desta ocorrência.</b><br>O registro pode ainda não estar disponível na versão atualizada do painel.</div>';
+      if (mapa) mapa.hidden = true;
+      if (resumo) { resumo.hidden = false; document.body.classList.add('resumo-acidente-aberto'); }
+    }
+  }
+  ver.addEventListener('click', abrirOcorrencia);
+  fechar.addEventListener('click', limparAviso);
+  dispensar.addEventListener('click', limparAviso);
+  modal.addEventListener('click', event => { if (event.target === modal) limparAviso(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) limparAviso(); });
+  modal.hidden = false;
+  document.body.classList.add('resumo-acidente-aberto');
+  fechar.focus();
+})();
+</script>
+
 </body>
 </html>
