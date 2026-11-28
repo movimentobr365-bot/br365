@@ -136,10 +136,11 @@ service cloud.firestore {
       }
 
       allow create: if isOwner(uid) && validContact();
-      allow update: if isOwner(uid) && (validContact() || validUnsubscribe() || validFutureConsentRevocation());
+      allow update: if (isOwner(uid) && (validContact() || validUnsubscribe() || validFutureConsentRevocation()))
+        || (isAdmin() && validUnsubscribe());
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
-      allow delete: if isOwner(uid);
+      allow delete: if isOwner(uid) || isAdmin();
     }
 
     match /pushSubscriptions/{uid} {
@@ -181,7 +182,7 @@ service cloud.firestore {
 
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
-      allow delete: if isOwner(uid);
+      allow delete: if isOwner(uid) || isAdmin();
     }
 
     match /adminSettings/{settingId} {
