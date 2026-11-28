@@ -21,28 +21,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           KEY="$(python3 - <<'PY'
           import re
           from pathlib import Path
           source = Path("push.js").read_text(encoding="utf-8")
-          match = re.search(r'apiKey:\\s*["\\']([^"\\']+)["\\']', source)
+          match = re.search('apiKey: *"([^"]+)"', source)
           if not match:
               raise SystemExit("Não foi possível localizar apiKey em push.js")
           print(match.group(1))
           PY
           )"
-
           BODY='{"identifier":"firebase-key-diagnostic@radar-br-365.invalid","continueUri":"https://radar-br-365.firebaseapp.com"}'
-
-          HTTP_STATUS="$(curl --silent --show-error --output /tmp/firebase-response.json --write-out '%{http_code}' \\
-            --request POST \\
-            --header 'Content-Type: application/json' \\
-            --data "$BODY" \\
-            "https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=$KEY")"
-
+          HTTP_STATUS="$(curl --silent --show-error --output /tmp/firebase-response.json --write-out '%{http_code}' --request POST --header 'Content-Type: application/json' --data "$BODY" "https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=$KEY")"
           echo "HTTP status: $HTTP_STATUS"
-
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -55,7 +46,6 @@ jobs:
               print("Firebase Identity Toolkit aceitou a chave.")
               print("Resposta contém campos:", ", ".join(sorted(data.keys())))
           PY
-
           if [ "$HTTP_STATUS" = "200" ]; then
             echo "RESULT=KEY_ACCEPTED"
           else
