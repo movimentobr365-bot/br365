@@ -33,16 +33,25 @@ messaging.onBackgroundMessage((payload) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const target = event.notification.data?.url || 'https://www.movimentobr365.com.br/#painel';
-  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-    for (const client of windows) {
-      if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-        if ('navigate' in client) client.navigate(target);
-        return client.focus();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = windows.find(client => {
+      try { return new URL(client.url).origin === self.location.origin; }
+      catch (_) { return false; }
+    });
+
+    if (existing) {
+      if (typeof existing.navigate === 'function') {
+        await existing.navigate(target);
       }
+      await existing.focus();
+      return;
     }
-    if (self.clients.openWindow) return self.clients.openWindow(target);
-    return undefined;
-  }));
+
+    if (self.clients.openWindow) {
+      await self.clients.openWindow(target);
+    }
+  })());
 });
 
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
