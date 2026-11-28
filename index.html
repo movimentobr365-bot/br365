@@ -1384,6 +1384,321 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     .dashboard-atalho:hover,.dashboard-kpi:hover{transform:none}
   }
 
+
+  /* Indicadores com ícones 3D em imagem, mantendo os números dinâmicos */
+  .dashboard-kpi .kpi-icone,
+  .dashboard-kpi .kpi-icone-morte{
+    flex:0 0 84px!important;
+    width:84px!important;
+    height:76px!important;
+    display:grid;
+    place-items:center;
+    background:transparent!important;
+    border-radius:14px!important;
+    overflow:hidden;
+  }
+  .dashboard-kpi .kpi-icone .kpi-3d{
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:100%;
+    object-fit:contain;
+  }
+
+  /* Resumo do período: dados acumulados desde a manifestação */
+  .painel-cab{padding:0!important;margin:0 0 12px!important}
+  .painel-cab .sub#periodo{
+    display:block!important;
+    margin:0!important;
+    padding:13px 16px!important;
+    border:1px solid #e0e4e8;
+    border-left:5px solid #ffd400;
+    border-radius:12px;
+    background:#fff;
+    color:#252c34!important;
+    font-size:14px;
+    line-height:1.55;
+    font-weight:650;
+    box-shadow:0 3px 12px rgba(20,25,30,.045);
+  }
+  .painel-cab .sub#periodo b{font-weight:950;color:#171717}
+  .painel-cab .sub#periodo b[style*="--morte"]{color:#b42318!important}
+  .painel-cab .radar-ass{display:none!important}
+
+  /* Filtros originais sempre visíveis ao abrir o painel */
+  .filtros-avancados{
+    margin:0 0 14px!important;
+    border:1px solid #dce2e8!important;
+    border-radius:13px!important;
+    background:#fff!important;
+    box-shadow:0 3px 12px rgba(20,25,30,.045)!important;
+    overflow:hidden;
+  }
+  .filtros-avancados>summary{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 15px!important;
+    background:#f7f8fa;
+    color:#202833!important;
+    font-size:13px!important;
+    font-weight:950!important;
+    border-bottom:1px solid #e6e9ed;
+  }
+  .filtros-avancados>summary::after{
+    content:"−"!important;
+    float:none!important;
+    color:#8b6900!important;
+    font-size:19px!important;
+  }
+  .filtros-avancados:not([open])>summary::after{content:"＋"!important}
+  .filtros-avancados>.filtros{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:12px 14px 14px!important;
+    margin:0!important;
+  }
+  .filtros-avancados>.filtros label{font-size:12px;font-weight:900;color:#333d47}
+  .filtros-avancados>.filtros input[type=month]{
+    min-width:155px;
+    min-height:40px;
+    padding:7px 9px;
+    border:1px solid #cbd2d9;
+    border-radius:9px;
+    background:#fff;
+    color:#20242a;
+    font:inherit;
+  }
+  .filtros-avancados>.filtros .chip{
+    min-height:40px;
+    padding:8px 12px;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:850;
+  }
+
+  /* Formulário de alertas: conteúdo limitado à largura real do cartão */
+  .alertas-cx,.alertas-cx *{box-sizing:border-box}
+  .alertas-banner>*,
+  .alertas-activate,
+  .alertas-push-panel,
+  .alertas-cadastro-detalhes,
+  .alertas-cadastro-conteudo,
+  .alertas-cx .form-alertas{min-width:0;max-width:100%}
+  .alertas-banner:has(.alertas-cadastro-detalhes[open]){
+    grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+    grid-template-areas:"bell form" "copy form";
+    align-items:start;
+    gap:12px 22px;
+    padding:20px;
+  }
+  .alertas-banner:has(.alertas-cadastro-detalhes[open]) .alertas-bell{
+    grid-area:bell;
+    width:62px;
+    height:62px;
+    align-self:end;
+  }
+  .alertas-banner:has(.alertas-cadastro-detalhes[open]) .alertas-copy{
+    grid-area:copy;
+    align-self:start;
+  }
+  .alertas-banner:has(.alertas-cadastro-detalhes[open]) .alertas-cta-separator{display:none}
+  .alertas-banner:has(.alertas-cadastro-detalhes[open]) .alertas-activate{
+    grid-area:form;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .alertas-cx .alertas-push-panel,
+  .alertas-cx .alertas-cadastro-detalhes,
+  .alertas-cx .alertas-cadastro-conteudo,
+  .alertas-cx .form-alertas{
+    display:block;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    margin:0;
+  }
+  .alertas-cx .alertas-cadastro-detalhes{overflow:hidden;border-radius:13px!important}
+  .alertas-cx .alertas-cadastro-detalhes>summary{
+    width:100%;
+    min-width:0;
+    min-height:62px;
+    padding:12px 42px 12px 14px;
+    overflow-wrap:anywhere;
+  }
+  .alertas-cx .alertas-cadastro-conteudo{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    padding:13px!important;
+    overflow:hidden;
+  }
+  .alertas-cx .form-alertas{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+    padding:0!important;
+  }
+  .alertas-cx .form-alertas>*,
+  .alertas-cx .form-alertas fieldset,
+  .alertas-cx .form-alertas label{
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+  }
+  .alertas-cx .form-alertas>label:not(.alerta-consent){
+    display:block;
+    margin:3px 0 0;
+    font-size:13px;
+    line-height:1.3;
+    font-weight:900;
+    overflow-wrap:anywhere;
+  }
+  .alertas-cx .form-alertas input:not([type=checkbox]):not([type=radio]),
+  .alertas-cx .form-alertas select{
+    display:block;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:43px;
+    padding:9px 11px;
+    border-radius:9px;
+    font-size:14px;
+  }
+  .alertas-cx .form-alertas fieldset{
+    width:100%;
+    min-width:0;
+    margin:5px 0;
+    padding:0;
+  }
+  .alertas-cx .alerta-perfis{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    width:100%;
+    min-width:0;
+  }
+  .alertas-cx .alerta-opcao{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    padding:9px!important;
+    border-radius:10px;
+    font-size:12px;
+    line-height:1.3;
+    overflow:hidden;
+  }
+  .alertas-cx .alerta-opcao span{
+    display:block;
+    flex:1 1 auto;
+    min-width:0;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  .alertas-cx .alerta-preferencias{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    padding:10px!important;
+    margin:8px 0 10px!important;
+  }
+  .alertas-cx .alerta-preferencias legend{
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.35;
+  }
+  .alertas-cx .alerta-preferencias .alerta-opcao{margin:4px 0}
+  .alertas-cx .alerta-consent{
+    display:grid!important;
+    grid-template-columns:18px minmax(0,1fr);
+    align-items:start;
+    gap:8px;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    margin:7px 0;
+    font-size:11.5px;
+    line-height:1.45;
+  }
+  .alertas-cx .alerta-consent input{
+    width:17px!important;
+    height:17px!important;
+    min-width:17px!important;
+    margin:2px 0 0!important;
+  }
+  .alertas-cx .alerta-consent span{
+    display:block;
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .alertas-cx .alertas-cta{
+    display:flex;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0;
+    min-height:46px;
+    padding:11px 13px;
+    white-space:normal;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+    text-align:center;
+  }
+  .alertas-cx .alertas-push-status{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    overflow-wrap:anywhere;
+    font-size:12px!important;
+    line-height:1.4;
+  }
+  @media(max-width:850px){
+    .dashboard-kpi .kpi-icone,.dashboard-kpi .kpi-icone-morte{
+      flex-basis:68px!important;width:68px!important;height:64px!important;
+    }
+    .alertas-banner:has(.alertas-cadastro-detalhes[open]){
+      grid-template-columns:minmax(0,1fr);
+      grid-template-areas:"bell" "copy" "form";
+      gap:10px;
+    }
+    .alertas-banner:has(.alertas-cadastro-detalhes[open]) .alertas-bell{align-self:auto}
+    .alertas-banner:has(.alertas-cadastro-detalhes[open]) .alertas-copy{max-width:620px}
+  }
+  @media(max-width:620px){
+    .dashboard-kpi .kpi-icone,.dashboard-kpi .kpi-icone-morte{
+      flex-basis:58px!important;width:58px!important;height:55px!important;
+    }
+    .painel-cab .sub#periodo{padding:11px 12px!important;font-size:12px;line-height:1.5}
+    .filtros-avancados>.filtros{gap:7px;padding:10px!important}
+    .filtros-avancados>.filtros label{width:100%}
+    .filtros-avancados>.filtros input[type=month]{width:100%;min-width:0}
+    .filtros-avancados>.filtros .chip{flex:1 1 calc(50% - 4px);min-width:0;padding:8px 9px;font-size:11px}
+    .alertas-banner:has(.alertas-cadastro-detalhes[open]){
+      grid-template-columns:48px minmax(0,1fr);
+      grid-template-areas:"bell copy" "form form";
+      gap:10px;
+      padding:13px!important;
+    }
+    .alertas-banner:has(.alertas-cadastro-detalhes[open]) .alertas-bell{width:45px;height:45px;align-self:center}
+    .alertas-banner:has(.alertas-cadastro-detalhes[open]) .alertas-copy h3{font-size:21px!important}
+    .alertas-cx .alertas-cadastro-conteudo{padding:10px!important}
+    .alertas-cx .alerta-perfis{grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:390px){
+    .dashboard-kpi .kpi-icone,.dashboard-kpi .kpi-icone-morte{
+      flex-basis:52px!important;width:52px!important;height:50px!important;
+    }
+    .dashboard-kpi .kpi-3d{object-fit:contain}
+    .alertas-cx .alerta-opcao{font-size:12px;padding:8px!important}
+  }
+
 </style>
 
 </head>
@@ -1489,19 +1804,19 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
 
   <section class="dashboard-kpis" aria-label="Indicadores dos últimos sete dias e do mês">
     <article class="dashboard-kpi">
-      <span class="kpi-icone"><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 36h48l-3-12a5 5 0 0 0-5-4H19a5 5 0 0 0-5 4z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M8 36v7h7m41-7v7h-7M18 44a5 5 0 1 0 10 0m17 0a5 5 0 1 0 10 0M4 18l4-4m48 4-4-4M30 9V4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M24 20h16" stroke="currentColor" stroke-width="3"/></svg></span>
+      <span class="kpi-icone"><img class="kpi-3d" src="icones/kpi-acidentes.webp" alt="Dois carros em colisão" width="144" height="128" decoding="async"></span>
       <div><strong id="kpiAcidentes7">—</strong><b>Acidentes recentes</b><small>(últimos 7 dias)</small></div>
     </article>
     <article class="dashboard-kpi">
-      <span class="kpi-icone kpi-icone-morte"><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 54 10 33C-1 20 8 8 20 10c6 1 10 6 12 10 3-5 8-10 15-10 13 0 21 14 7 28z" fill="currentColor"/><path d="M32 23v17m-8.5-8.5h17" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>
+      <span class="kpi-icone kpi-icone-morte"><img class="kpi-3d" src="icones/kpi-vitimas.webp" alt="Coração com símbolo de atendimento médico" width="144" height="128" decoding="async"></span>
       <div><strong id="kpiMortes7">—</strong><b>Vítimas fatais</b><small>(últimos 7 dias)</small></div>
     </article>
     <article class="dashboard-kpi">
-      <span class="kpi-icone"><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="13" r="8" fill="currentColor"/><path d="M22 25c-5 4-7 10-7 17l-2 10h11l2-9 8 2 6 11h11L43 34c-2-5-6-8-11-9z" fill="currentColor"/><path d="m30 35 8 5-7 9-8-5z" fill="#fff"/></svg></span>
+      <span class="kpi-icone"><img class="kpi-3d" src="icones/kpi-feridos.webp" alt="Pessoa com braço imobilizado" width="144" height="128" decoding="async"></span>
       <div><strong id="kpiFeridos7">—</strong><b>Feridos</b><small>(últimos 7 dias)</small></div>
     </article>
     <article class="dashboard-kpi">
-      <span class="kpi-icone"><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="11" width="48" height="43" rx="5" stroke="currentColor" stroke-width="4"/><path d="M8 23h48M20 5v13m24-13v13M19 33h7m8 0h7m8 0h3M19 43h7m8 0h7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
+      <span class="kpi-icone"><img class="kpi-3d" src="icones/kpi-calendario.webp" alt="Calendário" width="144" height="128" decoding="async"></span>
       <div><strong id="kpiAcidentesMes">—</strong><b>Acidentes no mês</b><small id="kpiMesRotulo">(mês atual)</small></div>
     </article>
   </section>
@@ -1548,6 +1863,16 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <p class="sub" id="periodo"></p>
     <p class="radar-ass">Uma iniciativa do <b>Movimento BR-365</b></p>
   </div>
+<details class="filtros-avancados" open><summary>Filtros de período e ocorrências</summary>
+  <div class="filtros">
+    <label for="mesCal">📅 Mês:</label><input type="month" id="mesCal">
+    <button class="chip" id="verTudo">Ver tudo desde a manifestação</button>
+    <input type="hidden" id="desde">
+    <button class="chip on" data-f="todos">Todos</button>
+    <button class="chip" data-f="mortes">Só com morte</button>
+    <button class="chip" data-f="frontal">Só batida frontal</button>
+  </div>
+  </details>
   <div class="dashboard-grid">
     <div class="caixa caixa-mapa">
       <div class="mapa-cabecalho">
@@ -1575,16 +1900,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     </div>
   </div>
 
-  <details class="filtros-avancados"><summary>Filtros avançados de ocorrências</summary>
-  <div class="filtros">
-    <label for="mesCal">📅 Mês:</label><input type="month" id="mesCal">
-    <button class="chip" id="verTudo">Ver tudo desde a manifestação</button>
-    <input type="hidden" id="desde">
-    <button class="chip on" data-f="todos">Todos</button>
-    <button class="chip" data-f="mortes">Só com morte</button>
-    <button class="chip" data-f="frontal">Só batida frontal</button>
-  </div>
-  </details>
+  
 
   <nav class="dashboard-atalhos" aria-label="Acesso rápido às áreas do Radar">
     <a class="dashboard-atalho" href="#analises"><span><svg class="dash-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 54V35h10v19M26 54V22h10v32M43 54V10h10v44" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Estatísticas</strong><small>Veja os números e a evolução</small></div></a>
@@ -2315,7 +2631,7 @@ function desenhar() {
 
   const tot = soma(lista);
   document.getElementById('periodo').innerHTML =
-    `De <b>${dataBR(inpDesde.value)}</b> até hoje: <b>${fmt(tot.ac)} ${tot.ac === 1 ? 'acidente' : 'acidentes'}</b>, <b style="color:var(--morte)">${fmt(tot.m)} ${tot.m === 1 ? 'morte' : 'mortes'}</b> e <b>${fmt(tot.f)} ${tot.f === 1 ? 'ferido' : 'feridos'}</b> na BR-365 ${nomeTrecho()}.`;
+    `De <b>${dataBR(inpDesde.value)}</b> até hoje: <b>${fmt(tot.ac)} ${tot.ac === 1 ? 'acidente' : 'acidentes'}</b>, <b style="color:var(--morte)">${fmt(tot.m)} ${tot.m === 1 ? 'morte' : 'mortes'}</b>, <b>${fmt(tot.f)} ${tot.f === 1 ? 'ferido' : 'feridos'}</b> e <b>${fmt(tot.fr)} ${tot.fr === 1 ? 'batida frontal' : 'batidas frontais'}</b> na BR-365 ${nomeTrecho()}.`;
 
   // bolinhas
   camada.clearLayers();
@@ -2602,7 +2918,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=27', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=28', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
