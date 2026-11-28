@@ -57,8 +57,8 @@ self.addEventListener('notificationclick', (event) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v17';
-const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
+const CACHE = 'br365-v18';
+const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg', 'fotos/comeco.jpg', 'fotos/ato1.jpg', 'fotos/ato2.jpg', 'fotos/ato3.jpg', 'fotos/ato4.jpg', 'fotos/ato7.jpg', 'fotos/patos_falcao.jpg', 'fotos/patos_grupo.jpg', 'fotos/patos_faixa.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
