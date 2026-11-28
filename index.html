@@ -539,8 +539,9 @@
   :root{--amarelo:#FFD400;--painel-claro:#E9ECEF;--painel-texto:#202833;--painel-suave:#4B5563;--painel-borda:#C7CFD8}
   .hero{color:var(--painel-texto);background:linear-gradient(rgba(233,236,239,.95),rgba(233,236,239,.95)),url(fotos/ato3.jpg) center/cover}
   .hero-sub,.hero-nota{color:var(--painel-suave)}
-  .hero .grito{color:var(--painel-texto)}
-  .hero .grito em{color:#765500}
+  .hero .grito{color:#151515;font-size:clamp(48px,6vw,104px);letter-spacing:-.045em;text-shadow:3px 3px 0 rgba(255,212,0,.8)}
+  .hero .grito>span{display:inline-block;color:#151515;text-shadow:3px 3px 0 rgba(255,212,0,.85)}
+  .hero .grito em{color:var(--amarelo);font-size:1.2em;line-height:.9;-webkit-text-stroke:1.2px #151515;paint-order:stroke fill;text-shadow:3px 4px 0 rgba(21,21,21,.18)}
   .cont{background:#fff;border-color:var(--painel-borda);color:var(--painel-texto)}
   .cont span{color:var(--painel-suave)}
   .cont.morte{background:var(--amarelo);border-color:var(--amarelo);color:#151515}
@@ -671,7 +672,7 @@
     </figure>
     <div class="hero-txt">
       <span class="selo">Movimento BR-365 · Pedágio sem obra, não!</span>
-      <h1 class="grito">Duplicação<br><em>já!</em></h1>
+      <h1 class="grito"><span>DUPLICAÇÃO</span><br><em>JÁ!</em></h1>
       <p class="hero-sub">A BR-365 está matando quem trabalha e produz. A gente quer a duplicação imediata, de Uberlândia até a BR-040, para salvar vidas.</p>
       <div class="contadores">
         <div class="cont morte"><b data-conta="m">0</b><span>vidas perdidas</span></div>
