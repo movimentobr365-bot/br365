@@ -198,6 +198,18 @@ async function loadContacts() {
 document.getElementById('reload').addEventListener('click', loadContacts);
 filter.addEventListener('input', render);
 
+// Mantém o contador e a lista atualizados enquanto a área administrativa estiver aberta.
+let refreshHandle = null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (refreshHandle) clearInterval(refreshHandle);
+    refreshHandle = null;
+  } else if (currentUser) {
+    loadContacts();
+    if (!refreshHandle) refreshHandle = setInterval(loadContacts, 60 * 1000);
+  }
+});
+
 document.getElementById('downloadCsv').addEventListener('click', () => {
   const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Empresa','Alertas ativos'];
   const values = rows.map(row => [
@@ -232,6 +244,7 @@ onAuthStateChanged(auth, async user => {
     document.getElementById('adminIdentity').textContent = 'Sessão administrativa confirmada';
     appPanel.hidden = false;
     await loadContacts();
+    if (!refreshHandle) refreshHandle = setInterval(loadContacts, 60 * 1000);
   } catch (error) {
     console.error('Falha ao validar administrador:', error);
     denied.hidden = false;
