@@ -1,0 +1,137 @@
+name: Temporary Firestore write smoke test
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/firestore-write-smoke-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test-anonymous-firestore-write:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Test anonymous auth and both Firestore writes, then clean up
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+
+          API_KEY="$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("push.js").read_text(encoding="utf-8")
+          match = re.search('apiKey: *"([^"]+)"', source)
+          if not match:
+              raise SystemExit("apiKey não localizada")
+          print(match.group(1))
+          PY
+          )"
+
+          AUTH_STATUS="$(curl --silent --show-error --output "$RUNNER_TEMP/auth.json" --write-out '%{http_code}' \
+            --request POST \
+            --header 'Content-Type: application/json' \
+            --header 'Referer: https://www.movimentobr365.com.br/' \
+            --data '{"returnSecureToken":true}' \
+            "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$API_KEY")"
+
+          echo "Anonymous Auth HTTP status: $AUTH_STATUS"
+          if [ "$AUTH_STATUS" != "200" ]; then
+            python3 - "$RUNNER_TEMP/auth.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          d=json.loads(Path(sys.argv[1]).read_text())
+          e=d.get("error", {})
+          print("Auth status:", e.get("status", "unknown"))
+          print("Auth message:", e.get("message", "unknown"))
+          PY
+            exit 1
+          fi
+
+          readarray -t AUTH_VALUES < <(python3 - "$RUNNER_TEMP/auth.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          d=json.loads(Path(sys.argv[1]).read_text())
+          print(d["localId"])
+          print(d["idToken"])
+          PY
+          )
+          UID_VALUE="${AUTH_VALUES[0]}"
+          ID_TOKEN="${AUTH_VALUES[1]}"
+
+          cleanup() {
+            if [ -n "${ID_TOKEN:-}" ] && [ -n "${UID_VALUE:-}" ]; then
+              curl --silent --output /dev/null --request DELETE \
+                --header "Authorization: Bearer $ID_TOKEN" \
+                "https://firestore.googleapis.com/v1/projects/radar-br-365/databases/(default)/documents/contacts/$UID_VALUE" || true
+              curl --silent --output /dev/null --request DELETE \
+                --header "Authorization: Bearer $ID_TOKEN" \
+                "https://firestore.googleapis.com/v1/projects/radar-br-365/databases/(default)/documents/pushSubscriptions/$UID_VALUE" || true
+              curl --silent --output /dev/null --request POST \
+                --header 'Content-Type: application/json' \
+                --header 'Referer: https://www.movimentobr365.com.br/' \
+                --data "{"idToken":"$ID_TOKEN"}" \
+                "https://identitytoolkit.googleapis.com/v1/accounts:delete?key=$API_KEY" || true
+            fi
+          }
+          trap cleanup EXIT
+
+          TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          FIRESTORE_BODY="$(python3 - "$UID_VALUE" "$TIMESTAMP" <<'PY'
+          import json, sys
+          uid, timestamp = sys.argv[1], sys.argv[2]
+          root = "projects/radar-br-365/databases/(default)/documents/"
+          contact = {
+              "name": {"stringValue": "Teste temporário Radar"},
+              "phone": {"stringValue": "+5534999999999"},
+              "profile": {"stringValue": "Pessoa física"},
+              "companyName": {"stringValue": ""},
+              "companyType": {"stringValue": ""},
+              "activity": {"stringValue": ""},
+              "contactConsent": {"booleanValue": True},
+              "updatedAt": {"timestampValue": timestamp}
+          }
+          push = {
+              "fid": {"stringValue": "radar_test_fid_1234567890"},
+              "platform": {"stringValue": "web"},
+              "pushConsent": {"booleanValue": True},
+              "updatedAt": {"timestampValue": timestamp}
+          }
+          print(json.dumps({
+              "writes": [
+                  {"update": {"name": root + "contacts/" + uid, "fields": contact}, "currentDocument": {"exists": False}},
+                  {"update": {"name": root + "pushSubscriptions/" + uid, "fields": push}, "currentDocument": {"exists": False}}
+              ]
+          }))
+          PY
+          )"
+
+          WRITE_STATUS="$(curl --silent --show-error --output "$RUNNER_TEMP/firestore-write.json" --write-out '%{http_code}' \
+            --request POST \
+            --header "Authorization: Bearer $ID_TOKEN" \
+            --header 'Content-Type: application/json' \
+            --header 'Referer: https://www.movimentobr365.com.br/' \
+            --data "$FIRESTORE_BODY" \
+            "https://firestore.googleapis.com/v1/projects/radar-br-365/databases/(default)/documents:commit")"
+
+          echo "Firestore batch write HTTP status: $WRITE_STATUS"
+          if [ "$WRITE_STATUS" != "200" ]; then
+            python3 - "$RUNNER_TEMP/firestore-write.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          d=json.loads(Path(sys.argv[1]).read_text())
+          e=d.get("error", {})
+          print("Firestore status:", e.get("status", "unknown"))
+          print("Firestore message:", e.get("message", "unknown"))
+          PY
+            exit 1
+          fi
+
+          echo "RESULT=ANONYMOUS_AUTH_AND_BOTH_FIRESTORE_WRITES_OK"
+          echo "Temporary contact and subscription documents will be deleted automatically."
