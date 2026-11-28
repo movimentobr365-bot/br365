@@ -19,13 +19,14 @@ permissions:
 jobs:
   notify-registrations:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Instalar Firebase Admin
-        run: npm install --no-save firebase-admin
+        run: npm install --no-save --no-package-lock --prefer-offline firebase-admin
       - name: Processar cadastros recentes e enviar avisos individuais
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
@@ -44,9 +45,12 @@ jobs:
           // Não existe marco inicial que descarte o cadastro pendente.
           // Janela de 24h + evento idempotente: evita avisar cadastros antigos e duplicar envios.
           const cutoffMillis = Date.now() - 24 * 60 * 60 * 1000;
-          const [contactsSnap, subscriptionsSnap, adminSnap] = await Promise.all([
-            db.collection('contacts').get(),
-            db.collection('pushSubscriptions').get(),
+          const cutoff = Timestamp.fromMillis(cutoffMillis);
+          // Consulta somente cadastros alterados/criados nas últimas 24h, em vez
+          // de baixar toda a coleção a cada execução do agendamento.
+          const [updatedSnap, createdSnap, adminSnap] = await Promise.all([
+            db.collection('contacts').where('updatedAt', '>=', cutoff).get(),
+            db.collection('contacts').where('createdAt', '>=', cutoff).get(),
             db.collection('adminSettings').doc('primary').get()
           ]);
 
@@ -54,9 +58,13 @@ jobs:
             throw new Error('Dispositivo administrador não configurado em adminSettings/primary.');
           }
           const adminFid = adminSnap.data().fid;
-          const subscriptions = new Map(subscriptionsSnap.docs.map(d => [d.id, d.data()]));
-          const candidates = contactsSnap.docs
-            .map(d => ({ uid: d.id, ...d.data() }))
+          const contactDocs = new Map();
+          for (const d of [...updatedSnap.docs, ...createdSnap.docs]) contactDocs.set(d.id, d);
+          const recentContacts = [...contactDocs.values()].map(d => ({ uid: d.id, ...d.data() }));
+          const subscriptionRefs = recentContacts.map(c => db.collection('pushSubscriptions').doc(c.uid));
+          const subscriptionDocs = subscriptionRefs.length ? await db.getAll(...subscriptionRefs) : [];
+          const subscriptions = new Map(subscriptionDocs.filter(d => d.exists).map(d => [d.id, d.data()]));
+          const candidates = recentContacts
             .filter(c => {
               const sub = subscriptions.get(c.uid);
               const activation = c.updatedAt || c.createdAt;
@@ -80,10 +88,32 @@ jobs:
             const activationMillis = (person.updatedAt || person.createdAt).toMillis();
             const eventId = person.uid + '_' + activationMillis;
             const eventRef = db.collection('registrationNotificationEvents').doc(eventId);
-            const eventSnap = await eventRef.get();
-            const event = eventSnap.exists ? eventSnap.data() : {};
-            const processingAt = event.processingAt?.toMillis?.() || 0;
-            if (event.status === 'processing' && Date.now() - processingAt < 120000) continue;
+            // Reserva o evento atomicamente: duas execuções não podem enviar
+            // o mesmo cadastro ao mesmo tempo.
+            let event = {};
+            const claimed = await db.runTransaction(async tx => {
+              const snap = await tx.get(eventRef);
+              const state = snap.exists ? snap.data() : {};
+              if (state.adminSent === true && state.welcomeSent === true) {
+                event = state;
+                return false;
+              }
+              const processingAt = state.processingAt?.toMillis?.() || 0;
+              if (state.status === 'processing' && Date.now() - processingAt < 180000) {
+                event = state;
+                return false;
+              }
+              tx.set(eventRef, {
+                uid: person.uid,
+                activationMillis,
+                status: 'processing',
+                processingAt: Timestamp.now(),
+                checkedAt: Timestamp.now()
+              }, { merge: true });
+              event = state;
+              return true;
+            });
+            if (!claimed) continue;
             const subscription = subscriptions.get(person.uid);
             const firstName = String(person.name || 'participante').trim().split(/\s+/)[0].slice(0,60);
             const phoneDigits = String(person.phone || '').replace(/\D/g, '');
@@ -120,6 +150,7 @@ jobs:
                 });
                 adminSent = true;
                 adminAccepted++;
+                await eventRef.set({ adminSent: true, adminAcceptedAt: Timestamp.now() }, { merge: true });
                 console.log('FCM_ACCEPTED_ADMIN_REGISTRATION:', messageId);
               } catch (error) {
                 failures++;
@@ -137,6 +168,7 @@ jobs:
                 });
                 welcomeSent = true;
                 welcomeAccepted++;
+                await eventRef.set({ welcomeSent: true, welcomeAcceptedAt: Timestamp.now() }, { merge: true });
                 console.log('FCM_ACCEPTED_WELCOME:', messageId);
               } catch (error) {
                 failures++;
@@ -151,6 +183,7 @@ jobs:
               adminSent,
               welcomeSent,
               checkedAt: Timestamp.now(),
+              status: adminSent && welcomeSent ? 'sent' : 'pending',
               ...(adminSent && !event.adminSent ? { adminAcceptedAt: Timestamp.now() } : {}),
               ...(welcomeSent && !event.welcomeSent ? { welcomeAcceptedAt: Timestamp.now() } : {}),
               ...(adminError ? { adminError } : {}),
