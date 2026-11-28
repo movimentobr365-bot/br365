@@ -4,10 +4,13 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const info = event.notification.data || {};
   const targetUrl = new URL(self.location.origin + '/');
-  targetUrl.searchParams.set('aviso', '1');
-  if (info.title) targetUrl.searchParams.set('titulo', info.title);
-  if (info.body) targetUrl.searchParams.set('mensagem', info.body);
-  if (info.accidentId) targetUrl.searchParams.set('acidente', String(info.accidentId));
+  if (info.accidentId) {
+    // Abre diretamente o cartão completo, igual ao clique no marcador do mapa.
+    targetUrl.searchParams.set('acidente', String(info.accidentId));
+    targetUrl.hash = 'resumo-acidente';
+  } else {
+    targetUrl.hash = 'painel';
+  }
   const target = targetUrl.toString();
 
   event.waitUntil((async () => {
@@ -66,7 +69,7 @@ messaging.onBackgroundMessage((payload) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v48';
+const CACHE = 'br365-v49';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
