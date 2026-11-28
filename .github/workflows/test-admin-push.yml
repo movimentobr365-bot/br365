@@ -37,7 +37,7 @@ jobs:
           const admin = settings.data();
           if (!admin.fid) throw new Error('FID do dispositivo administrador não encontrado.');
 
-          const testRef = db.collection('manualPushTests').doc('teste-admin-20261128-2');
+          const testRef = db.collection('manualPushTests').doc('teste-admin-20261128-3');
           const previous = await testRef.get();
           if (previous.exists) {
             console.log('Este teste já foi processado; nenhum novo envio realizado.');
@@ -47,10 +47,9 @@ jobs:
           const messageId = await getMessaging(app).send({
             fid: admin.fid,
             data: {
-              title: '🔔 Teste de notificação — Radar BR-365',
-              body: 'Se você recebeu esta mensagem, as notificações do Radar estão chegando a este aparelho. Teste realizado com sucesso.',
-              id: 'teste-notificacao-admin',
-              tag: 'radar-br365-teste-admin-20261128-2',
+              title: '🔔 Teste do novo aviso — Radar BR-365',
+              body: 'Este é o teste da nova tela de leitura. Toque em Fechar somente quando terminar de ler. A mensagem deve permanecer aberta até sua decisão.',
+              tag: 'radar-br365-teste-admin-20261128-3',
               url: 'https://www.movimentobr365.com.br/#painel'
             }
           });
