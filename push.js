@@ -263,12 +263,25 @@ window.__radarPushModuleReady = false;
       enableButton.textContent = "Solicitando autorização...";
 
       try {
-        if (
-          !("Notification" in window)
-          || !("serviceWorker" in navigator)
-        ) {
+        const hasNotificationApi = "Notification" in window;
+        const hasServiceWorkerApi = "serviceWorker" in navigator;
+        const isSecurePage = window.isSecureContext === true;
+
+        if (!isSecurePage || !hasNotificationApi || !hasServiceWorkerApi) {
+          const missing = [];
+          if (!isSecurePage) missing.push("conexão HTTPS segura");
+          if (!hasNotificationApi) missing.push("API de notificações");
+          if (!hasServiceWorkerApi) missing.push("Service Worker");
+
+          const iPhoneHint = isIOS()
+            ? " No iPhone, abra o Radar pelo ícone instalado na Tela de Início; uma aba normal do Safari não oferece Web Push."
+            : " Abra o Radar em um navegador atualizado, fora de navegadores internos de redes sociais.";
+
           throw new Error(
-            "Este navegador não oferece suporte a notificações push."
+            "O Radar está aberto em um modo que não permite notificações push. Recurso(s) ausente(s): "
+            + missing.join(", ")
+            + "."
+            + iPhoneHint
           );
         }
 
@@ -403,11 +416,19 @@ window.__radarPushModuleReady = false;
           const details = missing.length
             ? missing.join(", ")
             : "uma verificação interna do Firebase (IndexedDB/cookies)";
+          const mode = isStandalone()
+            ? "aplicativo da Tela de Início"
+            : "aba do navegador";
+          const secure = window.isSecureContext ? "HTTPS ativo" : "HTTPS não detectado";
 
           throw new Error(
-            "O iPhone concedeu a permissão, mas o Firebase não conseguiu validar estes recursos: "
+            "O iPhone abriu o Radar em "
+            + mode
+            + " ("
+            + secure
+            + "), mas o Firebase Messaging não validou: "
             + details
-            + ". Abra o Radar pelo ícone da Tela de Início e verifique se os dados do site e cookies não estão bloqueados."
+            + ". Feche o Radar, abra pelo ícone da Tela de Início e tente novamente. Se já estiver no ícone, envie esta mensagem ao suporte."
           );
         }
 
