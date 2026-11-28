@@ -47,8 +47,7 @@
   .abas a:focus-visible,.menu-toggle:focus-visible,.menu-extra a:focus-visible{outline:3px solid var(--menu-text);outline-offset:2px}
   .abas a.on{background:var(--amarelo);color:var(--preto)}
   .abas a.zap{background:#25D366;color:#06281a}
-  .menu-toggle{display:flex;flex:0 0 40px;width:40px;height:38px;align-items:center;justify-content:center;flex-direction:column;gap:5px;border:1px solid var(--menu-border);border-radius:9px;background:#fff;color:var(--menu-text);cursor:pointer}
-  .menu-toggle span{display:block;width:20px;height:2px;border-radius:2px;background:currentColor}
+  .menu-toggle{display:flex;flex:0 0 40px;width:40px;height:38px;align-items:center;justify-content:center;border:1px solid var(--menu-border);border-radius:9px;background:#fff;color:var(--menu-text);cursor:pointer;font:900 27px/1 system-ui,sans-serif;padding:0 0 4px}
   .menu-toggle[aria-expanded="true"]{background:var(--menu-hover)}
   .menu-extra{position:absolute;right:12px;top:calc(100% + 6px);z-index:2200;display:flex;flex-direction:column;gap:3px;min-width:220px;max-width:min(300px,calc(100vw - 24px));padding:8px;background:var(--menu-bg);border:1px solid var(--menu-border);border-radius:12px;box-shadow:0 10px 28px rgba(20,30,40,.2)}
   .menu-extra[hidden]{display:none}
@@ -1916,7 +1915,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <a href="#movimento" data-sec="movimento"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.6 2.4-6 6-6s6 2.4 6 6m.5-5c3.1-.4 5.5 1.5 5.5 5"/></svg>O Movimento</a>
   </div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir demais opções" aria-expanded="false" aria-controls="menuExtra">
-    <span></span><span></span><span></span>
+    ⋮
   </button>
   <div class="menu-extra" id="menuExtra" hidden>
     <a href="#fontes" data-sec="fontes">ℹ️ Metodologia</a>
