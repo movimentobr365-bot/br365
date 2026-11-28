@@ -19,7 +19,7 @@ window.__radarPushModuleReady = false;
     ]);
 
     const { initializeApp } = appSdk;
-    const { getAuth, signInAnonymously } = authSdk;
+    const { getAuth, signInAnonymously, onAuthStateChanged } = authSdk;
 
     const {
       getFirestore,
@@ -27,6 +27,7 @@ window.__radarPushModuleReady = false;
       writeBatch,
       deleteDoc,
       updateDoc,
+      getDoc,
       serverTimestamp
     } = firestoreSdk;
 
@@ -62,6 +63,7 @@ window.__radarPushModuleReady = false;
     const enableButton = document.getElementById("ativarPush");
     const disableButton = document.getElementById("desativarPush");
     const deleteContactButton = document.getElementById("excluirContato");
+    const cancelFutureCommunicationsButton = document.getElementById("cancelarComunicacoes");
 
     const profileRadios = [
       ...document.querySelectorAll('input[name="perfil"]')
@@ -255,7 +257,28 @@ window.__radarPushModuleReady = false;
       });
     }
 
-    // Cadastro do participante.
+    // Restaura o estado do cadastro quando a pessoa volta ao Radar.
+onAuthStateChanged(auth, async (user) => {
+  if (!user) return;
+  try {
+    const refs = await Promise.all([getDoc(doc(db, "contacts", user.uid)), getDoc(doc(db, "pushSubscriptions", user.uid))]);
+    if (!refs[0].exists()) return;
+    const contact = refs[0].data();
+    const subscription = refs[1].exists() ? refs[1].data() : null;
+    const active = !!(subscription && subscription.pushConsent === true && subscription.platform === "web" && subscription.fid && contact.status !== "descadastrado");
+    if (document.getElementById("pushNome") && contact.name) document.getElementById("pushNome").value = contact.name;
+    if (document.getElementById("pushTelefone") && contact.phone) document.getElementById("pushTelefone").value = contact.phone;
+    if (enableButton) { enableButton.disabled = active; enableButton.textContent = active ? "✅ Cadastro ativo neste celular" : "🔔 Cadastrar e ativar alertas neste celular"; }
+    if (disableButton) disableButton.hidden = !active;
+    if (deleteContactButton) deleteContactButton.hidden = false;
+    if (cancelFutureCommunicationsButton) cancelFutureCommunicationsButton.hidden = contact.futureCommunicationsConsent !== true;
+    if (active) setStatus("Este celular já está cadastrado. Você pode descadastrar dos alertas quando quiser.");
+    else if (contact.status === "descadastrado") setStatus("Seu descadastro está registrado. Seu cadastro permanece no histórico do Radar.");
+  } catch (error) { console.error("Falha ao restaurar o cadastro:", error); }
+});
+
+
+// Cadastro do participante.
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
 
@@ -496,6 +519,9 @@ window.__radarPushModuleReady = false;
         if (deleteContactButton) {
           deleteContactButton.hidden = false;
         }
+        if (cancelFutureCommunicationsButton) {
+          cancelFutureCommunicationsButton.hidden = data.futureCommunicationsConsent !== true;
+        }
 
         const avisos = [
           data.notifyAccidents && "acidentes",
@@ -553,7 +579,23 @@ window.__radarPushModuleReady = false;
       }
     });
 
-    // Pedido separado de exclusão dos dados pessoais.
+    // Revogar separadamente a autorização opcional para mensagens futuras pelo WhatsApp.
+cancelFutureCommunicationsButton?.addEventListener("click", async () => {
+  if (!window.confirm("Cancelar a autorização para receber novidades e campanhas pelo WhatsApp? O histórico do cadastro e os alertas não serão alterados.")) return;
+  cancelFutureCommunicationsButton.disabled = true;
+  try {
+    const user = await getAnonymousUser();
+    await updateDoc(doc(db, "contacts", user.uid), { futureCommunicationsConsent: false, futureCommunicationsConsentAt: null, updatedAt: serverTimestamp() });
+    cancelFutureCommunicationsButton.hidden = true;
+    const optin = document.getElementById("futureCommunicationsConsent");
+    if (optin) optin.checked = false;
+    setStatus("Autorização para mensagens futuras pelo WhatsApp cancelada. Histórico mantido.");
+  } catch (error) { console.error(error); setStatus("Não foi possível cancelar a autorização. Tente novamente.", true); }
+  finally { cancelFutureCommunicationsButton.disabled = false; }
+});
+
+
+// Pedido separado de exclusão dos dados pessoais.
     deleteContactButton?.addEventListener("click", async () => {
       const confirmed = window.confirm(
         "Deseja solicitar a exclusão dos seus dados pessoais do Radar? Isso também cancela os alertas deste dispositivo."

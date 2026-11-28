@@ -127,8 +127,16 @@ service cloud.firestore {
           && request.resource.data.updatedAt is timestamp;
       }
 
+      function validFutureConsentRevocation() {
+        return resource.data.contactConsent == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['futureCommunicationsConsent', 'futureCommunicationsConsentAt', 'updatedAt'])
+          && request.resource.data.futureCommunicationsConsent == false
+          && request.resource.data.futureCommunicationsConsentAt == null
+          && request.resource.data.updatedAt is timestamp;
+      }
+
       allow create: if isOwner(uid) && validContact();
-      allow update: if isOwner(uid) && (validContact() || validUnsubscribe());
+      allow update: if isOwner(uid) && (validContact() || validUnsubscribe() || validFutureConsentRevocation());
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
       allow delete: if isOwner(uid);
