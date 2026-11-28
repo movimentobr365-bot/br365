@@ -23,7 +23,7 @@ messaging.onBackgroundMessage((payload) => {
     tag: data.tag || ('radar-br365-' + (data.id || Date.now())),
     renotify: false,
     data: {
-      url: data.url || 'https://www.movimentobr365.com.br/#painel',
+      url: data.url || (data.id ? 'https://www.movimentobr365.com.br/?acidente=' + encodeURIComponent(String(data.id)) + '#resumo-acidente' : 'https://www.movimentobr365.com.br/#painel'),
       accidentId: data.id || ''
     }
   };
@@ -48,7 +48,7 @@ self.addEventListener('notificationclick', (event) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v15';;
+const CACHE = 'br365-v16';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
