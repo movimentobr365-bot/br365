@@ -163,7 +163,8 @@ window.__radarPushModuleReady = false;
         renotify: false,
 
         data: {
-          url: data.url || SITE_URL,
+          title: data.title || "🚨 Novo acidente na BR-365",
+          body: data.body || "Um novo acidente foi registrado na BR-365.",
           accidentId: data.id || ""
         }
       };
