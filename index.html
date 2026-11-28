@@ -2035,16 +2035,30 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
       <span class="kpi-icone kpi-icone-morte" aria-hidden="true">
         <svg class="kpi-svg kpi-coracao" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="heartRed" x1=".12" y1=".08" x2=".86" y2=".96"><stop stop-color="#ff7770"/><stop offset=".42" stop-color="#ec3030"/><stop offset="1" stop-color="#a90818"/></linearGradient>
-            <linearGradient id="heartShine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <filter id="heartShadow" x="-30%" y="-25%" width="160%" height="165%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".32"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <linearGradient id="heartRed" x1="15%" y1="8%" x2="85%" y2="100%">
+              <stop stop-color="#ff7770"/>
+              <stop offset=".48" stop-color="#ed3434"/>
+              <stop offset="1" stop-color="#bc101d"/>
+            </linearGradient>
+            <linearGradient id="heartGloss" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#fff" stop-opacity=".48"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="heartShadow" x="-25%" y="-25%" width="150%" height="165%">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+              <feOffset dy="2"/>
+              <feComponentTransfer><feFuncA type="linear" slope=".24"/></feComponentTransfer>
+              <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
           </defs>
           <g filter="url(#heartShadow)">
-            <path d="M50 88C42 80 13 57 10 36 7 16 20 8 34 10c8 1 13 6 16 13 4-8 10-13 19-13 14 0 27 9 22 27C86 59 60 81 50 88Z" fill="url(#heartRed)" stroke="#ba1724" stroke-width="2"/>
-            <path d="M18 31C19 18 28 14 36 16c5 1 9 4 12 9" fill="none" stroke="url(#heartShine)" stroke-width="5" stroke-linecap="round"/>
-            <path d="M50 88C42 80 13 57 10 36 7 16 20 8 34 10c8 1 13 6 16 13 4-8 10-13 19-13 14 0 27 9 22 27C86 59 60 81 50 88Z" fill="none" stroke="#ffaaa3" stroke-opacity=".55" stroke-width="1.5"/>
+            <path d="M50 88C43 82 12 58 9 37 6 18 18 8 33 9c8 0 14 4 17 12 4-8 10-12 18-12 15-1 27 9 24 28C88 58 57 82 50 88Z"
+              fill="url(#heartRed)" stroke="#b81722" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M18 31C19 19 27 14 36 15c5 0 9 3 12 8"
+              fill="none" stroke="url(#heartGloss)" stroke-width="5" stroke-linecap="round"/>
           </g>
-          <path d="M44 29h12v14h14v12H56v14H44V55H30V43h14z" fill="#fff" stroke="#e7e7e7" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M44 29h12v14h14v12H56v14H44V55H30V43h14z"
+            fill="#fff" stroke="#e7e7e7" stroke-width="1.2" stroke-linejoin="round"/>
         </svg>
       </span>
       <div><strong id="kpiMortes7">—</strong><b>Mortes</b><small id="kpiMortesRotulo">(desde a manifestação)</small></div>
@@ -3226,7 +3240,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=33', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=34', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
