@@ -27,7 +27,11 @@
   .panel-head h2{font-size:17px;margin:0}
   .panel-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
   .table-wrap{overflow:auto}
-  table{width:100%;border-collapse:collapse;min-width:760px}
+  table{width:100%;border-collapse:collapse;min-width:1380px}
+  .prefs{display:flex;flex-wrap:wrap;gap:4px;min-width:190px}
+  .prefs span{display:inline-flex;padding:4px 7px;border-radius:7px;background:#f1f3f5;color:#3e4854;font-size:10px;font-weight:800}
+  .prefs span.yes{background:#e8f5ed;color:#17633c}
+  .contact-meta{color:#515b67;font-size:12px;line-height:1.45}
   th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   th{background:#fafafa;color:#606772;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
   td{font-size:13px}
@@ -91,6 +95,9 @@
       <div class="stat"><small>Alertas ativos</small><strong id="activeCount">—</strong></div>
       <div class="stat"><small>Contatos autorizados</small><strong id="contactCount">—</strong></div>
       <div class="stat"><small>Cadastros com alerta desativado</small><strong id="inactiveCount">—</strong></div>
+      <div class="stat"><small>Recebem alertas de acidentes</small><strong id="accidentPrefsCount">—</strong></div>
+      <div class="stat"><small>Recebem atualizações do Radar</small><strong id="radarPrefsCount">—</strong></div>
+      <div class="stat"><small>Recebem novidades de O Movimento</small><strong id="movementPrefsCount">—</strong></div>
     </div>
 
     <div class="panel">
@@ -107,8 +114,8 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Cadastro</th><th>Nome / Empresa</th><th>WhatsApp</th><th>Perfil</th><th>Alertas</th></tr></thead>
-          <tbody id="contactsBody"><tr><td colspan="5" class="empty">Carregando contatos…</td></tr></tbody>
+          <thead><tr><th>Cadastro</th><th>Nome</th><th>WhatsApp</th><th>Perfil</th><th>Identificação</th><th>Empresa / Organização</th><th>Tipo / Atividade</th><th>Preferências</th><th>Dispositivo</th></tr></thead>
+          <tbody id="contactsBody"><tr><td colspan="9" class="empty">Carregando contatos…</td></tr></tbody>
         </table>
       </div>
       <div class="empty" id="empty" hidden>Nenhum contato autorizado encontrado.</div>
@@ -294,17 +301,35 @@ function render() {
   const visible = rows.filter(row =>
     (row.name || '').toLocaleLowerCase('pt-BR').includes(term) ||
     (row.phone || '').includes(term) ||
-    (row.companyName || '').toLocaleLowerCase('pt-BR').includes(term)
+    (row.companyName || '').toLocaleLowerCase('pt-BR').includes(term) ||
+    (row.activity || '').toLocaleLowerCase('pt-BR').includes(term) ||
+    (row.audience || '').toLocaleLowerCase('pt-BR').includes(term) ||
+    (row.companyType || '').toLocaleLowerCase('pt-BR').includes(term)
   );
-  tableBody.innerHTML = visible.map(row => `
-    <tr>
-      <td>${escapeHtml(formatDate(row.updatedAt))}</td>
-      <td><strong>${escapeHtml(row.name || 'Sem nome')}</strong>${row.companyName ? '<br><small>' + escapeHtml(row.companyName) + '</small>' : ''}</td>
-      <td>${escapeHtml(row.phone || '—')}</td>
-      <td>${escapeHtml(row.profile || '—')}</td>
-      <td><span class="status ${row.active ? 'on' : 'off'}">${row.active ? 'Ativo' : 'Desativado'}</span></td>
-    </tr>
-  `).join('');
+  tableBody.innerHTML = visible.map(row => {
+    const preferences = [
+      ['Acidentes', row.notifyAccidents !== false],
+      ['Radar', row.notifyRadarUpdates === true],
+      ['O Movimento', row.notifyMovement === true]
+    ];
+    const prefHtml = '<div class="prefs">' + preferences.map(function(item) {
+      return '<span class="' + (item[1] ? 'yes' : '') + '">' +
+        (item[1] ? '✓ ' : '— ') + item[0] + '</span>';
+    }).join('') + '</div>';
+    return '<tr>' +
+      '<td>' + escapeHtml(formatDate(row.updatedAt)) + '</td>' +
+      '<td><strong>' + escapeHtml(row.name || 'Sem nome') + '</strong></td>' +
+      '<td>' + escapeHtml(row.phone || '—') + '</td>' +
+      '<td>' + escapeHtml(row.profile || '—') + '</td>' +
+      '<td>' + escapeHtml(row.audience || 'Não informado') + '</td>' +
+      '<td>' + escapeHtml(row.companyName || '—') + '</td>' +
+      '<td><span class="contact-meta">' + escapeHtml(row.companyType || '—') +
+        '<br>' + escapeHtml(row.activity || '—') + '</span></td>' +
+      '<td>' + prefHtml + '</td>' +
+      '<td><span class="status ' + (row.active ? 'on' : 'off') + '">' +
+        (row.active ? 'Ativo neste celular' : 'Desativado') + '</span></td>' +
+      '</tr>';
+  }).join('');
   document.getElementById('empty').hidden = visible.length !== 0;
   if (!visible.length) tableBody.innerHTML = '';
 }
@@ -340,6 +365,9 @@ async function loadContacts() {
     document.getElementById('activeCount').textContent = active.toLocaleString('pt-BR');
     document.getElementById('contactCount').textContent = rows.length.toLocaleString('pt-BR');
     document.getElementById('inactiveCount').textContent = (rows.length - active).toLocaleString('pt-BR');
+    document.getElementById('accidentPrefsCount').textContent = rows.filter(row => row.notifyAccidents !== false).length.toLocaleString('pt-BR');
+    document.getElementById('radarPrefsCount').textContent = rows.filter(row => row.notifyRadarUpdates === true).length.toLocaleString('pt-BR');
+    document.getElementById('movementPrefsCount').textContent = rows.filter(row => row.notifyMovement === true).length.toLocaleString('pt-BR');
     document.getElementById('updatedAt').textContent =
       'Atualizado em ' + new Date().toLocaleString('pt-BR');
     render();
@@ -366,10 +394,15 @@ document.addEventListener('visibilitychange', () => {
 });
 
 document.getElementById('downloadCsv').addEventListener('click', () => {
-  const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Empresa','Alertas ativos'];
+  const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Identificação','Empresa / Organização','Tipo de organização','Atividade','Recebe acidentes','Recebe atualizações do Radar','Recebe novidades de O Movimento','Alertas ativos'];
   const values = rows.map(row => [
     formatDate(row.updatedAt), row.name || '', row.phone || '',
-    row.profile || '', row.companyName || '', row.active ? 'Sim' : 'Não'
+    row.profile || '', row.audience || '', row.companyName || '',
+    row.companyType || '', row.activity || '',
+    row.notifyAccidents !== false ? 'Sim' : 'Não',
+    row.notifyRadarUpdates === true ? 'Sim' : 'Não',
+    row.notifyMovement === true ? 'Sim' : 'Não',
+    row.active ? 'Sim' : 'Não'
   ]);
   const csv = [headings, ...values]
     .map(line => line.map(value => '"' + String(value).replace(/"/g,'""') + '"').join(';'))
