@@ -534,6 +534,82 @@
   .alerta-contact-remove{background:#fff!important;color:#a12622!important;border:1px solid #a12622!important;margin-top:8px}
   .alertas-push-panel [hidden]{display:none!important}
 
+
+  /* Tema claro para as áreas de apresentação: cinza-claro, texto escuro e amarelo de sinalização. */
+  :root{--amarelo:#FFD400;--painel-claro:#E9ECEF;--painel-texto:#202833;--painel-suave:#4B5563;--painel-borda:#C7CFD8}
+  .hero{color:var(--painel-texto);background:linear-gradient(rgba(233,236,239,.95),rgba(233,236,239,.95)),url(fotos/ato3.jpg) center/cover}
+  .hero-sub,.hero-nota{color:var(--painel-suave)}
+  .hero .grito{color:var(--painel-texto)}
+  .hero .grito em{color:#765500}
+  .cont{background:#fff;border-color:var(--painel-borda);color:var(--painel-texto)}
+  .cont span{color:var(--painel-suave)}
+  .cont.morte{background:var(--amarelo);border-color:var(--amarelo);color:#151515}
+  .cont.morte span{color:#151515}
+  .bt.cl{border-color:#526071;color:#202833}
+
+  .manifesto{background:var(--painel-claro);color:var(--painel-texto);background-image:radial-gradient(circle at 85% 10%,rgba(255,212,0,.16),transparent 40%)}
+  .mf-cab small,.mf-corpo b{color:#202833}
+  .tri{color:#765500}
+  .mf-corpo p{color:#354052}
+  .mf-abre{color:#202833!important}
+  .mf-vivo{color:#765500!important}
+  .pr{background:#fff;border:2px solid var(--painel-borda)}
+  .pr b{color:#765500}
+  .pr p{color:#4B5563}
+  .comeco figcaption{background:var(--painel-claro);color:var(--painel-texto)}
+  .comeco figcaption b{color:var(--painel-texto)}
+  .comeco figcaption i{color:#765500}
+
+  .radar-marca{background:var(--painel-claro);color:var(--painel-texto);border:1px solid var(--painel-borda);border-bottom:6px solid var(--amarelo)}
+  .radar-ic{color:#59BE7A}
+  .radar-nome{color:var(--painel-texto)}
+  .radar-sub{color:#765500}
+  .radar-desc{color:var(--painel-suave)}
+
+  .fita{background:repeating-linear-gradient(-45deg,var(--amarelo) 0 18px,#C9D0D8 18px 36px)}
+  .mov{background:var(--painel-claro);color:var(--painel-texto);border:1px solid var(--painel-borda)}
+  .mov h3,.mov h4.ato{color:var(--painel-texto)}
+  .mov .dica{color:#354052}
+  .mov .dica b{color:var(--painel-texto)!important}
+  .linha-tempo b{color:#765500}
+  .linha-tempo span{color:#283342}
+  .linha-tempo a{color:#245A91;opacity:1}
+  .linha-tempo li.vitoria b{color:#176B3A}
+  .linha-tempo li.vitoria::before{background:#55B77A;box-shadow:0 0 0 2px #55B77A;border-color:var(--painel-claro)}
+  .linha-tempo li.proximo span{color:#765500}
+  .linha-tempo li::before{border-color:var(--painel-claro)}
+  .mov .chamada a{background:#D5DBE2;color:#202833;border:1px solid #AEB8C4}
+
+  .chip.on,.mes.on,.an-bt.on,.cal button.on{background:var(--painel-claro);color:var(--painel-texto);border-color:var(--amarelo);box-shadow:inset 0 0 0 1px var(--amarelo)}
+  .pm-marca,#promessas .pm-marca{background:var(--painel-claro);color:var(--painel-texto);border:1px solid var(--painel-borda);border-bottom:6px solid var(--amarelo)}
+  #promessas .pm-marca small,#promessas .pm-marca p{color:var(--painel-suave)}
+  #promessas .pm-rel{background:var(--painel-claro);color:var(--painel-texto);border:1px solid var(--painel-borda)}
+  #promessas .pm-rel h3{color:#765500}
+  #promessas .pm-rel .pm-n small,#promessas .pm-rel p{color:var(--painel-suave)}
+  #promessas .pm-barra{background:#C9D0D8}
+  #promessas .pm-rel.pm-sem{background:#FCE8E8;color:#7F1D1D;border:2px solid #D88A8A}
+  #promessas .pm-rel.pm-sem .pm-n{color:#7F1D1D}
+  #promessas .pm-r{border-top-color:var(--amarelo)}
+  #promessas .pm-card{border-left-color:var(--amarelo)}
+
+  .alertas-selo{background:var(--painel-claro);color:#202833;border:1px solid var(--painel-borda);border-left:4px solid var(--amarelo)}
+  .cam{background:var(--painel-claro);border-color:var(--amarelo)}
+  .cam figcaption{color:var(--painel-texto)}
+  .cam figcaption small,.cam .sem{color:var(--painel-suave)}
+  .instalar{background:var(--painel-claro);color:var(--painel-texto);border:2px solid var(--painel-borda);border-bottom:4px solid var(--amarelo);box-shadow:0 10px 30px rgba(20,30,40,.18)}
+  .instalar b{color:#765500}
+  .instalar span,.fecha{color:var(--painel-suave)}
+  .resumo-acidente-mapa{background:var(--painel-claro);color:var(--painel-texto);border:1px solid var(--painel-borda)}
+  .novo-tt{background:var(--painel-claro);color:#202833;border:2px solid #765500}
+  .bola.nova{box-shadow:0 0 0 2px var(--painel-claro)}
+  .letreiro{border-top-color:#C9D0D8;border-bottom-color:#C9D0D8}
+  .dsem .barra i{background:#7B8794}
+  .cal button.on{background:var(--painel-claro);color:#202833}
+  @media(max-width:760px){
+    .hero{background:linear-gradient(rgba(233,236,239,.96),rgba(233,236,239,.96)),url(fotos/ato3.jpg) center/cover}
+    .radar-marca{background:var(--painel-claro)}
+  }
+
 </style>
 </head>
 <body>
