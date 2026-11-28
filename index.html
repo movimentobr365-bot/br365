@@ -737,28 +737,182 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
 @media(max-width:760px){.hero-radar .hero-in{display:flex;flex-direction:column;align-items:stretch;padding:20px 14px;gap:13px}.hero-radar-title{font-size:clamp(35px,10vw,48px)}.hero-radar .hero-sub{font-size:14px}.hero-kpis{gap:5px}.kpi-card{min-height:74px;padding:8px 7px}.kpi-valor{font-size:clamp(22px,7vw,30px)}.kpi-label{font-size:10px;line-height:1.25}.hero-radar-side{padding:13px 15px}.faixa-status{font-size:9px;gap:5px 8px}main#painel{padding:0 11px 28px}#mapa{height:420px;min-height:350px}.caixa>h3{font-size:16px}.caixa .dica{font-size:11px}.placar{grid-template-columns:1fr}.nums{grid-template-columns:repeat(2,1fr)}#cameras .cams{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.hero-rota{font-size:10px;gap:5px}.hero-rota i{width:10px}.hero-kpis{gap:4px}.kpi-card{padding:7px 5px}.kpi-label{font-size:9px}#mapa{height:390px}}
 
+
+  /* ===== Novo painel Radar BR-365: layout inspirado na referência enviada ===== */
+  :root{--dash-yellow:#ffd400;--dash-black:#171717;--dash-ink:#171b20;--dash-muted:#555e68;--dash-line:#e1e5e9;--dash-bg:#f4f5f6}
+  body{background:var(--dash-bg);color:var(--dash-ink);font-family:Arial,Helvetica,sans-serif}
+  .menu{min-height:76px;padding:8px clamp(14px,3vw,40px);gap:18px;background:var(--dash-black);border:0;border-bottom:4px solid var(--dash-yellow);box-shadow:0 4px 16px rgba(0,0,0,.12)}
+  .menu .marca{display:flex;flex:0 0 auto;width:auto;justify-content:flex-start;gap:12px;color:#fff;text-decoration:none}
+  .menu .marca svg{display:block;width:58px;height:48px;flex:none}
+  .marca-texto{display:flex;flex-direction:column;gap:4px;line-height:1}
+  .marca-texto strong{font-size:clamp(21px,2.15vw,30px);font-weight:900;letter-spacing:-.025em;color:#fff;white-space:nowrap}
+  .marca-texto strong b{color:var(--dash-yellow)}
+  .marca-texto small{font-size:10px;letter-spacing:.12em;font-weight:800;color:#e1e1e1;white-space:nowrap}
+  .abas{justify-content:flex-end;gap:5px;overflow:visible}
+  .abas a{color:#f4f4f4;font-size:14px;padding:11px 13px;border-radius:8px}
+  .abas a:hover{background:#303030;color:#fff}
+  .abas a.on{background:var(--dash-yellow);color:var(--dash-black)}
+  .menu-toggle{background:#252525;border-color:#555;color:#fff}
+  .menu-toggle span{background:#fff}
+  .menu-extra{background:#202020;border:1px solid #484848}
+  .menu-extra a{color:#f4f4f4}
+  .menu-extra a:hover{background:#343434}
+  .hero.hero-radar,.faixa-status{display:none!important}
+  main#painel{max-width:1560px;padding:0 clamp(14px,2vw,30px) 36px}
+  main#painel>.radar-marca,main#painel>.radar-transparencia{display:none!important}
+  .dashboard-intro{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:20px 0 14px}
+  .dashboard-titulo{min-width:0;border-left:7px solid var(--dash-yellow);padding:2px 0 2px 16px}
+  .dashboard-titulo h1{font-size:clamp(22px,2.6vw,32px);line-height:1.12;letter-spacing:-.035em;margin:0 0 4px;font-weight:900;color:#15191e}
+  .dashboard-titulo p{margin:0;color:#545d67;font-size:clamp(14px,1.5vw,18px);font-weight:600}
+  .dashboard-atualizacao{flex:none;min-width:245px;display:flex;align-items:center;gap:12px;padding:12px 15px;background:#fff;border:1px solid #e0e4e8;border-radius:13px;box-shadow:0 3px 12px rgba(20,25,30,.06)}
+  .dashboard-relogio{width:38px;height:38px;display:grid;place-items:center;border:3px solid #181818;border-radius:50%;font-size:29px;line-height:1;color:#181818}
+  .dashboard-atualizacao>span:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0}
+  .dashboard-atualizacao small{font-size:11px;color:#505862;font-weight:700}
+  .dashboard-atualizacao strong{font-size:15px;color:#171b20;white-space:nowrap}
+  .dashboard-ok{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#239b48;color:#fff;font-size:20px;font-weight:900;margin-left:auto}
+  .dashboard-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0 18px}
+  .dashboard-kpi{min-width:0;min-height:116px;display:flex;align-items:center;gap:15px;padding:14px 16px;background:#fff;border:1px solid #e2e6ea;border-radius:18px;box-shadow:0 4px 13px rgba(20,25,30,.06)}
+  .kpi-icone{width:70px;height:70px;flex:none;display:grid;place-items:center;background:#fff2bd;border-radius:17px;color:#171717;font-size:35px;font-weight:900}
+  .kpi-icone-morte{background:#fff0b0;color:#c18b00;font-size:42px}
+  .dashboard-kpi>div{display:flex;flex-direction:column;min-width:0}
+  .dashboard-kpi strong{font-size:clamp(35px,4vw,48px);line-height:.98;font-weight:900;letter-spacing:-.04em;color:#111;font-variant-numeric:tabular-nums}
+  .dashboard-kpi b{font-size:clamp(14px,1.4vw,17px);line-height:1.2;font-weight:900;color:#171b20}
+  .dashboard-kpi small{font-size:12px;color:#5c6570}
+  .painel-cab{padding:0 2px 6px;margin:0}
+  .painel-cab .sub{font-size:12px;color:#5b6570}
+  .painel-cab .radar-ass{display:none}
+  main#painel>.filtros{margin:8px 0;gap:7px;align-items:center}
+  main#painel>.filtros .chip{border:1px solid #cfd5db;background:#fff;border-radius:9px;padding:8px 12px;color:#27313a;font-size:13px}
+  main#painel>.filtros .chip.on{background:#fff0a6;border-color:#dfbd00;color:#171717;box-shadow:inset 0 0 0 1px #dfbd00}
+  main#painel>.filtros label{font-weight:700;color:#46505b}
+  main#painel>.filtros input[type=month]{border:1px solid #ccd2d8;border-radius:9px}
+  .dashboard-grid{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(315px,.95fr);gap:16px;align-items:stretch;margin:12px 0 16px}
+  .dashboard-grid>.caixa{margin:0;min-width:0;border:1px solid #e0e4e8;border-radius:17px;background:#fff;box-shadow:0 4px 17px rgba(20,25,30,.06)}
+  .caixa-mapa{border-top:0!important}
+  .mapa-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px 10px}
+  .mapa-cabecalho h3{padding:0;margin:0 0 2px;font-size:clamp(17px,1.8vw,22px);font-weight:900;color:#15191e}
+  .mapa-cabecalho .dica{padding:0;margin:0;font-size:12px;color:#5b6570;line-height:1.4}
+  .mapa-filtros{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;flex:none}
+  .mapa-filtros .chip{font-size:11px;padding:7px 9px;border:1px solid #d2d7dc;border-radius:999px;background:#fff;color:#222;white-space:nowrap}
+  .mapa-filtros .chip.on{background:var(--dash-yellow);border-color:#e1bd00;color:#171717;box-shadow:none}
+  #mapa{height:min(53vh,520px);min-height:370px;background:#e8ecef}
+  .legenda{padding:10px 16px 14px;gap:10px 15px;font-size:11.5px;background:#fff}
+  .caixa-ultimos{border-top:4px solid #171717!important;display:flex;flex-direction:column;min-height:100%}
+  .caixa-ultimos>h3{padding:14px 16px 3px;font-size:21px;font-weight:900}
+  .caixa-ultimos>.dica{padding:0 16px 9px;font-size:12px}
+  .caixa-ultimos .lista{max-height:440px;overflow:auto;overscroll-behavior:contain}
+  .caixa-ultimos .item{display:flex;align-items:center;gap:9px;padding:12px 13px;border-top:1px solid #e5e8eb;background:#fff;cursor:pointer}
+  .caixa-ultimos .item:hover{background:#fff9dc}
+  .item-data{flex:none;min-width:49px;padding:8px 5px;text-align:center;border-radius:9px;background:#ffe37b;color:#171717;font-size:13px;font-weight:900}
+  .item-conteudo{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+  .item-conteudo strong{font-size:13px;line-height:1.25;color:#171b20}
+  .item-conteudo span{font-size:12px;color:#515b66;line-height:1.35}
+  .item-vitimas{flex:none;max-width:76px;padding:5px 7px;text-align:center;background:#fff0bc;border-radius:999px;color:#765500;font-size:10px;font-weight:900;line-height:1.2}
+  .item-vitimas.fatal{background:#fde4e5;color:#a51e2b}
+  .ver-todos-registros{display:flex;justify-content:center;align-items:center;gap:9px;width:calc(100% - 28px);margin:12px 14px 14px;padding:12px 14px;border:1px solid #d2b45a;border-radius:10px;background:#fff;color:#171717;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  .ver-todos-registros:hover{background:#fff8da}
+  .dashboard-atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}
+  .dashboard-atalho{min-width:0;display:flex;align-items:center;gap:13px;padding:13px 15px;background:#fff;border:1px solid #e0e4e8;border-radius:16px;box-shadow:0 4px 14px rgba(20,25,30,.055);color:#171b20;text-decoration:none;transition:transform .15s,box-shadow .15s}
+  .dashboard-atalho:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(20,25,30,.1)}
+  .dashboard-atalho>span{width:55px;height:55px;display:grid;place-items:center;flex:none;border-radius:13px;background:#fff0b2;color:#bd8c00;font-size:30px;font-weight:900}
+  .dashboard-atalho>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .dashboard-atalho strong{font-size:16px;line-height:1.2;font-weight:900}
+  .dashboard-atalho small{font-size:12px;line-height:1.3;color:#5b6570}
+  .placar{margin-top:18px}
+  @media(max-width:1120px){
+    .menu{gap:10px;padding-left:14px;padding-right:14px}
+    .menu .marca svg{width:46px}
+    .marca-texto strong{font-size:22px}
+    .abas a{font-size:12px;padding:9px 8px}
+    .dashboard-grid{grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr)}
+    .dashboard-kpi{gap:10px;padding:12px}
+    .kpi-icone{width:58px;height:58px;font-size:29px}
+  }
+  @media(max-width:850px){
+    .menu{min-height:66px;flex-wrap:wrap}
+    .menu .marca{flex:1}
+    .abas{order:3;flex:1 0 100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+    .abas::-webkit-scrollbar{display:none}
+    .abas a{flex:none;font-size:12px}
+    .menu-toggle{margin-left:auto}
+    .dashboard-intro{align-items:flex-start}
+    .dashboard-atualizacao{min-width:220px;padding:10px}
+    .dashboard-grid{grid-template-columns:1fr}
+    .dashboard-grid>.caixa-ultimos{min-height:0}
+    .caixa-ultimos .lista{max-height:340px}
+    .dashboard-atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:620px){
+    main#painel{padding:0 11px 28px}
+    .dashboard-intro{flex-direction:column;gap:10px;margin:15px 0 12px}
+    .dashboard-titulo h1{font-size:24px}
+    .dashboard-titulo p{font-size:13px}
+    .dashboard-atualizacao{width:100%;min-width:0}
+    .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 13px}
+    .dashboard-kpi{min-height:94px;gap:8px;padding:9px;border-radius:13px}
+    .kpi-icone{width:46px;height:46px;border-radius:11px;font-size:23px}
+    .kpi-icone-morte{font-size:28px}
+    .dashboard-kpi strong{font-size:34px}
+    .dashboard-kpi b{font-size:12px}
+    .dashboard-kpi small{font-size:10px}
+    main#painel>.filtros{gap:5px;margin:7px 0}
+    main#painel>.filtros .chip{font-size:11px;padding:7px 9px}
+    .mapa-cabecalho{display:block;padding:13px 12px 8px}
+    .mapa-filtros{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin-top:9px;padding-bottom:3px}
+    .mapa-filtros .chip{font-size:10px}
+    #mapa{height:400px;min-height:350px}
+    .legenda{font-size:10px;padding:9px 12px 12px;gap:8px 11px}
+    .dashboard-atalhos{gap:8px}
+    .dashboard-atalho{padding:10px;gap:9px;border-radius:12px}
+    .dashboard-atalho>span{width:42px;height:42px;font-size:23px}
+    .dashboard-atalho strong{font-size:13px}
+    .dashboard-atalho small{font-size:10px}
+    .caixa-ultimos>h3{font-size:18px}
+    .item-data{min-width:43px;font-size:12px}
+    .item-conteudo strong{font-size:12px}
+    .item-conteudo span{font-size:11px}
+  }
+  @media(max-width:390px){
+    .menu .marca svg{width:37px;height:40px}
+    .marca-texto strong{font-size:19px}
+    .marca-texto small{font-size:8px}
+    .dashboard-kpi{padding:8px 7px;gap:7px}
+    .kpi-icone{width:39px;height:39px;font-size:20px}
+    .dashboard-kpi strong{font-size:30px}
+    .dashboard-atalho{padding:8px;gap:7px}
+    .dashboard-atalho>span{width:36px;height:36px;font-size:20px}
+  }
+
 </style>
 
 </head>
 <body>
 <nav class="menu" id="menu">
-  <a class="marca" href="#topo" aria-label="Movimento BR-365"><img src="fotos/perfil.jpg" alt=""></a>
-  <div class="abas" aria-label="Atalhos principais">
-    <a href="#alertas" class="zap" aria-label="Alertas">🔔 Alertas</a>
-    <a href="#painel" data-sec="painel" aria-label="Radar BR-365">📡 Radar</a>
-    <a class="zap" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Grupo</a>
+  <a class="marca" href="#painel" aria-label="Radar BR-365">
+    <svg viewBox="0 0 68 52" role="img" aria-label="Estrada" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5 47 C17 26 25 12 42 5" fill="none" stroke="#FFD400" stroke-width="8" stroke-linecap="round"/>
+      <path d="M28 47 C38 27 46 13 62 5" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <path d="M18 47 C27 30 35 17 51 6" fill="none" stroke="#171717" stroke-width="2.5" stroke-dasharray="7 7"/>
+    </svg>
+    <span class="marca-texto"><strong>RADAR <b>BR-365</b></strong><small>MONITORAMENTO DE ACIDENTES</small></span>
+  </a>
+  <div class="abas" aria-label="Navegação principal">
+    <a href="#painel" data-sec="painel" class="on">📍 Radar</a>
+    <a href="#analises" data-sec="analises">▥ Estatísticas</a>
+    <a href="#cameras" data-sec="cameras">▣ Câmeras</a>
+    <a href="#fontes" data-sec="fontes">ⓘ Metodologia</a>
+    <a href="#movimento" data-sec="movimento">♟ O Movimento</a>
   </div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir demais opções" aria-expanded="false" aria-controls="menuExtra">
     <span></span><span></span><span></span>
   </button>
   <div class="menu-extra" id="menuExtra" hidden>
-    <a href="#cameras" data-sec="cameras">📹 Câmeras da BR-365</a>
+    <a href="#alertas">🔔 Receber alertas</a>
     <a href="#promessas" data-sec="promessas">📋 Obras e promessas</a>
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
-    <a href="#movimento" data-sec="movimento">✊ Nossa luta</a>
+    <a href="admin.html">🔐 Gestão do Radar</a>
     <a class="app" href="#" id="abaApp">📲 Instalar App</a>
-    <a class="app" href="admin.html">🔐 Gestão do Radar</a>
-    <a class="seguir" href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">📷 Seguir nossa rede social</a>
+    <a class="seguir" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Grupo do WhatsApp</a>
   </div>
 </nav>
 <script id="menuCompacto">
@@ -813,7 +967,37 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
 </section>
 <div class="faixa-status"><span>BR-365</span><i></i><span>UBERLÂNDIA</span><i></i><span>PATROCÍNIO</span><i></i><span>PATOS DE MINAS</span><i></i><span>BR-040</span></div>
 
-<main id="painel"><main id="painel">
+<main id="painel">
+  <section class="dashboard-intro" aria-label="Resumo do monitoramento da BR-365">
+    <div class="dashboard-titulo">
+      <h1>Acidentes na BR-365, em tempo real de registros.</h1>
+      <p>Do Trevo da BR-050 (Uberlândia) ao Trevo da BR-040.</p>
+    </div>
+    <div class="dashboard-atualizacao">
+      <span class="dashboard-relogio" aria-hidden="true">◷</span>
+      <span><small>Última atualização</small><strong id="dashUltimaAtualizacao">Consultando registros...</strong></span>
+      <span class="dashboard-ok" aria-label="Painel atualizado">✓</span>
+    </div>
+  </section>
+
+  <section class="dashboard-kpis" aria-label="Indicadores dos últimos sete dias e do mês">
+    <article class="dashboard-kpi">
+      <span class="kpi-icone">🚗</span>
+      <div><strong id="kpiAcidentes7">—</strong><b>Acidentes recentes</b><small>(últimos 7 dias)</small></div>
+    </article>
+    <article class="dashboard-kpi">
+      <span class="kpi-icone kpi-icone-morte">✚</span>
+      <div><strong id="kpiMortes7">—</strong><b>Vítimas fatais</b><small>(últimos 7 dias)</small></div>
+    </article>
+    <article class="dashboard-kpi">
+      <span class="kpi-icone">🩹</span>
+      <div><strong id="kpiFeridos7">—</strong><b>Feridos</b><small>(últimos 7 dias)</small></div>
+    </article>
+    <article class="dashboard-kpi">
+      <span class="kpi-icone">▦</span>
+      <div><strong id="kpiAcidentesMes">—</strong><b>Acidentes no mês</b><small id="kpiMesRotulo">(mês atual)</small></div>
+    </article>
+  </section>
   <div class="radar-marca revela">
     <svg class="radar-ic" viewBox="0 0 64 64" aria-hidden="true">
       <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3.5"/>
@@ -865,14 +1049,17 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     <button class="chip" data-f="mortes">Só com morte</button>
     <button class="chip" data-f="frontal">Só batida frontal</button>
   </div>
-  <div class="filtros" id="trechosSel">
-    <label>🛣️ Trecho:</label>
-    <button class="chip on" data-t="">Todo o caminho</button>
-  </div>
-
-  <div class="caixa caixa-mapa">
-    <h3>Mapa de acidentes da BR-365</h3>
-    <p class="dica">Cada marcador representa um acidente registrado. Selecione um ponto para consultar a data, o local, as informações sobre vítimas e as fontes disponíveis.</p>
+  <div class="dashboard-grid">
+    <div class="caixa caixa-mapa">
+      <div class="mapa-cabecalho">
+        <div>
+          <h3>📍 Mapa de ocorrências da BR-365</h3>
+          <p class="dica">Selecione um marcador para abrir os detalhes da ocorrência, as vítimas e as fontes consultadas.</p>
+        </div>
+        <div class="mapa-filtros" id="trechosSel">
+          <button class="chip on" data-t="">Todos os trechos</button>
+        </div>
+      </div>
     <div id="mapa"></div>
     <div class="legenda">
       <span><i class="faixa" style="background:var(--conc)"></i>Trecho com pedágio (EPR Triângulo)</span>
@@ -890,6 +1077,14 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
       <p class="dica">Registros em ordem cronológica. Selecione uma ocorrência para consultar os detalhes e as fontes.</p>
       <div class="lista" id="ultimos"></div>
     </div>
+  </div>
+
+  <nav class="dashboard-atalhos" aria-label="Acesso rápido às áreas do Radar">
+    <a class="dashboard-atalho" href="#analises"><span>▥</span><div><strong>Estatísticas</strong><small>Veja os números e a evolução</small></div></a>
+    <a class="dashboard-atalho" href="#cameras"><span>▣</span><div><strong>Câmeras da rodovia</strong><small>Acompanhe o tráfego</small></div></a>
+    <a class="dashboard-atalho" href="#fontes"><span>ⓘ</span><div><strong>Metodologia</strong><small>Como os dados são coletados</small></div></a>
+    <a class="dashboard-atalho" href="#movimento"><span>♟</span><div><strong>O Movimento</strong><small>Conheça o Movimento BR-365</small></div></a>
+  </nav>
 
   <section class="caixa alertas-cx" id="alertas" aria-labelledby="alertas-titulo">
     <div class="alertas-in">
@@ -1509,6 +1704,26 @@ function filtrados() {
 function soma(lista) {
   return {ac: lista.length, m: lista.reduce((s, a) => s + a.mortos, 0), f: lista.reduce((s, a) => s + a.feridos, 0), fr: lista.filter(frontal).length};
 }
+
+function atualizarIndicadoresTopo() {
+  const agora = new Date();
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const hoje = iso(agora);
+  const inicioSete = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  inicioSete.setDate(inicioSete.getDate() - 6);
+  const desdeSete = iso(inicioSete);
+  const recentes = D.acidentes.filter(a => a.km != null && a.data >= desdeSete && a.data <= hoje);
+  const resumo = soma(recentes);
+  const mesAtual = hoje.slice(0, 7);
+  const doMes = D.acidentes.filter(a => a.km != null && a.data.startsWith(mesAtual));
+  const atualizacao = (D.gerado_em || 'Data não informada').replace(/^(\d{2}\/\d{2}\/\d{4})\s+(\d{2}):(\d{2})$/, '$1 às $2h$3');
+  document.getElementById('kpiAcidentes7').textContent = fmt(resumo.ac);
+  document.getElementById('kpiMortes7').textContent = fmt(resumo.m);
+  document.getElementById('kpiFeridos7').textContent = fmt(resumo.f);
+  document.getElementById('kpiAcidentesMes').textContent = fmt(doMes.length);
+  document.getElementById('kpiMesRotulo').textContent = '(' + agora.toLocaleDateString('pt-BR', {month:'long', year:'numeric'}) + ')';
+  document.getElementById('dashUltimaAtualizacao').textContent = atualizacao;
+}
 function caixaNums(id, s) {
   document.getElementById(id).innerHTML =
     `<div class="num"><b>${fmt(s.ac)}</b><span>acidentes</span></div>
@@ -1600,11 +1815,30 @@ function piores(lista) {
 
 function ultimos(lista) {
   const el = document.getElementById('ultimos');
-  el.innerHTML = [...lista].reverse().slice(0, 60).map(a =>
-    `<div class="item" data-id="${a.id}"><span class="ponto" style="background:${corHex(a)};margin-top:5px"></span>
-     <div><span class="k">${kmBR(a.km)}</span> · ${a.tipo || 'Acidente'}<br>
-     <small>${dataBR(a.data)} · ${a.mortos ? a.mortos + ' morte(s) · ' : ''}${a.feridos} ferido(s) · ${ehConc(a.km) ? 'com pedágio' : 'sem concessão'}</small></div></div>`).join('')
-    || '<p class="dica" style="padding:14px 18px">Nenhum acidente com esse filtro.</p>';
+  const ordenada = [...lista].sort((a, b) => (b.data + (b.hora || '')).localeCompare(a.data + (a.hora || '')));
+  const expandido = el.dataset.expandido === 'true';
+  const exibidos = expandido ? ordenada.slice(0, 60) : ordenada.slice(0, 6);
+  el.innerHTML = exibidos.map(a => {
+    const data = a.data.slice(8, 10) + '/' + a.data.slice(5, 7);
+    const local = a.municipio ? a.municipio.replace(/_/g, ' ') : 'BR-365';
+    const vitimas = a.vitimas_pendente ? 'A confirmar' : a.mortos > 0 ? a.mortos + ' vítima(s) fatal(is)' : a.feridos > 0 ? a.feridos + ' ferido(s)' : 'Sem vítimas';
+    return `<div class="item" data-id="${a.id}" title="Abrir detalhes da ocorrência">
+      <span class="item-data">${data}</span>
+      <span class="item-conteudo"><strong>${kmBR(a.km)} – ${local}</strong><span>${a.tipo || 'Ocorrência registrada'}${a.hora ? ' · ' + a.hora : ''}</span></span>
+      <span class="item-vitimas ${a.mortos > 0 ? 'fatal' : ''}">${vitimas}</span>
+    </div>`;
+  }).join('') || '<p class="dica" style="padding:14px 18px">Nenhuma ocorrência encontrada com os filtros selecionados.</p>';
+  if (ordenada.length > 6) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'ver-todos-registros';
+    botao.textContent = expandido ? 'Mostrar menos ▲' : '▤ Ver todos os registros (' + ordenada.length + ')';
+    botao.addEventListener('click', () => {
+      el.dataset.expandido = expandido ? 'false' : 'true';
+      ultimos(lista);
+    });
+    el.appendChild(botao);
+  }
   el.querySelectorAll('.item').forEach(i => i.onclick = () => {
     const m = marcadores[i.dataset.id]; if (!m) return;
     document.getElementById('mapa').scrollIntoView({behavior: 'smooth', block: 'center'});
@@ -1755,6 +1989,7 @@ desenhar = () => {
     : 'Toque num dia da semana para ver só ele.';
 };
 
+atualizarIndicadoresTopo();
 desenhar();
 tracadoReal();
 
@@ -1783,7 +2018,7 @@ tracadoReal();
   const abas = [...document.querySelectorAll('.abas a[data-sec], .menu-extra a[data-sec]')];
   const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting)
     abas.forEach(a => a.classList.toggle('on', a.dataset.sec === e.target.id)); }), {rootMargin: '-45% 0px -50% 0px'});
-  ['painel', 'cameras', 'promessas', 'manifesto', 'movimento'].forEach(id => io2.observe(document.getElementById(id)));
+  ['painel', 'analises', 'cameras', 'fontes', 'movimento'].forEach(id => { const alvo = document.getElementById(id); if (alvo) io2.observe(alvo); });
 })();
 
 /* ---------- app no celular ---------- */
