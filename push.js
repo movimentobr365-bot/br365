@@ -344,8 +344,70 @@ window.__radarPushModuleReady = false;
         enableButton.textContent = "Preparando os alertas...";
 
         if (!(await isSupported())) {
+          const missing = [];
+          const has = (condition, label) => {
+            if (!condition) missing.push(label);
+          };
+
+          has(typeof indexedDB !== "undefined", "IndexedDB");
+          has(
+            typeof navigator !== "undefined" && navigator.cookieEnabled,
+            "cookies do navegador"
+          );
+          has(
+            typeof navigator !== "undefined" && "serviceWorker" in navigator,
+            "Service Worker"
+          );
+          has("PushManager" in window, "Push API (PushManager)");
+          has("Notification" in window, "Notification API");
+          has("fetch" in window, "Fetch API");
+          has(
+            typeof ServiceWorkerRegistration !== "undefined"
+              && ServiceWorkerRegistration.prototype.hasOwnProperty("showNotification"),
+            "ServiceWorkerRegistration.showNotification"
+          );
+          has(
+            typeof PushSubscription !== "undefined"
+              && PushSubscription.prototype.hasOwnProperty("getKey"),
+            "PushSubscription.getKey"
+          );
+
+          let indexedDbOpenable = false;
+
+          if (typeof indexedDB !== "undefined") {
+            indexedDbOpenable = await new Promise((resolve) => {
+              const dbName = "__radar_fcm_support_check__";
+
+              try {
+                const request = indexedDB.open(dbName, 1);
+
+                request.onerror = () => resolve(false);
+                request.onblocked = () => resolve(false);
+
+                request.onsuccess = () => {
+                  request.result.close();
+
+                  const cleanup = indexedDB.deleteDatabase(dbName);
+                  cleanup.onsuccess = () => resolve(true);
+                  cleanup.onerror = () => resolve(true);
+                  cleanup.onblocked = () => resolve(true);
+                };
+              } catch (_) {
+                resolve(false);
+              }
+            });
+          }
+
+          has(indexedDbOpenable, "abertura do IndexedDB");
+
+          const details = missing.length
+            ? missing.join(", ")
+            : "uma verificação interna do Firebase (IndexedDB/cookies)";
+
           throw new Error(
-            "Este navegador não oferece suporte ao Firebase Cloud Messaging."
+            "O iPhone concedeu a permissão, mas o Firebase não conseguiu validar estes recursos: "
+            + details
+            + ". Abra o Radar pelo ícone da Tela de Início e verifique se os dados do site e cookies não estão bloqueados."
           );
         }
 
