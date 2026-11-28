@@ -1860,7 +1860,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     overflow:visible;color:inherit;
   }
   .dashboard-kpi .kpi-svg{
-    display:block;width:100%;height:100%;overflow:visible;
+    display:block;width:100%;height:100%;object-fit:contain;overflow:visible;
   }
   .dashboard-kpi>div{display:flex;flex-direction:column;min-width:0;gap:1px}
   .dashboard-kpi strong{
@@ -1994,114 +1994,25 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
   <section class="dashboard-kpis" aria-label="Totais acumulados desde a manifestação e acidentes no mês">
     <article class="dashboard-kpi">
       <span class="kpi-icone" aria-hidden="true">
-        <svg class="kpi-svg kpi-carros" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="carPaint" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#626973"/><stop offset=".42" stop-color="#30363e"/><stop offset="1" stop-color="#090d12"/></linearGradient>
-            <linearGradient id="glassCar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#eff8ff"/><stop offset="1" stop-color="#9fb5c8"/></linearGradient>
-            <linearGradient id="lampCar" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffbdc"/><stop offset="1" stop-color="#f6ae43"/></linearGradient>
-            <filter id="shadowCar" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          </defs>
-          <g fill="none" stroke="#f0a900" stroke-width="5.5" stroke-linecap="round">
-            <path d="M48 5v12M30 12l7 10M66 12l-7 10"/>
-          </g>
-          <g filter="url(#shadowCar)">
-            <g transform="translate(1 26) scale(.78)">
-              <path d="M8 31 14 15Q17 8 26 8h42q9 0 12 8l7 15 4 8v25q0 7-7 7H9q-7 0-7-7V40z" fill="url(#carPaint)" stroke="#111820" stroke-width="2"/>
-              <path d="m18 17 7-7h43l7 7 5 16H12z" fill="url(#glassCar)" stroke="#151c25" stroke-width="3"/>
-              <path d="M46 11v22" stroke="#67798b" stroke-width="2"/>
-              <rect x="4" y="37" width="13" height="22" rx="5" fill="#11161c"/>
-              <rect x="78" y="37" width="13" height="22" rx="5" fill="#11161c"/>
-              <path d="M13 45q6-5 15 0l-2 8H11zM65 45q8-5 15 0l2 8H63z" fill="url(#lampCar)" stroke="#20242a" stroke-width="2"/>
-              <path d="M32 48h30q4 0 4 4v5H28v-5q0-4 4-4" fill="#141a20" stroke="#080b10" stroke-width="2"/>
-              <path d="M30 52h34M35 57h24" stroke="#68717a" stroke-width="2"/>
-              <path d="M18 67h55" stroke="#68717a" stroke-width="2" stroke-linecap="round"/>
-            </g>
-            <g transform="translate(39 36) scale(.66)">
-              <path d="M8 31 14 15Q17 8 26 8h42q9 0 12 8l7 15 4 8v25q0 7-7 7H9q-7 0-7-7V40z" fill="url(#carPaint)" stroke="#111820" stroke-width="2"/>
-              <path d="m18 17 7-7h43l7 7 5 16H12z" fill="url(#glassCar)" stroke="#151c25" stroke-width="3"/>
-              <path d="M46 11v22" stroke="#67798b" stroke-width="2"/>
-              <rect x="4" y="37" width="13" height="22" rx="5" fill="#11161c"/>
-              <rect x="78" y="37" width="13" height="22" rx="5" fill="#11161c"/>
-              <path d="M13 45q6-5 15 0l-2 8H11zM65 45q8-5 15 0l2 8H63z" fill="url(#lampCar)" stroke="#20242a" stroke-width="2"/>
-              <path d="M32 48h30q4 0 4 4v5H28v-5q0-4 4-4" fill="#141a20" stroke="#080b10" stroke-width="2"/>
-              <path d="M30 52h34M35 57h24" stroke="#68717a" stroke-width="2"/>
-            </g>
-          </g>
-        </svg>
+        <img class="kpi-svg kpi-3d" src="icones/kpi-acidentes-3d.webp" width="112" height="112" alt="Dois carros em colisão" decoding="async">
       </span>
       <div><strong id="kpiAcidentes7">—</strong><b>Acidentes</b><small id="kpiAcidentesRotulo">(desde a manifestação)</small></div>
     </article>
     <article class="dashboard-kpi">
       <span class="kpi-icone kpi-icone-morte" aria-hidden="true">
-        <svg class="kpi-svg kpi-coracao" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="heartRed" x1="15%" y1="8%" x2="85%" y2="100%">
-              <stop stop-color="#ff7770"/>
-              <stop offset=".48" stop-color="#ed3434"/>
-              <stop offset="1" stop-color="#bc101d"/>
-            </linearGradient>
-            <linearGradient id="heartGloss" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#fff" stop-opacity=".48"/>
-              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-            </linearGradient>
-            <filter id="heartShadow" x="-25%" y="-25%" width="150%" height="165%">
-              <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
-              <feOffset dy="2"/>
-              <feComponentTransfer><feFuncA type="linear" slope=".24"/></feComponentTransfer>
-              <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <g filter="url(#heartShadow)">
-            <path d="M50 88C42 80 12 58 9 37 6 18 18 8 33 9c8 0 14 4 17 12 4-8 10-12 18-12 15-1 27 9 24 28C88 58 58 80 50 88Z"
-              fill="url(#heartRed)" stroke="#b81722" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M18 31C19 19 27 14 36 15c5 0 9 3 12 8"
-              fill="none" stroke="url(#heartGloss)" stroke-width="5" stroke-linecap="round"/>
-          </g>
-        </svg>
+        <img class="kpi-svg kpi-3d" src="icones/kpi-mortes-3d.webp" width="112" height="112" alt="Coração vermelho com cruz branca" decoding="async">
       </span>
       <div><strong id="kpiMortes7">—</strong><b>Mortes</b><small id="kpiMortesRotulo">(desde a manifestação)</small></div>
     </article>
     <article class="dashboard-kpi">
       <span class="kpi-icone" aria-hidden="true">
-        <svg class="kpi-svg kpi-ferido" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="personGold" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#ffd64d"/><stop offset=".5" stop-color="#f3a900"/><stop offset="1" stop-color="#c87900"/></linearGradient>
-            <linearGradient id="slingWhite" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9dce0"/></linearGradient>
-            <filter id="personShadow" x="-30%" y="-25%" width="160%" height="165%"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          </defs>
-          <g filter="url(#personShadow)">
-            <circle cx="50" cy="19" r="15" fill="url(#personGold)" stroke="#de9700" stroke-width="1"/>
-            <path d="M31 40Q37 34 49 34h4q14 0 19 9l9 40q1 7-7 7H27q-7 0-6-8l4-28q1-9 6-14Z" fill="url(#personGold)" stroke="#d38b00" stroke-width="1.5"/>
-            <path d="M31 41Q40 48 47 61L39 74 27 66Z" fill="none" stroke="url(#slingWhite)" stroke-width="6" stroke-linecap="round"/>
-            <path d="M70 41 48 73" fill="none" stroke="url(#slingWhite)" stroke-width="7" stroke-linecap="round"/>
-            <path d="M28 67Q34 58 45 62l15 17q3 5-3 8l-17 4q-7 1-9-6z" fill="url(#slingWhite)" stroke="#cbd0d6" stroke-width="1.2"/>
-            <path d="M31 69q8-5 17 1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-            <path d="M24 48q-10 9-7 25 2 8 10 7l12-4-4-14-6 3 3-13z" fill="url(#personGold)" stroke="#d38b00" stroke-width="1"/>
-            <path d="M75 47q10 15 6 34-2 6-8 5l-7-2 3-14 4 1-3-17z" fill="url(#personGold)" stroke="#d38b00" stroke-width="1"/>
-          </g>
-        </svg>
+        <img class="kpi-svg kpi-3d" src="icones/kpi-feridos-3d.webp" width="112" height="112" alt="Pessoa ferida com braço imobilizado" decoding="async">
       </span>
       <div><strong id="kpiFeridos7">—</strong><b>Feridos</b><small id="kpiFeridosRotulo">(desde a manifestação)</small></div>
     </article>
     <article class="dashboard-kpi">
       <span class="kpi-icone" aria-hidden="true">
-        <svg class="kpi-svg kpi-calendario" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="calendarGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe06a"/><stop offset=".55" stop-color="#ffbd16"/><stop offset="1" stop-color="#e58c00"/></linearGradient>
-            <linearGradient id="calendarPaper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f0eee9"/></linearGradient>
-            <filter id="calendarShadow" x="-25%" y="-25%" width="150%" height="165%"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".27"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          </defs>
-          <g filter="url(#calendarShadow)">
-            <rect x="12" y="20" width="76" height="70" rx="13" fill="url(#calendarGold)" stroke="#d98e00" stroke-width="2"/>
-            <rect x="18" y="34" width="64" height="48" rx="8" fill="url(#calendarPaper)" stroke="#e7a20d" stroke-width="2"/>
-            <path d="M32 12v18M68 12v18" stroke="#22262b" stroke-width="8" stroke-linecap="round"/>
-            <path d="M29 11v17M65 11v17" stroke="#60656b" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
-            <g fill="url(#calendarGold)" stroke="#e3a000" stroke-width="1">
-              <rect x="27" y="42" width="10" height="10" rx="2"/><rect x="45" y="42" width="10" height="10" rx="2"/><rect x="63" y="42" width="10" height="10" rx="2"/>
-              <rect x="27" y="60" width="10" height="10" rx="2"/><rect x="45" y="60" width="10" height="10" rx="2"/><rect x="63" y="60" width="10" height="10" rx="2"/>
-            </g>
-          </g>
-        </svg>
+        <img class="kpi-svg kpi-3d" src="icones/kpi-calendario-3d.webp" width="112" height="112" alt="Calendário" decoding="async">
       </span>
       <div><strong id="kpiAcidentesMes">—</strong><b>Acidentes no mês</b><small id="kpiMesRotulo">(mês atual)</small></div>
     </article>
@@ -3238,7 +3149,7 @@ tracadoReal();
       reloadedForNewWorker = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=35', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=36', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
