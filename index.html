@@ -37,12 +37,13 @@
   .selo{display:inline-block;background:var(--amarelo);color:var(--preto);font-weight:900;font-size:12px;letter-spacing:.08em;padding:5px 10px;border-radius:6px;text-transform:uppercase}
 
   /* menu fixo */
-  .menu{position:sticky;top:0;z-index:2000;background:var(--preto);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-bottom:4px solid var(--amarelo)}
+  /* Barra superior em cinza, com contraste alto para leitura */
+  .menu{position:sticky;top:0;z-index:2000;background:#68727d;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-bottom:4px solid var(--amarelo)}
   .menu .marca{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:900;text-transform:uppercase;letter-spacing:.03em;font-size:14px;white-space:nowrap}
   .menu .marca img{width:34px;height:34px;border-radius:6px}
   .abas{display:flex;gap:4px;overflow-x:auto}
-  .abas a{color:#ddd;text-decoration:none;font-weight:800;font-size:14px;padding:8px 12px;border-radius:8px;white-space:nowrap;transition:background .2s,color .2s}
-  .abas a:hover{background:#2a2a2a;color:#fff}
+  .abas a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:8px 12px;border-radius:8px;white-space:nowrap;transition:background .2s,color .2s}
+  .abas a:hover{background:#7d8791;color:#fff}
   .abas a.on{background:var(--amarelo);color:var(--preto)}
   .abas a.seguir{border:2px solid var(--amarelo);color:var(--amarelo)}
   .abas a.zap{background:#25D366;color:#06281a}
@@ -312,6 +313,14 @@
   footer{max-width:1200px;margin:auto;padding:0 20px 40px;color:var(--suave);font-size:13px;line-height:1.5}
   .alerta{background:#FFF8D6;border:1px solid #EAD98A;border-radius:12px;padding:10px 14px;font-size:13px;margin-top:10px}
   @media (max-width:760px){
+    /* No celular, deixa Alertas e Radar como os dois primeiros atalhos do topo. */
+    .menu{gap:6px;padding:7px 9px;background:#68727d}
+    .menu .marca{flex:none}
+    .abas{flex:1;min-width:0;gap:3px;scrollbar-width:none}
+    .abas::-webkit-scrollbar{display:none}
+    .abas a{flex:none;padding:8px 9px;font-size:13px}
+    .abas a[href="#alertas"]{order:-2}
+    .abas a[data-sec="painel"]{order:-1}
     .placar,.grade{grid-template-columns:1fr}
     #mapa{height:420px}
     .nums{grid-template-columns:repeat(2,1fr)}
