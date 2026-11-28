@@ -1,0 +1,273 @@
+name: RADAR BR-365 · Novos inscritos e resumo de boas-vindas
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/notify-new-subscribers.yml
+
+concurrency:
+  group: radar-br365-new-subscribers
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  process-new-subscribers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar Firebase Admin
+        run: npm install --no-save firebase-admin
+
+      - name: Enviar resumo aos novos inscritos e avisar o administrador
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "ERROR=Firebase service account secret unavailable"
+            exit 1
+          fi
+
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/firebase-sa.json"
+          trap 'rm -f "$RUNNER_TEMP/firebase-sa.json"' EXIT
+
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          import { initializeApp, cert } from 'firebase-admin/app';
+          import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+          import { getMessaging } from 'firebase-admin/messaging';
+
+          const credentials = JSON.parse(
+            fs.readFileSync(process.env.RUNNER_TEMP + '/firebase-sa.json', 'utf8')
+          );
+          const app = initializeApp({ credential: cert(credentials) });
+          const db = getFirestore(app);
+          const messaging = getMessaging(app);
+
+          const context = { window: {} };
+          vm.runInNewContext(
+            fs.readFileSync('dados.js', 'utf8'),
+            context,
+            { timeout: 5000 }
+          );
+          const siteData = context.window.DADOS;
+          if (!siteData || !Array.isArray(siteData.acidentes)) {
+            throw new Error('Não foi possível carregar os dados de acidentes do site.');
+          }
+
+          const latest = [...siteData.acidentes]
+            .filter(item => item && item.id && item.data && item.km != null)
+            .sort((a, b) =>
+              (String(b.data) + String(b.hora || '')).localeCompare(
+                String(a.data) + String(a.hora || '')
+              )
+            )
+            .slice(0, 3);
+
+          if (latest.length !== 3) {
+            throw new Error('São necessárias três ocorrências válidas para enviar o resumo.');
+          }
+
+          function dateBR(value) {
+            const p = String(value || '').split('-');
+            return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(value || '');
+          }
+
+          function buildSummary(accident, index) {
+            const place = (accident.municipio || 'BR-365') +
+              (accident.km != null ? ' · km ' + String(accident.km).replace('.', ',') : '');
+            const when = dateBR(accident.data) +
+              (accident.hora ? ' às ' + accident.hora : '');
+            const parts = [
+              'Resumo ' + (index + 1) + ' de 3',
+              '📍 ' + place,
+              '🗓️ ' + when
+            ];
+
+            if (accident.tipo) parts.push('🚗 ' + accident.tipo);
+
+            const deaths = Number(accident.mortos || 0);
+            const injured = Math.max(
+              Number(accident.feridos || 0),
+              Number(accident.feridos_graves || 0) + Number(accident.feridos_leves || 0)
+            );
+
+            if (accident.vitimas_pendente === true) {
+              parts.push('Informações sobre vítimas ainda não confirmadas');
+            } else {
+              const victims = [];
+              if (deaths > 0) victims.push(deaths + (deaths === 1 ? ' morte' : ' mortes'));
+              if (injured > 0) victims.push(injured + (injured === 1 ? ' ferido' : ' feridos'));
+              parts.push(victims.length ? '🚑 ' + victims.join(' e ') : 'Sem feridos registrados');
+            }
+
+            if (accident.descricao) {
+              parts.push(String(accident.descricao).replace(/\s+/g, ' ').slice(0, 360));
+            }
+            const source = Array.isArray(accident.fontes) && accident.fontes[0]?.nome;
+            if (source) parts.push('Fonte: ' + source);
+            parts.push('Toque para abrir o resumo completo no Radar BR-365.');
+            return parts.join(' | ').slice(0, 900);
+          }
+
+          const [subsSnapshot, contactsSnapshot, adminSettingsSnapshot] = await Promise.all([
+            db.collection('pushSubscriptions').get(),
+            db.collection('contacts').get(),
+            db.collection('adminSettings').doc('primary').get()
+          ]);
+
+          if (!adminSettingsSnapshot.exists) {
+            throw new Error('Dispositivo administrativo ainda não configurado. Nenhum processo foi executado.');
+          }
+
+          const adminSettings = adminSettingsSnapshot.data();
+          if (!adminSettings.uid || !adminSettings.fid) {
+            throw new Error('Configuração administrativa incompleta.');
+          }
+
+          const contactMap = new Map(
+            contactsSnapshot.docs.map(document => [document.id, document.data()])
+          );
+
+          const subscribers = subsSnapshot.docs
+            .map(document => ({ uid: document.id, ...document.data() }))
+            .filter(item =>
+              item.fid &&
+              item.platform === 'web' &&
+              item.pushConsent === true &&
+              contactMap.get(item.uid)?.contactConsent === true
+            );
+
+          console.log('Active authorized devices:', subscribers.length);
+          console.log('Latest accident IDs:', latest.map(item => item.id).join(', '));
+
+          let newRegistrationEvents = 0;
+          let summaryNotificationsSent = 0;
+          let adminNotificationsSent = 0;
+          let deliveryFailures = 0;
+
+          for (const subscriber of subscribers) {
+            const updatedAt = subscriber.updatedAt?.toDate?.();
+            if (!updatedAt) continue;
+
+            const eventKey = subscriber.uid + '_' + updatedAt.getTime();
+
+            // Envia apenas os resumos que ainda não foram enviados nesta ativação.
+            let subscriberSent = 0;
+            for (let index = 0; index < latest.length; index++) {
+              const accident = latest[index];
+              const deliveryId = eventKey + '_' +
+                String(accident.id).replace(/[^A-Za-z0-9_-]/g, '_');
+              const deliveryRef = db.collection('onboardingDigestDeliveries').doc(deliveryId);
+              const alreadySent = await deliveryRef.get();
+
+              if (alreadySent.exists) {
+                subscriberSent++;
+                continue;
+              }
+
+              try {
+                const messageId = await messaging.send({
+                  fid: subscriber.fid,
+                  data: {
+                    title: '📚 RADAR BR-365 — Resumo ' + (index + 1) + ' de 3',
+                    body: buildSummary(accident, index),
+                    id: String(accident.id),
+                    tag: 'radar-br365-resumo-' + String(accident.id),
+                    url: 'https://www.movimentobr365.com.br/?acidente=' +
+                      encodeURIComponent(String(accident.id)) + '#resumo-acidente'
+                  }
+                });
+
+                await deliveryRef.set({
+                  uid: subscriber.uid,
+                  eventKey,
+                  accidentId: String(accident.id),
+                  sentAt: FieldValue.serverTimestamp(),
+                  messageId
+                });
+                subscriberSent++;
+                summaryNotificationsSent++;
+              } catch (error) {
+                deliveryFailures++;
+                console.error('Falha ao enviar resumo a um inscrito:', error.code || error.message);
+
+                if ([
+                  'messaging/installation-id-not-registered',
+                  'messaging/registration-token-not-registered',
+                  'messaging/invalid-registration-token'
+                ].includes(error.code)) {
+                  await db.collection('pushSubscriptions').doc(subscriber.uid).delete().catch(() => {});
+                  break;
+                }
+              }
+            }
+
+            await db.collection('onboardingDigests').doc(eventKey).set({
+              uid: subscriber.uid,
+              accidentIds: latest.map(item => String(item.id)),
+              messagesSent: subscriberSent,
+              status: subscriberSent === 3 ? 'complete' : 'partial',
+              updatedAt: FieldValue.serverTimestamp()
+            }, { merge: true });
+
+            // A configuração inicial já marcou os inscritos antigos como baseline.
+            // Só notifica o administrador por uma ativação realmente nova.
+            const adminEventRef = db.collection('adminSignupEvents').doc(eventKey);
+            const alreadyNotified = await adminEventRef.get();
+
+            if (!alreadyNotified.exists && subscriber.uid !== adminSettings.uid) {
+              try {
+                const messageId = await messaging.send({
+                  fid: adminSettings.fid,
+                  data: {
+                    title: '🔔 Novo cadastro no RADAR BR-365',
+                    body: 'Uma pessoa ativou os alertas. Total de dispositivos ativos: ' +
+                      subscribers.length +
+                      '. Toque para consultar a lista privada de inscritos.',
+                    id: 'novo-cadastro-' + eventKey,
+                    tag: 'radar-br365-novo-cadastro-' + eventKey,
+                    url: 'https://www.movimentobr365.com.br/admin.html'
+                  }
+                });
+
+                await adminEventRef.set({
+                  uid: subscriber.uid,
+                  registrationUpdatedAt: updatedAt,
+                  activeDevicesAtNotification: subscribers.length,
+                  notifiedAt: FieldValue.serverTimestamp(),
+                  messageId,
+                  status: 'notified'
+                });
+                adminNotificationsSent++;
+                newRegistrationEvents++;
+              } catch (error) {
+                deliveryFailures++;
+                console.error('Falha ao avisar o administrador:', error.code || error.message);
+              }
+            }
+          }
+
+          console.log('RESULT=NEW_SUBSCRIBER_PROCESSING_FINISHED');
+          console.log('New registration notifications:', newRegistrationEvents);
+          console.log('Admin notifications accepted by FCM:', adminNotificationsSent);
+          console.log('Welcome summary notifications accepted by FCM:', summaryNotificationsSent);
+          console.log('Delivery failures:', deliveryFailures);
+          if (deliveryFailures > 0) process.exitCode = 1;
+          NODE
