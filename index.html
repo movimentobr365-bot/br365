@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Radar BR-365 · Painel de Acidentes | Movimento BR-365</title>
+<title>Radar BR-365 | Monitoramento independente de acidentes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#E9ECEF">
 <link rel="icon" href="icones/icone-192.png">
@@ -705,6 +705,38 @@
     .radar-transparencia-grid{grid-template-columns:1fr 1fr}
   }
 
+
+/* Identidade do Radar: leitura simples, painéis sólidos e preto/amarelo em harmonia */
+:root{--amarelo:#FFD400;--preto:#171717;--tinta:#20242A;--suave:#56616D;--fundo:#F3F5F6;--linha:#DDE2E7;--morte:#B42318}
+body{background:var(--fundo);color:var(--tinta);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+:focus-visible{outline:3px solid #B58B00!important;outline-offset:3px}
+.menu{background:#171717;color:#fff;border:0;border-bottom:4px solid var(--amarelo);box-shadow:0 3px 14px rgba(0,0,0,.12)}
+.abas{justify-content:flex-end}.abas a{color:#f5f5f5;border-radius:7px}.abas a.on{background:var(--amarelo);color:#171717}.menu-toggle{background:#262626;border-color:#606060;color:#fff}.menu-toggle span{background:#fff}.menu-extra{background:#202020;border:1px solid #4a4a4a}.menu-extra a{color:#f5f5f5}
+.hero.hero-radar{background:#fff;color:#171717;border-bottom:1px solid #dde2e7;position:relative;overflow:hidden}
+.hero.hero-radar:before{content:"";position:absolute;right:-130px;top:-190px;width:490px;height:350px;border:36px solid rgba(255,212,0,.18);border-left-color:transparent;border-bottom-color:transparent;border-radius:50%;transform:rotate(-17deg)}
+.hero-radar .hero-in{max-width:1320px;margin:auto;padding:27px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:25px;align-items:center}
+.hero-radar-main,.hero-radar-side{position:relative;z-index:1;min-width:0}
+.hero-radar .hero-kicker{display:inline-block;background:#fff6cc;color:#4a3b00;border:1px solid #e6cb4b;border-left:5px solid var(--amarelo);padding:6px 10px;border-radius:5px;font-size:10px;font-weight:900;letter-spacing:.08em}
+.hero-radar-title{margin:11px 0 5px;font-size:clamp(38px,5vw,62px);line-height:1.02;letter-spacing:-.045em;font-weight:900;color:#171717}.hero-radar-title strong{color:#171717;white-space:nowrap}.hero-radar .hero-sub{max-width:760px;margin:0 0 12px;color:#46505b;font-size:16px;line-height:1.55}
+.hero-rota{display:flex;align-items:center;flex-wrap:wrap;gap:7px 9px;color:#282d33;font-size:12px;font-weight:800}.hero-rota i{width:20px;height:3px;background:var(--amarelo);border-radius:3px}
+.hero-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0 5px}.kpi-card{min-width:0;min-height:80px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:11px 13px;background:#fff;border:1px solid #dfe3e7;border-top:4px solid var(--amarelo);border-radius:9px;box-shadow:0 3px 12px rgba(18,24,30,.04)}.kpi-valor{font-size:clamp(27px,3.2vw,37px);line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums;color:#171717}.kpi-label{font-size:12px;color:#48515a;font-weight:700;line-height:1.3}.kpi-mortes{border-top-color:#b42318}.kpi-mortes .kpi-valor{color:#b42318}
+.hero-radar #heroNota{margin:6px 0 10px;color:#64707c;font-size:11px;line-height:1.4}.hero-radar .hero-cta{display:inline-block;background:var(--amarelo);color:#171717}
+.hero-radar-side{background:#1b1b1b;color:#fff;border-radius:10px;border-bottom:5px solid var(--amarelo);padding:17px;box-shadow:0 7px 20px rgba(0,0,0,.08)}.hero-side-kicker{display:block;color:var(--amarelo);font-size:10px;font-weight:900;letter-spacing:.12em;margin-bottom:5px}.hero-radar-side strong{display:block;font-size:20px;line-height:1.2;color:#fff}.hero-radar-side p{margin:8px 0 12px;color:#e1e1e1;font-size:13px;line-height:1.5}.side-note{border-top:1px solid #555;padding-top:9px;color:#e0e0e0;font-size:11px;line-height:1.45}
+.faixa-status{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;padding:7px 12px;background:#262626;color:#f4f4f4;font-size:10px;letter-spacing:.1em;font-weight:800}.faixa-status span:first-child{color:var(--amarelo)}.faixa-status i{width:5px;height:5px;background:var(--amarelo);border-radius:50%}
+main#painel{max-width:1320px;padding:0 22px 40px}.radar-marca{background:#1b1b1b;color:#fff;border:0;border-left:6px solid var(--amarelo);border-radius:9px;padding:12px 16px}.radar-ic{color:var(--amarelo)}.radar-nome{color:#fff}.radar-sub{color:var(--amarelo)}.radar-desc{color:#e6e6e6}
+.radar-transparencia{background:#fff;border:1px solid var(--linha);border-radius:10px}.radar-transparencia-item{background:#f7f8f9;border:1px solid #e4e7ea}.radar-transparencia-item strong{color:#252a30}.radar-transparencia-item span,.radar-transparencia-nota{color:#56616d}
+.caixa{background:#fff;border:1px solid #dde2e7;border-radius:11px;box-shadow:0 3px 13px rgba(20,26,32,.035)}.caixa>h3{color:#20242a}.caixa .dica{color:#56616d}.caixa-mapa{border-top:4px solid var(--amarelo)}#mapa{height:min(64vh,620px);min-height:400px;background:#e8ecef}.legenda{color:#3f4852;background:#fff}
+.caixa-ultimos{border-top:4px solid #292929}.item{background:#fff;color:#252a30}.item:hover{background:#fff9df}.item small{color:#56616d}
+.placar{gap:11px}.lado{background:#fff!important;border:1px solid #dde2e7!important;border-top:4px solid var(--amarelo)!important}.lado h2,.lado .tag{color:#252a30}.num{border:1px solid #e5e8eb;background:#f7f8f9}.num b{color:#20242a}.num.m b{color:#b42318}.num span{color:#4f5964}.por10{color:#424b55}
+#cameras .cam{border:2px solid #262626;background:#1b1b1b}#cameras .cam figcaption{background:#1b1b1b;color:#fff}#cameras .cam figcaption small{color:#d6d6d6}.cam-aviso{color:#56616d}
+.an-bt{background:#fff;border:1px solid #cdd3d9;color:#333;border-radius:7px}.an-bt.on{background:#1b1b1b;color:var(--amarelo)}.alertas-cx{background:#fff;border:1px solid #dfe3e7;border-top:4px solid var(--amarelo)}.alertas-cx h3,.alertas-intro,.alertas-cx p{color:#20242a}.alertas-push-panel{background:#f6f7f8}.alertas-cta{background:#222;color:#ffd400;border:1px solid #222}
+.leaflet-control-zoom a,.leaflet-bar a{background:#fff!important;color:#222!important;border-color:#c7cdd3!important}.leaflet-control-attribution{background:rgba(255,255,255,.96)!important;color:#333!important}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff!important;color:#20242a!important}.leaflet-popup-content{color:#20242a!important}.novo-tt{background:#1b1b1b!important;color:#ffd400!important;border:1px solid #ffd400!important}
+.pm-sec,.manifesto{background:#f3f5f6;color:#20242a}.pm-marca{background:#fff!important;color:#222!important;border-top:4px solid var(--amarelo)!important}.mov{background:#1b1b1b;color:#fff;border-top:4px solid var(--amarelo)}.mov h3,.mov h4.ato{color:#ffd400}.mov .dica{color:#e2e2e2}
+footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amarelo);color:#4f5964}.instalar{background:#1b1b1b;color:#fff;border:2px solid #ffd400}.instalar b{color:#ffd400}
+@media(max-width:900px){.hero-radar .hero-in{grid-template-columns:minmax(0,1fr) 245px;gap:14px}}
+@media(max-width:760px){.hero-radar .hero-in{display:flex;flex-direction:column;align-items:stretch;padding:20px 14px;gap:13px}.hero-radar-title{font-size:clamp(35px,10vw,48px)}.hero-radar .hero-sub{font-size:14px}.hero-kpis{gap:5px}.kpi-card{min-height:74px;padding:8px 7px}.kpi-valor{font-size:clamp(22px,7vw,30px)}.kpi-label{font-size:10px;line-height:1.25}.hero-radar-side{padding:13px 15px}.faixa-status{font-size:9px;gap:5px 8px}main#painel{padding:0 11px 28px}#mapa{height:420px;min-height:350px}.caixa>h3{font-size:16px}.caixa .dica{font-size:11px}.placar{grid-template-columns:1fr}.nums{grid-template-columns:repeat(2,1fr)}#cameras .cams{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.hero-rota{font-size:10px;gap:5px}.hero-rota i{width:10px}.hero-kpis{gap:4px}.kpi-card{padding:7px 5px}.kpi-label{font-size:9px}#mapa{height:390px}}
+
 </style>
 
 </head>
@@ -756,39 +788,32 @@
 })();
 </script>
 
-<section class="hero" id="topo">
+<section class="hero hero-radar" id="topo" aria-label="Radar BR-365">
   <div class="hero-in">
-    <figure class="hero-foto">
-      <img src="fotos/marcao_povo.jpg" alt="Marcão, de chapéu, no centro de um grupo de produtores e lideranças com as placas Pedágio sem obra, não!, no 1º ato">
-      <span class="luz" aria-hidden="true"></span>
-      <span class="etiqueta">Marcão</span>
-      <img class="hero-selo" src="fotos/perfil.jpg" alt="">
-      <figcaption><b>Marcão</b> (de chapéu) com produtores e lideranças da região<br>1º ato, 02/02/2026, trevo de Coromandel</figcaption>
-    </figure>
-    <div class="hero-txt">
-      <span class="selo hero-kicker">MOVIMENTO REGIONAL PELA SEGURANÇA VIÁRIA</span>
-      <h1 class="grito"><span>DUPLICAÇÃO</span><em>JÁ!</em></h1>
-      <p class="hero-sub">Mobilização regional por uma BR-365 mais segura, com informação transparente sobre os acidentes e cobrança pela duplicação de Uberlândia até a BR-040.</p>
-      <div class="contadores">
-        <div class="cont morte"><b data-conta="m">0</b><span>vidas perdidas</span></div>
-        <div class="cont"><b data-conta="ac">0</b><span>acidentes</span></div>
-        <div class="cont"><b data-conta="f">0</b><span>feridos</span></div>
+    <div class="hero-radar-main">
+      <span class="hero-kicker">MONITORAMENTO INDEPENDENTE DE ACIDENTES</span>
+      <h1 class="hero-radar-title">RADAR <strong>BR-365</strong></h1>
+      <p class="hero-sub">Acompanhe os acidentes registrados na BR-365. Consulte o mapa, veja as informações de cada ocorrência e confira as fontes dos dados.</p>
+      <div class="hero-rota"><span>Uberlândia</span><i></i><span>Patrocínio</span><i></i><span>Patos de Minas</span><i></i><span>Trevo da BR-040</span></div>
+      <div class="hero-kpis">
+        <div class="kpi-card"><strong class="kpi-valor" data-conta="ac">0</strong><span class="kpi-label">Acidentes registrados</span></div>
+        <div class="kpi-card kpi-mortes"><strong class="kpi-valor" data-conta="m">0</strong><span class="kpi-label">Pessoas mortas</span></div>
+        <div class="kpi-card"><strong class="kpi-valor" data-conta="f">0</strong><span class="kpi-label">Pessoas feridas</span></div>
       </div>
       <p class="hero-nota" id="heroNota"></p>
-      <div class="hero-bts">
-        <a class="bt am" href="#painel">📡 Abrir o Radar BR-365 ↓</a>
-        <a class="bt cl" href="#manifesto">Ler o manifesto</a>
-        <a class="bt zap" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Entrar no grupo do WhatsApp</a>
-      </div>
+      <a class="bt am hero-cta" href="#mapa">Consultar mapa de acidentes</a>
     </div>
+    <aside class="hero-radar-side">
+      <span class="hero-side-kicker">BR-365 · MINAS GERAIS</span>
+      <strong>Três trechos acompanhados</strong>
+      <p>Uberlândia a Patrocínio; Patrocínio a Patos de Minas; e Patos de Minas ao trevo da BR-040.</p>
+      <div class="side-note">Dados organizados por data, quilômetro, município, vítimas e fonte.</div>
+    </aside>
   </div>
 </section>
-<div class="letreiro" aria-hidden="true"><div>
-  <span>DUPLICAÇÃO JÁ</span><i>▲</i><span>PEDÁGIO SEM OBRA, NÃO!</span><i>▲</i><span>NÃO É SOBRE POLÍTICA. É SOBRE VIDAS.</span><i>▲</i><span>OBRA PRIMEIRO, PEDÁGIO DEPOIS</span><i>▲</i>
-  <span>DUPLICAÇÃO JÁ</span><i>▲</i><span>PEDÁGIO SEM OBRA, NÃO!</span><i>▲</i><span>NÃO É SOBRE POLÍTICA. É SOBRE VIDAS.</span><i>▲</i><span>OBRA PRIMEIRO, PEDÁGIO DEPOIS</span><i>▲</i>
-</div></div>
+<div class="faixa-status"><span>BR-365</span><i></i><span>UBERLÂNDIA</span><i></i><span>PATROCÍNIO</span><i></i><span>PATOS DE MINAS</span><i></i><span>BR-040</span></div>
 
-<main id="painel">
+<main id="painel"><main id="painel">
   <div class="radar-marca revela">
     <svg class="radar-ic" viewBox="0 0 64 64" aria-hidden="true">
       <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3.5"/>
@@ -799,19 +824,19 @@
     </svg>
     <div>
       <h2 class="radar-nome">RADAR BR-365</h2>
-      <div class="radar-sub">PAINEL DE ACIDENTES</div>
+      <div class="radar-sub">MONITORAMENTO DA SEGURANÇA VIÁRIA</div>
       <div class="radar-desc">Monitoramento independente de ocorrências na BR-365, de Uberlândia até a BR-040.</div>
     </div>
   </div>
   <section class="radar-transparencia" aria-label="Transparência e metodologia do Radar BR-365">
     <div class="radar-transparencia-topo">
-      <span class="radar-independente"><i aria-hidden="true"></i> MONITORAMENTO INDEPENDENTE</span>
+      <span class="radar-independente"><i aria-hidden="true"></i> PROJETO INDEPENDENTE DO MOVIMENTO BR-365</span>
       <span class="radar-atualizacao" id="radarAtualizacao">Atualização do painel: —</span>
     </div>
     <div class="radar-transparencia-grid">
       <div class="radar-transparencia-item radar-total">
         <strong id="radarTotal">—</strong>
-        <span>ocorrências mapeadas</span>
+        <span>registros na base de dados</span>
       </div>
       <div class="radar-transparencia-item">
         <strong>Fontes identificadas</strong>
@@ -819,7 +844,7 @@
       </div>
       <div class="radar-transparencia-item">
         <strong>Conferência cruzada</strong>
-        <span>Data, horário, km e município para evitar duplicidades</span>
+        <span>Data, horário, quilômetro e município para evitar registros repetidos</span>
       </div>
       <div class="radar-transparencia-item">
         <strong>Transparência</strong>
@@ -846,8 +871,8 @@
   </div>
 
   <div class="caixa caixa-mapa">
-    <h3>📡 Radar BR-365: o mapa da rodovia</h3>
-    <p class="dica">Cada marcador representa uma ocorrência georreferenciada. Toque em um ponto para abrir o resumo completo em uma janela separada do mapa, com data, local, informações e fontes.</p>
+    <h3>Mapa de acidentes da BR-365</h3>
+    <p class="dica">Cada marcador representa um acidente registrado. Selecione um ponto para consultar a data, o local, as informações sobre vítimas e as fontes disponíveis.</p>
     <div id="mapa"></div>
     <div class="legenda">
       <span><i class="faixa" style="background:var(--conc)"></i>Trecho com pedágio (EPR Triângulo)</span>
@@ -861,8 +886,8 @@
   </div>
 
     <div class="caixa caixa-ultimos" id="caixa-ultimos">
-      <h3>🕒 Últimos acidentes</h3>
-      <p class="dica">Do mais novo para o mais antigo. Toque em uma ocorrência para abrir os detalhes completos.</p>
+      <h3>Ocorrências mais recentes</h3>
+      <p class="dica">Registros em ordem cronológica. Selecione uma ocorrência para consultar os detalhes e as fontes.</p>
       <div class="lista" id="ultimos"></div>
     </div>
 
@@ -933,15 +958,15 @@
   </section>
 
   <div class="caixa" id="cameras">
-    <h3>📹 Câmeras da BR-365 agora</h3>
+    <h3>Câmeras disponíveis na BR-365</h3>
     <p class="dica">Fotos das câmeras da concessionária EPR Triângulo, nas duas praças de pedágio da BR-365. As fotos são geradas pela EPR; embaixo de cada uma aparece a hora em que a EPR tirou a foto. O painel busca a foto mais nova a cada minuto. Toque numa foto para ampliar.</p>
     <div class="cams" id="cams"></div>
-    <p class="cam-aviso">Imagens: <a href="https://eprtriangulo.com.br/condicoes-da-via/" target="_blank" rel="noopener">EPR Triângulo (Condições da via)</a>. No trecho sem concessão, de Patrocínio até a BR-040, o DNIT e a PRF não publicam nenhuma câmera. Onde mais se morre, ninguém monitora.</p>
+    <p class="cam-aviso">Imagens: <a href="https://eprtriangulo.com.br/condicoes-da-via/" target="_blank" rel="noopener">EPR Triângulo (Condições da via)</a>. Não há câmeras públicas integradas a este painel nos trechos entre Patrocínio, Patos de Minas e o trevo da BR-040.</p>
   </div>
 
   <div class="caixa analises" id="analises">
-    <h3>📊 Entenda os acidentes</h3>
-    <p class="dica">Os números por trás do Radar. Toque num assunto.</p>
+    <h3>Estatísticas e análises</h3>
+    <p class="dica">Explore os dados por causa, perfil das vítimas, quilômetro, tipo de acidente e período.</p>
     <div class="an-abas" role="tablist">
       <button class="an-bt on" data-an="porque" role="tab">🔍 Por que acontecem</button>
       <button class="an-bt" data-an="perfil" role="tab">👥 Quem são as vítimas</button>
@@ -1194,6 +1219,7 @@
 
 <script>
 const D = window.DADOS, C = D.config;
+C.trechos.forEach(t => { if(t.id==='uberl-patroc')t.rotulo='Uberlândia – Patrocínio'; if(t.id==='patroc-patos')t.rotulo='Patrocínio – Patos de Minas'; if(t.id==='patos-040')t.rotulo='Patos de Minas – trevo da BR-040'; });
 const fmt = n => n.toLocaleString('pt-BR');
 const dataBR = s => s.split('-').reverse().join('/');
 const radarTotalEl = document.getElementById('radarTotal');
@@ -1456,7 +1482,7 @@ function popup(a) {
 // escolha de trecho: todo o caminho ou um pedaço
 let trechoSel = null;
 const noTrecho = a => !trechoSel || (a.km >= trechoSel.de && a.km < (trechoSel.ate >= C.km_fim ? 1e9 : trechoSel.ate));
-const nomeTrecho = () => trechoSel ? 'entre ' + trechoSel.rotulo.replace(' ↔ ', ' e ') : 'de Uberlândia até a BR-040, em São Gonçalo do Abaeté';
+const nomeTrecho = () => trechoSel ? 'no trecho ' + trechoSel.rotulo : 'em todo o corredor, de Uberlândia ao trevo da BR-040';
 const selT = document.getElementById('trechosSel');
 C.trechos.slice().reverse().forEach(t => selT.insertAdjacentHTML('beforeend',
   `<button class="chip" data-t="${t.id}"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:${t.tipo === 'concessao' ? '#F07E13' : '#2F6FB3'}"></i>${t.rotulo}</button>`));
@@ -1486,8 +1512,8 @@ function soma(lista) {
 function caixaNums(id, s) {
   document.getElementById(id).innerHTML =
     `<div class="num"><b>${fmt(s.ac)}</b><span>acidentes</span></div>
-     <div class="num m"><b>${fmt(s.m)}</b><span>mortes</span></div>
-     <div class="num"><b>${fmt(s.f)}</b><span>feridos</span></div>
+     <div class="num m"><b>${fmt(s.m)}</b><span>pessoas mortas</span></div>
+     <div class="num"><b>${fmt(s.f)}</b><span>pessoas feridas</span></div>
      <div class="num"><b>${fmt(s.fr)}</b><span>batidas frontais</span></div>`;
 }
 
@@ -1763,7 +1789,7 @@ tracadoReal();
 /* ---------- app no celular ---------- */
 (() => {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js?v=18', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=19', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
       .catch(() => {});
   }
