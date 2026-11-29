@@ -219,11 +219,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Cada acesso ao site: hora de entrada, tempo, aparelho e origem. Sem nome, telefone ou IP.
+    // Cada acesso ao site: hora de entrada, tempo, aparelho, origem, cidade aproximada e IP. Só o administrador lê.
     match /siteSessions/{id} {
       allow get, list, delete: if isAdmin();
       allow create: if id.matches('^[a-z0-9]{20}$')
-        && request.resource.data.keys().hasOnly(['visitante', 'retorno', 'aparelho', 'origem', 'pagina', 'inicio', 'fim', 'segundos'])
+        && request.resource.data.keys().hasOnly(['visitante', 'retorno', 'aparelho', 'origem', 'pagina', 'inicio', 'fim', 'segundos', 'cidade', 'uf', 'ip'])
+        && (!('cidade' in request.resource.data) || (request.resource.data.cidade is string && request.resource.data.cidade.size() <= 60))
+        && (!('uf' in request.resource.data) || (request.resource.data.uf is string && request.resource.data.uf.size() <= 60))
+        && (!('ip' in request.resource.data) || (request.resource.data.ip is string && request.resource.data.ip.matches('^[0-9a-fA-F:.]{0,45}$')))
         && request.resource.data.keys().hasAll(['visitante', 'retorno', 'aparelho', 'origem', 'pagina', 'inicio', 'fim', 'segundos'])
         && request.resource.data.visitante is string && request.resource.data.visitante.matches('^[a-z0-9]{12}$')
         && request.resource.data.retorno is bool
