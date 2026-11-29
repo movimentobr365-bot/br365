@@ -97,6 +97,8 @@ window.__radarPushModuleReady = false;
       if (form) form.style.setProperty("display", state === "nenhum" ? "grid" : "none", "important");
       if (disableButton) disableButton.hidden = state !== "ativo";
       if (returnButton) returnButton.hidden = state !== "parado";
+      const extractButton = document.getElementById("verExtrato");
+      if (extractButton) extractButton.hidden = state === "nenhum";
       if (deleteContactButton) deleteContactButton.hidden = state === "nenhum";
       if (summary) summary.textContent = state === "ativo" ? "✅ Alertas ativos" : "Ativar alertas";
       if (state === "ativo" && cardTitle) {
@@ -226,7 +228,8 @@ window.__radarPushModuleReady = false;
           title: data.title || "🚨 Novo acidente na BR-365",
           body: data.body || "Um novo acidente foi registrado na BR-365.",
           accidentId: /^(prf|imp|epr)-/.test(String(data.id || "")) ? data.id : "",
-          url: data.url || ""
+          url: data.url || "",
+          extrato: data.extrato === true
         }
       };
     }
@@ -253,6 +256,22 @@ window.__radarPushModuleReady = false;
         body: "Olá, " + firstName + "! Seu cadastro foi concluído. Você receberá os alertas que escolheu. Obrigado por fazer parte deste movimento!",
         tag: "radar-br365-boas-vindas",
         url: SITE_URL
+      }));
+    }
+
+    // Painel da BR-365 (resumo): contagem total e os 3 últimos acidentes, logo depois das boas-vindas.
+    async function showExtract(registration) {
+      const D = window.DADOS;
+      if (!D || !Array.isArray(D.acidentes)) return;
+      const all = D.acidentes.filter((a) => a.km != null && a.data >= D.config.data_manifestacao);
+      const sum = (k) => all.reduce((t, a) => t + Number(a[k] || 0), 0);
+      const last = [...all].sort((a, b) => (b.data + (b.hora || "")).localeCompare(a.data + (a.hora || ""))).slice(0, 3);
+      const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+      const line = (a) => "• " + a.data.slice(8, 10) + "/" + a.data.slice(5, 7) + (a.hora ? " às " + a.hora.slice(0, 5) : "") + ", km " + String(a.km).replace(".", ",") + ": " + (a.tipo || "Acidente") + ", "
+        + (a.vitimas_pendente ? "vítimas a confirmar" : a.mortos || a.feridos ? [a.mortos ? plural(a.mortos, "morte", "mortes") : "", a.feridos ? plural(a.feridos, "ferido", "feridos") : ""].filter(Boolean).join(" e ") : "sem vítimas");
+      const body = plural(all.length, "acidente", "acidentes") + ", " + plural(sum("mortos"), "morte", "mortes") + " e " + plural(sum("feridos"), "ferido", "feridos") + " desde " + D.config.data_manifestacao.split("-").reverse().join("/") + ".\n" + last.map(line).join("\n");
+      await registration.showNotification("📊 Painel da BR-365", notificationOptions({
+        title: "📊 Painel da BR-365", body, tag: "radar-br365-extrato", url: SITE_URL, extrato: true
       }));
     }
 
@@ -643,6 +662,7 @@ onAuthStateChanged(auth, async (user) => {
 
         listenForeground(messaging, registration);
         showWelcome(registration, data.name).catch((error) => console.warn("Boas-vindas não exibidas:", error));
+        setTimeout(() => showExtract(registration).catch((error) => console.warn("Extrato não exibido:", error)), 3500);
 
         enableButton.textContent = "🔔 Quero receber alertas";
         enableButton.disabled = false;
