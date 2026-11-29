@@ -214,8 +214,8 @@ window.__radarPushModuleReady = false;
         body: data.body ||
           "Um novo acidente foi registrado na BR-365. Toque para conferir.",
 
-        icon: "icones/icone-192.png",
-        badge: "icones/icone-192.png",
+        icon: "icones/radar-192.png",
+        badge: "icones/radar-badge-96.png",
 
         tag: data.tag ||
           ("radar-br365-" + (data.id || Date.now())),
