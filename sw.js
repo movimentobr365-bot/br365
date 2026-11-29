@@ -62,8 +62,8 @@ self.addEventListener('push', (event) => {
     body,
     lang: 'pt-BR',
     timestamp: Date.now(),
-    icon: 'icones/icone-192.png',
-    badge: 'icones/icone-192.png',
+    icon: 'icones/radar-192.png',
+    badge: 'icones/radar-badge-96.png',
     tag: /^radar-br365-boas-vindas/.test(d.tag || '') ? 'radar-br365-boas-vindas' : d.tag || ('radar-br365-' + (d.id || carga.fcmMessageId || title)),
     renotify: false,
     data: { title: textos.title, body, accidentId: d.id || '', url: d.url || '' }
@@ -101,8 +101,8 @@ messaging.onBackgroundMessage((payload) => {
   const body = data.body || 'Um novo acidente foi registrado na BR-365.';
   const options = {
     body,
-    icon: 'icones/icone-192.png',
-    badge: 'icones/icone-192.png',
+    icon: 'icones/radar-192.png',
+    badge: 'icones/radar-badge-96.png',
     tag: data.tag || ('radar-br365-' + (data.id || Date.now())),
     renotify: false,
     data: {
@@ -121,8 +121,8 @@ messaging.onBackgroundMessage((payload) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v62';
-const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
+const CACHE = 'br365-v63';
+const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/radar-192.png', 'icones/radar-512.png', 'icones/radar-badge-96.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
