@@ -165,9 +165,35 @@ window.__radarPushModuleReady = false;
         data: {
           title: data.title || "🚨 Novo acidente na BR-365",
           body: data.body || "Um novo acidente foi registrado na BR-365.",
-          accidentId: data.id || ""
+          accidentId: /^(prf|imp|epr)-/.test(String(data.id || "")) ? data.id : "",
+          url: data.url || ""
         }
       };
+    }
+
+    // Com o Radar aberto na tela, o aviso precisa ser mostrado por aqui.
+    function listenForeground(messaging, registration) {
+      currentMessaging = messaging;
+      currentRegistration = registration;
+      if (foregroundUnsubscribe) return;
+      foregroundUnsubscribe = onMessage(messaging, async (payload) => {
+        const messageData = { ...(payload.notification || {}), ...(payload.data || {}) };
+        await currentRegistration?.showNotification(
+          messageData.title || "🚨 Novo acidente na BR-365",
+          notificationOptions(messageData)
+        );
+      });
+    }
+
+    // Boas-vindas na hora, no próprio aparelho (não depende do servidor).
+    async function showWelcome(registration, name) {
+      const firstName = String(name || "participante").trim().split(/\s+/)[0].slice(0, 60);
+      await registration.showNotification("👋 Bem-vindo ao Radar BR-365!", notificationOptions({
+        title: "👋 Bem-vindo ao Radar BR-365!",
+        body: "Olá, " + firstName + "! Seu cadastro foi concluído. Você receberá os alertas que escolheu. Obrigado por fazer parte deste movimento!",
+        tag: "radar-br365-boas-vindas",
+        url: SITE_URL
+      }));
     }
 
     async function registerDeviceAndSave(
@@ -279,6 +305,11 @@ onAuthStateChanged(auth, async (user) => {
     if (enableButton) { enableButton.disabled = active; enableButton.textContent = active ? "✅ Cadastro ativo neste celular" : "🔔 Cadastrar e ativar alertas neste celular"; }
     if (disableButton) disableButton.hidden = !active;
     if (deleteContactButton) deleteContactButton.hidden = false;
+    if (active && "Notification" in window && Notification.permission === "granted") {
+      isSupported().then(async (ok) => {
+        if (ok) listenForeground(getMessaging(app), await navigator.serviceWorker.ready);
+      }).catch(() => {});
+    }
     if (active) setStatus("Este celular já está cadastrado. Você pode descadastrar dos alertas quando quiser.");
     else if (contact.status === "descadastrado") setStatus("Seu descadastro está registrado. Seu cadastro permanece no histórico do Radar.");
   } catch (error) { console.error("Falha ao restaurar o cadastro:", error); }
@@ -379,7 +410,7 @@ onAuthStateChanged(auth, async (user) => {
         // Solicitar a permissão imediatamente dentro do toque do usuário.
         // Não colocar nenhum await antes desta chamada.
         setStatus(
-          "Aguardando a autorização de notificações do iPhone..."
+          "Aguardando a autorização de notificações do celular..."
         );
 
         const permissionPromise =
@@ -392,12 +423,16 @@ onAuthStateChanged(auth, async (user) => {
         if (permission !== "granted") {
           if (permission === "denied") {
             throw new Error(
-              "As notificações estão bloqueadas para este aplicativo. Verifique os Ajustes do iPhone e tente novamente."
+              isIOS()
+                ? "As notificações estão bloqueadas para este aplicativo. Verifique os Ajustes do iPhone e tente novamente."
+                : "As notificações estão bloqueadas para este site. Toque no cadeado ao lado do endereço, libere as notificações e tente novamente."
             );
           }
 
           throw new Error(
-            "O iPhone não confirmou a autorização. Abra o Radar pelo ícone da Tela de Início e toque novamente em Cadastrar e ativar alertas."
+            isIOS()
+              ? "O iPhone não confirmou a autorização. Abra o Radar pelo ícone da Tela de Início e toque novamente em Cadastrar e ativar alertas."
+              : "A autorização não foi confirmada. Toque novamente em Cadastrar e ativar alertas e escolha Permitir."
           );
         }
 
@@ -497,23 +532,8 @@ onAuthStateChanged(auth, async (user) => {
           registration
         );
 
-        currentMessaging = messaging;
-        currentRegistration = registration;
-
-        if (!foregroundUnsubscribe) {
-          foregroundUnsubscribe = onMessage(
-            messaging,
-            async (payload) => {
-              const messageData = payload.data || {};
-
-              await currentRegistration?.showNotification(
-                messageData.title ||
-                  "🚨 Novo acidente na BR-365",
-                notificationOptions(messageData)
-              );
-            }
-          );
-        }
+        listenForeground(messaging, registration);
+        showWelcome(registration, data.name).catch((error) => console.warn("Boas-vindas não exibidas:", error));
 
         enableButton.textContent = "✅ Cadastro concluído";
         enableButton.disabled = true;
@@ -609,7 +629,8 @@ onAuthStateChanged(auth, async (user) => {
 
     window.__radarPushModuleReady = true;
 
-    setStatus(
+    // Não apaga a mensagem de quem já está cadastrado.
+    if (!enableButton?.disabled && !/cadastr/i.test(status?.textContent || "")) setStatus(
       "Formulário pronto. Preencha seus dados e marque a autorização para ativar os alertas."
     );
 
