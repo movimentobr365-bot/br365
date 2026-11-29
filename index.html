@@ -1950,6 +1950,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
   <div class="menu-extra" id="menuExtra" hidden>
     <a href="#emergencia" class="menu-em">🆘 Telefones de emergência</a>
     <a href="#fontes" data-sec="fontes">ℹ️ Metodologia</a>
+    <a href="#painel" id="menuExtrato">📊 Painel da BR-365</a>
     <a href="memorial/">🕯️ Memorial das vítimas</a>
     <a href="#promessas" data-sec="promessas">📋 Obras e promessas</a>
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
@@ -2161,6 +2162,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
         <div id="jaCadastrado" class="ja-cadastro" hidden>
           <h4 id="jaCadastradoTitulo"></h4>
           <p id="jaCadastradoTexto"></p>
+          <button type="button" id="verExtrato" class="ja-voltar" hidden>📊 Ver o Painel da BR-365</button>
           <button type="button" id="desativarPush" class="ja-parar" hidden>🔕 Parar de receber alertas</button>
           <button type="button" id="reativarPush" class="ja-voltar" hidden>🔔 Voltar a receber alertas</button>
           <p id="jaCadastradoStatus" class="ja-status" role="status" aria-live="polite"></p>
@@ -3465,6 +3467,13 @@ tracadoReal();
   .bt-destaque{background:#ffd400;color:#17191d;border:2px solid #17191d;border-radius:11px;padding:9px 13px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.28)}
   @media (prefers-reduced-motion:reduce){.alvo-acidente svg,.alvo-acidente i{animation:none}}
 </style>
+<style id="extratoCss">
+  .ex-trechos{display:grid;gap:7px;margin:0 0 6px}.ex-trechos p{margin:0;font-size:15px;line-height:1.45;color:#2a3038}.ex-trechos i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
+  .ex-tit{margin:18px 0 10px;font-size:17px;color:#17191d}
+  .ex-item{display:grid;gap:4px;width:100%;text-align:left;margin:0 0 10px;padding:13px 15px;border:1px solid #e1e5ea;border-left:5px solid #ffd400;border-radius:14px;background:#f8f9fb;color:#20252d;font:inherit;cursor:pointer}
+  .ex-item .ex-l1{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14.5px;color:#4b535d}.ex-item .ex-l1 b{background:#1f6f43;color:#fff;border-radius:7px;padding:2px 9px}
+  .ex-item strong{font-size:16.5px;line-height:1.3}.ex-item .ex-v{font-weight:800;font-size:14.5px;color:#8a1219}.ex-item .ex-d{font-size:14.5px;line-height:1.5;color:#3f4852}.ex-item .ex-f{font-size:12.5px;color:#5d6670}.ex-item em{font-style:normal;font-weight:800;font-size:13.5px;color:#1f5f9f}
+</style>
 <style id="emergenciaCss">
   #emergencia{border-top:4px solid #d71920;scroll-margin-top:110px}
   #emergencia .em-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;padding:4px 18px 12px}
@@ -3706,9 +3715,33 @@ tracadoReal();
     cartaoTexto('Este acidente ainda não apareceu no painel', 'Feche e tente de novo em alguns minutos. O registro também pode ter sido corrigido pela fonte.');
   }
 
+  // Painel da BR-365 (resumo): contagem total, por trecho, e os 3 últimos acidentes completos.
+  function abrirExtrato() {
+    pedido++;
+    acidenteAtual = null;
+    const todos = D.acidentes.filter(a => a.km != null && a.data >= C.data_manifestacao);
+    const t = soma(todos), mes = todos.reduce((m, a) => a.data > m ? a.data : m, '').slice(0, 7), doMes = soma(todos.filter(a => a.data.startsWith(mes)));
+    const conc = soma(todos.filter(a => ehConc(a.km))), sem = soma(todos.filter(a => !ehConc(a.km)));
+    const ult = [...todos].sort((m, n) => (n.data + (n.hora || '')).localeCompare(m.data + (m.hora || ''))).slice(0, 3);
+    const cx = (r, v, c) => `<div class="${c || ''}"><small>${r}</small><b>${fmt(v)}</b></div>`;
+    const vit = a => a.vitimas_pendente ? 'Vítimas a confirmar' : plural(a.mortos, 'morte', 'mortes') + ' · ' + plural(a.feridos, 'ferido', 'feridos');
+    conteudo.innerHTML = `<div class="ca-cab"><div><h2>Painel da BR-365</h2><p>De Uberlândia à BR-040, de ${dataBR(C.data_manifestacao)} até hoje</p></div></div>
+      <div class="ca-grade">${cx('Acidentes', t.ac)}${cx('Mortes', t.m, 'ca-m')}${cx('Feridos', t.f, 'ca-f')}${cx('Batidas frontais', t.fr)}</div>
+      <div class="ex-trechos"><p><i style="background:#F07E13"></i><b>Com pedágio:</b> ${fmt(conc.ac)} acidentes, ${plural(conc.m, 'morte', 'mortes')} e ${plural(conc.f, 'ferido', 'feridos')}</p><p><i style="background:#2F6FB3"></i><b>Sem pedágio:</b> ${fmt(sem.ac)} acidentes, ${plural(sem.m, 'morte', 'mortes')} e ${plural(sem.f, 'ferido', 'feridos')}</p><p><i style="background:#17191d"></i><b>Em ${mes.slice(5)}/${mes.slice(0, 4)}:</b> ${plural(doMes.ac, 'acidente', 'acidentes')}, ${plural(doMes.m, 'morte', 'mortes')} e ${plural(doMes.f, 'ferido', 'feridos')}</p></div>
+      <h3 class="ex-tit">Os 3 últimos acidentes</h3>
+      ${ult.map(a => `<button type="button" class="ex-item" data-ex="${a.id}"><span class="ex-l1"><b>${kmBR(a.km)}</b>${dataBR(a.data)}${a.hora ? ' às ' + a.hora.slice(0, 5) : ''}</span><strong>${a.tipo || 'Acidente'}${a.municipio ? ' · ' + a.municipio : ''}</strong><span class="ex-v">${vit(a)} · ${ehConc(a.km) ? 'com pedágio' : 'sem pedágio'}</span>${a.descricao && a.descricao !== 'Mesmo acidente.' ? `<span class="ex-d">${a.descricao}</span>` : ''}<span class="ex-f">Fonte: ${(a.fontes || []).map(f => f.nome).slice(0, 2).join(', ')}</span><em>Ver tudo e o mapa ›</em></button>`).join('')}
+      <p class="ca-nota">Fontes: PRF, EPR Triângulo e imprensa da região. Os números podem mudar quando novas informações são confirmadas.</p>`;
+    conteudo.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => { apagarRecado(); abrirPorId(b.dataset.ex); }));
+    zap.href = 'https://wa.me/?text=' + encodeURIComponent('📊 *Painel da BR-365* (desde ' + dataBR(C.data_manifestacao) + ')\n' + fmt(t.ac) + ' acidentes, ' + fmt(t.m) + ' mortes e ' + fmt(t.f) + ' feridos.\n\nÚltimos acidentes:\n' + ult.map(a => '• ' + dataBR(a.data) + (a.hora ? ' às ' + a.hora.slice(0, 5) : '') + ', ' + kmBR(a.km) + ': ' + (a.tipo || 'Acidente') + ' (' + vit(a) + ')').join('\n') + '\n\nInstale o Radar: https://www.movimentobr365.com.br/app/?de=whatsapp');
+    mostrar('Painel da BR-365', false, true, false);
+  }
+  document.getElementById('verExtrato')?.addEventListener('click', abrirExtrato);
+  document.getElementById('menuExtrato')?.addEventListener('click', ev => { ev.preventDefault(); abrirExtrato(); });
+
   function abrirAviso(aviso) {
     if (!aviso) return;
     if (ehAcidente(aviso.id)) { abrirPorId(aviso.id); return; }
+    if (aviso.extrato) { abrirExtrato(); return; }
     if (aviso.teste) { // teste da gestão: mostra o último acidente registrado, avisando que é teste
       const ult = D.acidentes.filter(x => x.km != null && x.lat != null).sort((m, n) => (n.data + (n.hora || '')).localeCompare(m.data + (m.hora || '')))[0];
       if (ult) { abrirResumoAcidente(ult); selo.textContent = 'TESTE · último acidente registrado'; return; }
