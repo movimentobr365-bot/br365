@@ -2164,54 +2164,33 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
           <button type="button" id="excluirContato" class="ja-excluir" hidden>Quero excluir meus dados</button>
         </div>
         <form id="formPush" class="form-alertas">
-          <label for="pushNome">Seu nome <small>(obrigatório)</small></label>
-          <input id="pushNome" name="nome" type="text" minlength="3" maxlength="80" autocomplete="name" placeholder="Nome completo" required>
-          <label for="pushTelefone">Seu celular (WhatsApp) com DDD <small>(obrigatório)</small></label>
-          <input id="pushTelefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(34) 99999-9999" required>
-          <fieldset class="alerta-perfil">
-            <legend>Identifique seu perfil:</legend>
-            <div class="alerta-perfis">
-              <label class="alerta-opcao">
-                <input type="radio" name="perfil" value="Pessoa física" required>
-                <span>👤 Sou pessoa física</span>
-              </label>
-              <label class="alerta-opcao">
-                <input type="radio" name="perfil" value="Pessoa jurídica" required>
-                <span>🏢 Sou pessoa jurídica</span>
-              </label>
-            </div>
-          </fieldset>
-          <fieldset class="alerta-perfil">
-            <legend>Você acompanha o Radar como:</legend>
-            <div class="alerta-perfis">
-              <label class="alerta-opcao"><input type="radio" name="audiencia" value="Pessoa" checked required><span>👤 Pessoa / motorista</span></label>
-              <label class="alerta-opcao"><input type="radio" name="audiencia" value="Imprensa"><span>📰 Imprensa / veículo de comunicação</span></label>
-            </div>
-          </fieldset>
-          <div id="pushJuridicaWrap" hidden>
-            <label for="pushEmpresa">Nome da empresa ou organização</label>
-            <input id="pushEmpresa" name="empresa" type="text" maxlength="120" placeholder="Digite o nome da empresa ou organização">
-            <label for="pushCompanyType">Tipo de organização</label>
-            <select id="pushCompanyType" name="companyType">
-              <option value="">Selecione</option>
-              <option>Empresa privada</option><option>Comércio</option><option>Entidade ou associação</option>
-              <option>Órgão público</option><option>Veículo de comunicação</option><option>Outro</option>
-            </select>
-            <label for="pushActivity">Atividade / área de atuação</label>
-            <input id="pushActivity" name="activity" type="text" maxlength="120" placeholder="Ex.: transporte, imprensa, comércio...">
+          <div class="fc-linha">
+            <div class="fc-campo"><label for="pushNome">Seu nome *</label>
+              <input id="pushNome" name="nome" type="text" minlength="3" maxlength="80" autocomplete="name" placeholder="Nome e sobrenome" required></div>
+            <div class="fc-campo"><label for="pushTelefone">Celular com DDD *</label>
+              <input id="pushTelefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(34) 99999-9999" required></div>
+            <div class="fc-campo"><label for="pushTipo">Você é *</label>
+              <select id="pushTipo" name="tipo" required><option value="">Escolha na lista</option><optgroup label="Pessoa"><option>Motorista de carro</option><option>Motorista de caminhão</option><option>Motociclista</option><option>Uso ônibus ou van</option><option>Moro perto da BR-365</option><option>Produção rural</option><option>Estudante</option><option>Saúde, resgate ou segurança</option><option>Liderança política</option><option>Outro</option></optgroup><optgroup label="Empresa, órgão ou imprensa"><option data-org="Empresa privada">Empresa ou comércio</option><option data-org="Empresa privada">Transportadora</option><option data-org="Órgão público">Órgão público</option><option data-org="Entidade ou associação">Associação ou entidade</option><option data-org="Veículo de comunicação">Imprensa</option></optgroup></select></div>
           </div>
-          <fieldset class="alerta-preferencias">
-            <legend>Quais avisos você deseja receber?</legend>
-            <label class="alerta-opcao"><input type="checkbox" id="notifyAccidents" checked><span>🚨 Novo acidente registrado na BR-365</span></label>
-            <label class="alerta-opcao"><input type="checkbox" id="notifyRadarUpdates" checked><span>📡 Atualizações dos dados e do painel Radar</span></label>
-            <label class="alerta-opcao"><input type="checkbox" id="notifyMovement" checked><span>✊ Novidades na sessão O Movimento</span></label>
-          </fieldset>
-          <label class="alerta-consent">
-            <input type="checkbox" id="contactConsent" required>
-            <span>Autorizo o Movimento BR-365 a utilizar meu nome, WhatsApp e demais dados informados para realizar meu cadastro, administrar e enviar os alertas que selecionei. Meus dados não serão usados para publicidade ou campanhas. Posso parar os alertas a qualquer momento: nesse caso, meus dados continuam guardados no cadastro interno do Radar, até que eu peça a exclusão.</span>
-          </label>
-          <button type="submit" id="ativarPush" class="alertas-cta">🔔 Quero receber alertas no meu celular</button>
-          <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">Preencha seus dados e marque a autorização para concluir o cadastro. O navegador também solicitará a permissão para enviar notificações.</p>
+          <div class="fc-linha" id="pushJuridicaWrap" hidden>
+            <div class="fc-campo"><label for="pushEmpresa">Nome da empresa, órgão ou veículo *</label>
+              <input id="pushEmpresa" name="empresa" type="text" minlength="2" maxlength="120" autocomplete="organization" placeholder="Nome"></div>
+          </div>
+          <div class="fc-local">
+            <div class="fc-campo"><label for="pushEstado">Estado *</label>
+              <select id="pushEstado" name="estado" required autocomplete="address-level1"><option>AC</option><option>AL</option><option>AM</option><option>AP</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option selected>MG</option><option>MS</option><option>MT</option><option>PA</option><option>PB</option><option>PE</option><option>PI</option><option>PR</option><option>RJ</option><option>RN</option><option>RO</option><option>RR</option><option>RS</option><option>SC</option><option>SE</option><option>SP</option><option>TO</option></select></div>
+            <div class="fc-campo"><label for="pushCidade">Cidade *</label>
+              <select id="pushCidade" name="cidade" required autocomplete="address-level2"><option value="">Carregando…</option></select></div>
+          </div>
+          <details class="fc-mais"><summary>Avisos que vou receber (todos)</summary>
+            <label><input type="checkbox" id="notifyAccidents" checked> 🚨 Novo acidente na BR-365</label>
+            <label><input type="checkbox" id="notifyRadarUpdates" checked> 📡 Atualizações do Radar</label>
+            <label><input type="checkbox" id="notifyMovement" checked> ✊ Novidades de O Movimento</label>
+          </details>
+          <label class="fc-aceite"><input type="checkbox" id="contactConsent" required><span>Autorizo o uso dos meus dados para o cadastro e o envio dos alertas, como explicado abaixo.</span></label>
+          <details class="fc-mais"><summary>Como usamos seus dados</summary><p>Autorizo o Movimento BR-365 a utilizar meu nome, WhatsApp e demais dados informados para realizar meu cadastro, administrar e enviar os alertas que selecionei. Meus dados não serão usados para publicidade ou campanhas. Posso parar os alertas a qualquer momento: nesse caso, meus dados continuam guardados no cadastro interno do Radar, até que eu peça a exclusão.</p></details>
+          <button type="submit" id="ativarPush" class="alertas-cta">🔔 Quero receber alertas</button>
+          <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">O celular vai pedir permissão para mostrar os avisos: toque em Permitir.</p>
         </form>
           </div>
             </details>
@@ -2462,35 +2441,55 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
 
 <main>
   <section class="mov" id="movimento">
-    <h3>✊ Nossa luta</h3>
-    <p class="dica">Moradores, produtores, caminhoneiros e lideranças do Alto Paranaíba e do Noroeste de Minas que foram para a beira da rodovia cobrar uma coisa simples: <b style="color:#fff">primeiro a obra, depois o pedágio</b>. O movimento é pacífico e cobra a duplicação imediata da BR-365, porque quem usa essa estrada todo dia está perdendo a vida nela.</p>
-    <h4 class="ato">▲ 1º ato · 02/02/2026 · trevo de Coromandel (BR-365 com MG-188)</h4>
-    <div class="galeria">
+    <header class="mv-topo"><small>MOVIMENTO BR-365</small><h3>Nossa luta</h3>
+      <p class="mv-lema">Primeiro a obra, depois o pedágio.</p>
+      <p>Moradores, produtores, caminhoneiros e lideranças do Alto Paranaíba e do Noroeste de Minas foram para a beira da rodovia. O movimento é pacífico e cobra a duplicação imediata da BR-365, porque quem usa essa estrada todo dia está perdendo a vida nela.</p></header>
+    <ul class="mv-marcos">
+      <li><b>2 atos</b><span>na beira da rodovia, em 02 e 07/02/2026</span></li>
+      <li class="ok"><b>Edital revogado</b><span>em 13/02/2026, o governo de Minas revogou o edital do Lote Noroeste</span></li>
+      <li class="ok"><b>Licença Prévia</b><span>da duplicação Patos de Minas–Patrocínio, em 25/09/2026</span></li>
+      <li class="prox"><b>Agora</b><span>cobrar a licitação e a obra</span></li>
+    </ul>
+    <h4 class="ato">1º ato · 02/02/2026 · trevo de Coromandel (BR-365 com MG-188)</h4>
+    <div class="mv-fotos" tabindex="0" role="group" aria-label="Fotos do 1º ato">
       <figure><img src="fotos/ato4.jpg" alt="Faixa Acorda Região! Pedágio sem obras não!" loading="lazy"><figcaption>Os primeiros do movimento: Anderson, Marcão, Chicão, Arthur e Lucas</figcaption></figure>
       <figure><img src="fotos/ato2.jpg" alt="Manifestantes de punho erguido com camisetas do movimento" loading="lazy"><figcaption>Debaixo de chuva, de punho erguido</figcaption></figure>
       <figure><img src="fotos/ato3.jpg" alt="Grupo de manifestantes com cartazes na beira da rodovia" loading="lazy"><figcaption>Povo na beira da pista</figcaption></figure>
       <figure><img src="fotos/ato7.jpg" alt="Lideranças da região com os cartazes do movimento" loading="lazy"><figcaption>Lideranças da região juntas</figcaption></figure>
       <figure><img src="fotos/ato1.jpg" alt="Dois manifestantes de punho fechado" loading="lazy"><figcaption>Pedágio sem obra, não!</figcaption></figure>
     </div>
-    <h4 class="ato">▲ 2º ato · 07/02/2026 · trevo da Pipoca, Patos de Minas</h4>
-    <div class="galeria g3">
+    <h4 class="ato">2º ato · 07/02/2026 · trevo da Pipoca, Patos de Minas</h4>
+    <div class="mv-fotos" tabindex="0" role="group" aria-label="Fotos do 2º ato">
       <figure><img src="fotos/patos_falcao.jpg" alt="Marcão fala ao microfone ao lado de Luís Eduardo Falcão" loading="lazy"><figcaption>Marcão ao microfone, ao lado de Luís Eduardo Falcão, então prefeito de Patos de Minas e hoje vice-governador eleito</figcaption></figure>
       <figure><img src="fotos/patos_grupo.jpg" alt="Manifestantes com faixas na pista molhada" loading="lazy"><figcaption>Faixas na pista: "Sem obras e duplicação, pedágio não!"</figcaption></figure>
       <figure><img src="fotos/patos_faixa.jpg" alt="Manifestantes com a faixa Acorda Região" loading="lazy"><figcaption>"Acorda, Região!" em Patos de Minas</figcaption></figure>
     </div>
-    <ol class="linha-tempo">
-      <li><b>Janeiro de 2026 · O alerta</b><span>O governo de Minas põe em licitação o Lote Noroeste: a BR-365 entre Patrocínio, Patos de Minas e a BR-040 iria para concessão com pedágio, sem a duplicação que a estrada pede. O movimento convoca o povo.</span><br><a href="https://www.em.com.br/gerais/2026/01/7344643-br-365-moradores-protestam-contra-criacao-de-pedagios-e-pedem-duplicacao.html" target="_blank" rel="noopener">Estado de Minas</a></li>
-      <li><b>02/02/2026 · 1º ato, em Coromandel</b><span>Das 8h às 13h, no trevo da BR-365 com a MG-188, no acesso a Coromandel, com acompanhamento da PRF e presença de prefeitos da região. Debaixo de chuva.</span><br><a href="https://www.em.com.br/gerais/2026/02/7345487-moradores-protestam-contra-pedagio-sem-obras-na-br-365.html" target="_blank" rel="noopener">Estado de Minas</a> · <a href="https://difusora95.com.br/noticias/manifestantes-protestam-contra-pedagio-sem-obras-na-br-365/" target="_blank" rel="noopener">Difusora 95</a> · <a href="https://www.instagram.com/p/DUTqIDbEQ1y/" target="_blank" rel="noopener">fotos do movimento</a></li>
-      <li><b>03/02/2026 · Na TV</b><span>O movimento leva a pauta à TV Integração (Globo), em Uberlândia: "Não somos contra o progresso. Somos contra pagar antes de receber."</span><br><a href="https://www.instagram.com/p/DUSuySOjiYb/" target="_blank" rel="noopener">@omarcaobr</a></li>
-      <li><b>07/02/2026 · 2º ato, em Patos de Minas</b><span>O movimento cresce e chega ao trevo da Pipoca, em Patos de Minas, com a presença do prefeito Luís Eduardo Falcão, hoje vice-governador eleito.</span><br><a href="https://www.instagram.com/p/DUeFB5nkTtj/" target="_blank" rel="noopener">@omarcaobr</a> · <a href="https://www.instagram.com/p/DUeIn05EQGq/" target="_blank" rel="noopener">@movimentobr365</a></li>
-      <li><b>09/02/2026 · Recado ao governo de Minas</b><span>O movimento cobra o governador e o vice: diálogo, solução e compromisso com as estradas da região.</span><br><a href="https://www.instagram.com/p/DUjglfbDSkq/" target="_blank" rel="noopener">@movimentobr365</a></li>
-      <li class="vitoria"><b>13/02/2026 · Edital revogado 🏆</b><span>O Ministério dos Transportes não aceita entregar a BR-365 ao Estado, e o governo de Minas revoga o edital do Lote Noroeste. A duplicação passa a ser do DNIT. Pedágio sem obra, não!</span><br><a href="https://www.patrocinioonline.com.br/noticia/apos-decisao-da-uniao-estado-revoga-edital-que-incluia-a-br-365-entre-uberlandia-e-patrocinio-84054.html" target="_blank" rel="noopener">Patrocínio Online</a> · <a href="https://www.instagram.com/p/DUtFmOZjTHE/" target="_blank" rel="noopener">@omarcaobr</a></li>
-      <li><b>30/03/2026 · O desafio</b><span>O governador Mateus Simões diz ser contra pedágio sem obra. O movimento responde: então suspenda a cobrança enquanto não houver obra de verdade.</span><br><a href="https://www.instagram.com/p/DWjIqpwjXTe/" target="_blank" rel="noopener">@movimentobr365</a></li>
-      <li class="vitoria"><b>25/09/2026 · Licença da duplicação 🏆</b><span>O Copam aprova a Licença Prévia da duplicação da BR-365 entre Patos de Minas e Patrocínio. A próxima cobrança é a licitação e a obra.</span><br><a href="https://www.patosja.com.br/Meio%20Ambiente/copam-concede-licenca-previa-para-duplicacao-da-br-365-entre-patos-de-minas-e-patrocinio" target="_blank" rel="noopener">PatosJá</a> · <a href="https://www.instagram.com/p/DdtwMeCOVnL/" target="_blank" rel="noopener">@movimentobr365</a></li>
-      <li><b>02/10/2026 · De novo no mesmo lugar</b><span>Duas carretas batem no mesmo trecho onde, meses antes, dois caminhoneiros morreram numa batida de frente. Duplicação já!</span><br><a href="https://www.instagram.com/p/Dd_6nTcJokR/" target="_blank" rel="noopener">@movimentobr365</a></li>
-      <li><b>Hoje · Este painel</b><span>Cada acidente desde a manifestação, no km onde aconteceu, atualizado todo dia com dados da PRF e da imprensa.</span></li>
-      <li class="proximo"><b>A próxima cobrança</b><span>Licitação e obra de duplicação pelo DNIT, de Uberlândia até a BR-040. Duplicação já!</span></li>
-    </ol>
+    <h4 class="ato">A história, passo a passo</h4>
+    <div class="mv-fases">
+      <details class="mv-fase"><summary><span>Jan e fev de 2026</span><b>O povo vai para a estrada</b></summary>
+      <ol class="mv-linha">
+        <li class=""><time>Janeiro de 2026</time><h5>O alerta</h5><p>O governo de Minas põe em licitação o Lote Noroeste: a BR-365 entre Patrocínio, Patos de Minas e a BR-040 iria para concessão com pedágio, sem a duplicação que a estrada pede. O movimento convoca o povo.</p><div class="mv-fontes">Fonte: <a href="https://www.em.com.br/gerais/2026/01/7344643-br-365-moradores-protestam-contra-criacao-de-pedagios-e-pedem-duplicacao.html" target="_blank" rel="noopener">Estado de Minas</a></div></li>
+        <li class=""><time>02/02/2026</time><h5>1º ato, em Coromandel</h5><p>Das 8h às 13h, no trevo da BR-365 com a MG-188, no acesso a Coromandel, com acompanhamento da PRF e presença de prefeitos da região. Debaixo de chuva.</p><div class="mv-fontes">Fonte: <a href="https://www.em.com.br/gerais/2026/02/7345487-moradores-protestam-contra-pedagio-sem-obras-na-br-365.html" target="_blank" rel="noopener">Estado de Minas</a> · <a href="https://difusora95.com.br/noticias/manifestantes-protestam-contra-pedagio-sem-obras-na-br-365/" target="_blank" rel="noopener">Difusora 95</a> · <a href="https://www.instagram.com/p/DUTqIDbEQ1y/" target="_blank" rel="noopener">fotos do movimento</a></div></li>
+        <li class=""><time>03/02/2026</time><h5>Na TV</h5><p>O movimento leva a pauta à TV Integração (Globo), em Uberlândia: "Não somos contra o progresso. Somos contra pagar antes de receber."</p><div class="mv-fontes">Fonte: <a href="https://www.instagram.com/p/DUSuySOjiYb/" target="_blank" rel="noopener">@omarcaobr</a></div></li>
+        <li class=""><time>07/02/2026</time><h5>2º ato, em Patos de Minas</h5><p>O movimento cresce e chega ao trevo da Pipoca, em Patos de Minas, com a presença do prefeito Luís Eduardo Falcão, hoje vice-governador eleito.</p><div class="mv-fontes">Fonte: <a href="https://www.instagram.com/p/DUeFB5nkTtj/" target="_blank" rel="noopener">@omarcaobr</a> · <a href="https://www.instagram.com/p/DUeIn05EQGq/" target="_blank" rel="noopener">@movimentobr365</a></div></li>
+        <li class=""><time>09/02/2026</time><h5>Recado ao governo de Minas</h5><p>O movimento cobra o governador e o vice: diálogo, solução e compromisso com as estradas da região.</p><div class="mv-fontes">Fonte: <a href="https://www.instagram.com/p/DUjglfbDSkq/" target="_blank" rel="noopener">@movimentobr365</a></div></li>
+      </ol></details>
+      <details class="mv-fase" open><summary><span>13/02/2026</span><b>A primeira vitória</b></summary>
+      <ol class="mv-linha">
+        <li class="vitoria"><time>13/02/2026</time><h5>Edital revogado 🏆</h5><p>O Ministério dos Transportes não aceita entregar a BR-365 ao Estado, e o governo de Minas revoga o edital do Lote Noroeste. A duplicação passa a ser do DNIT. Pedágio sem obra, não!</p><div class="mv-fontes">Fonte: <a href="https://www.patrocinioonline.com.br/noticia/apos-decisao-da-uniao-estado-revoga-edital-que-incluia-a-br-365-entre-uberlandia-e-patrocinio-84054.html" target="_blank" rel="noopener">Patrocínio Online</a> · <a href="https://www.instagram.com/p/DUtFmOZjTHE/" target="_blank" rel="noopener">@omarcaobr</a></div></li>
+      </ol></details>
+      <details class="mv-fase"><summary><span>Mar a out de 2026</span><b>A cobrança continua</b></summary>
+      <ol class="mv-linha">
+        <li class=""><time>30/03/2026</time><h5>O desafio</h5><p>O governador Mateus Simões diz ser contra pedágio sem obra. O movimento responde: então suspenda a cobrança enquanto não houver obra de verdade.</p><div class="mv-fontes">Fonte: <a href="https://www.instagram.com/p/DWjIqpwjXTe/" target="_blank" rel="noopener">@movimentobr365</a></div></li>
+        <li class="vitoria"><time>25/09/2026</time><h5>Licença da duplicação 🏆</h5><p>O Copam aprova a Licença Prévia da duplicação da BR-365 entre Patos de Minas e Patrocínio. A próxima cobrança é a licitação e a obra.</p><div class="mv-fontes">Fonte: <a href="https://www.patosja.com.br/Meio%20Ambiente/copam-concede-licenca-previa-para-duplicacao-da-br-365-entre-patos-de-minas-e-patrocinio" target="_blank" rel="noopener">PatosJá</a> · <a href="https://www.instagram.com/p/DdtwMeCOVnL/" target="_blank" rel="noopener">@movimentobr365</a></div></li>
+        <li class=""><time>02/10/2026</time><h5>De novo no mesmo lugar</h5><p>Duas carretas batem no mesmo trecho onde, meses antes, dois caminhoneiros morreram numa batida de frente. Duplicação já!</p><div class="mv-fontes">Fonte: <a href="https://www.instagram.com/p/Dd_6nTcJokR/" target="_blank" rel="noopener">@movimentobr365</a></div></li>
+      </ol></details>
+      <details class="mv-fase" open><summary><span>Hoje</span><b>O que falta</b></summary>
+      <ol class="mv-linha">
+        <li class=""><time>Hoje</time><h5>Este painel</h5><p>Cada acidente desde a manifestação, no km onde aconteceu, atualizado todo dia com dados da PRF e da imprensa.</p></li>
+        <li class="proximo"><time>Agora</time><h5>A próxima cobrança</h5><p>Licitação e obra de duplicação pelo DNIT, de Uberlândia até a BR-040. Duplicação já!</p></li>
+      </ol></details>
+    </div>
     <div class="chamada">Essa luta é de todos. Entre no grupo, acompanhe e compartilhe.<span class="chamada-bts"><a class="zap" href="https://chat.whatsapp.com/BVSPz3aiAOjIN6pGvh2V3P" target="_blank" rel="noopener">💬 Entrar no grupo do WhatsApp</a><a href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">Seguir @movimentobr365</a></span></div>
   </section>
 
@@ -2565,8 +2564,13 @@ const todasCoords = [], linhasAprox = [];
 async function tracadoReal() {
   const q = '[out:json][timeout:60];way["highway"]["ref"~"365"](-19.0,-48.30,-17.90,-45.50);out geom;';
   try {
+    // desenho real da rodovia guardado no próprio site (OpenStreetMap); sem ele, pergunta direto ao OpenStreetMap
     let j = null;
-    for (const s of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']) {
+    try {
+      const r = await fetch('estrada.json');
+      if (r.ok) j = {elements: (await r.json()).vias.map(v => ({tags: {highway: 'trunk'}, geometry: v.map(([lat, lon]) => ({lat, lon}))}))};
+    } catch (e) {}
+    if (!j) for (const s of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']) {
       try { const r = await fetch(s, {method: 'POST', body: 'data=' + encodeURIComponent(q)}); if (r.ok) { j = await r.json(); break; } } catch (e) {}
     }
     if (!j) return;
@@ -2703,6 +2707,38 @@ document.addEventListener('keydown', e => {
     setTimeout(() => mapa.invalidateSize(), 80);
   }
 });
+// "Ver no mapa": aproxima do ponto do acidente e deixa só ele em destaque.
+const destaque = L.layerGroup().addTo(mapa);
+const botaoDestaque = L.control({position: 'topright'});
+botaoDestaque.onAdd = () => {
+  const b = L.DomUtil.create('button', 'bt-destaque');
+  b.type = 'button';
+  b.textContent = '✕ Ver mapa completo';
+  L.DomEvent.disableClickPropagation(b);
+  b.onclick = () => { limparDestaque(); enquadrar(); };
+  return b;
+};
+function limparDestaque() {
+  destaque.clearLayers();
+  botaoDestaque.remove();
+  mapa.getContainer().classList.remove('tem-destaque');
+}
+window.destacarNoMapa = a => {
+  if (!a || a.lat == null || a.lon == null) return;
+  limparDestaque();
+  const pt = [a.lat, a.lon];
+  const cor = Number(a.mortos) > 0 ? '#d71920' : Number(a.feridos) > 0 ? '#e09b00' : '#4b535d';
+  const html = `<div class="alvo-acidente" style="color:${cor}"><i></i><i></i><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 61S8 34 8 23a24 24 0 1 1 48 0C56 34 32 61 32 61Z" fill="currentColor" stroke="#fff" stroke-width="3.5"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M15 24h14l4 8H12zM36 24h13l4 8H33z"/><path d="M16 32v5m15-5v5m4-5v5m15-5v5"/></g></svg></div>`;
+  L.marker(pt, {zIndexOffset: 9000, title: 'Abrir detalhes do acidente', icon: L.divIcon({className: 'alvo-wrap', html, iconSize: [62, 74], iconAnchor: [31, 71]})})
+    .bindTooltip(`<b>${kmBR(a.km)}${a.municipio ? ' · ' + a.municipio : ''}</b><br>${a.tipo || 'Acidente'} · ${dataBR(a.data)}`, {permanent: true, direction: 'top', offset: [0, -72], className: 'alvo-tt'})
+    .on('click', () => window.abrirResumoAcidente?.(a)).addTo(destaque);
+  mapa.getContainer().classList.add('tem-destaque');
+  botaoDestaque.addTo(mapa);
+  mapa.invalidateSize();
+  mapa.setView(pt, 14.5, {animate: true});
+  // centraliza de novo quando a rolagem da página terminar (e deixa espaço para a etiqueta)
+  setTimeout(() => { mapa.invalidateSize(); mapa.setView(pt, 14.5, {animate: false}); mapa.panBy([0, -60], {animate: false}); }, 700);
+};
 const marcadores = {};
 
 /* ---------- fontes e redes sociais ---------- */
@@ -2953,6 +2989,7 @@ function desenhar() {
   }
 
   // bolinhas
+  limparDestaque();
   camada.clearLayers();
   const recentes = lista.filter(a => a.lat != null)
     .sort((x, y) => (y.data + (y.hora || '')).localeCompare(x.data + (x.hora || ''))).slice(0, 3);
@@ -3369,7 +3406,88 @@ tracadoReal();
 
 <script id="radarPushModule" type="module" src="push.js?v=21"></script>
 
+<style id="destaqueMapaCss">
+  .alvo-wrap{background:none;border:0}
+  .alvo-acidente{position:relative;width:62px;height:74px}
+  .alvo-acidente svg{position:absolute;inset:0;width:62px;height:74px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.45));transform-origin:50% 96%;animation:alvo-cai .5s cubic-bezier(.2,1.5,.5,1),alvo-pisca .9s .5s infinite alternate ease-in-out}
+  .alvo-acidente i{position:absolute;left:50%;bottom:3px;width:24px;height:24px;margin:0 0 -12px -12px;border-radius:50%;border:4px solid currentColor;animation:alvo-onda 1.8s infinite ease-out}
+  .alvo-acidente i+i{animation-delay:.9s}
+  @keyframes alvo-onda{from{transform:scale(.4);opacity:1}to{transform:scale(4.4);opacity:0}}
+  @keyframes alvo-pisca{from{transform:scale(1);opacity:1}to{transform:scale(1.22);opacity:.55}}
+  @keyframes alvo-cai{from{transform:translateY(-46px);opacity:0}}
+  .leaflet-tooltip.alvo-tt{background:#17191d;color:#fff;border:2px solid #ffd400;border-radius:10px;padding:7px 11px;font-size:13px;line-height:1.35;text-align:center;box-shadow:0 5px 18px rgba(0,0,0,.35)}
+  .leaflet-tooltip.alvo-tt b{color:#ffd400;font-size:15px}
+  .leaflet-tooltip-top.alvo-tt::before{border-top-color:#ffd400}
+  .tem-destaque .ocorrencia-pin-wrap{opacity:.45!important}
+  .tem-destaque .pisca-ic,.tem-destaque .novo-tt,.tem-destaque .placa-w{opacity:0!important;pointer-events:none!important}
+  .bt-destaque{background:#ffd400;color:#17191d;border:2px solid #17191d;border-radius:11px;padding:9px 13px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+  @media (prefers-reduced-motion:reduce){.alvo-acidente svg,.alvo-acidente i{animation:none}}
+</style>
+<style id="movCss">
+  footer,footer p,footer li,footer span{color:#e6e6e6!important}footer b,footer strong{color:#ffd400!important}footer a{color:#fff!important}footer>div,footer .aviso{background:#262626!important;border-color:#4a4a4a!important;color:#e6e6e6!important}footer *{background-color:transparent}#movimento .mv-fotos{scrollbar-width:thin;scrollbar-color:#ffd400 #2c2c2c}
+  #movimento{padding:0!important;overflow:hidden}
+  #movimento .mv-topo{padding:26px 26px 18px;background:linear-gradient(150deg,#222 0,#171717 70%);border-bottom:1px solid #333}
+  #movimento .mv-topo small{color:#ffd400;font-weight:900;font-size:12px;letter-spacing:.14em}
+  #movimento .mv-topo h3{padding:0;margin:4px 0 8px;font-size:clamp(28px,6vw,42px);line-height:1.05}
+  #movimento .mv-topo .mv-lema{font-size:clamp(18px,4vw,24px);font-weight:900;color:#fff!important;margin:0 0 10px;padding-left:12px;border-left:5px solid #ffd400;line-height:1.25}
+  #movimento .mv-topo p{margin:0;max-width:820px;font-size:16px;line-height:1.6}
+  #movimento .mv-marcos{list-style:none;margin:0;padding:18px 26px 4px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  #movimento .mv-marcos li{background:#242424;border-radius:14px;padding:14px 15px;border-top:4px solid #ffd400}
+  #movimento .mv-marcos li.ok{border-top-color:#73d69a}
+  #movimento .mv-marcos b{display:block;font-size:18px;color:#fff;line-height:1.2}
+  #movimento .mv-marcos span{display:block;margin-top:5px;font-size:13.5px;line-height:1.4;color:#dcdcdc}
+  #movimento .mv-marcos .prox{background:#ffd400}#movimento .mv-marcos .prox b,#movimento .mv-marcos .prox span{color:#171717}
+  #movimento h4.ato{margin:24px 26px 10px;font-size:17px;line-height:1.3}
+  #movimento .mv-fotos{display:flex;gap:10px;overflow-x:auto;padding:0 26px 10px;scroll-snap-type:x mandatory;scroll-padding:26px;-webkit-overflow-scrolling:touch}
+  #movimento .mv-fotos figure{flex:0 0 min(74%,330px);margin:0;scroll-snap-align:start;background:#242424;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  #movimento .mv-fotos img{width:100%;height:230px;object-fit:cover;object-position:50% 25%;display:block}
+  #movimento .mv-fotos figcaption{padding:10px 13px 12px;font-size:13.5px;line-height:1.4;font-weight:600;color:#f0f0f0}
+  #movimento .mv-fases{padding:0 26px;display:grid;gap:10px}
+  #movimento .mv-fase{background:#222;border-radius:14px;overflow:hidden}
+  #movimento .mv-fase summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:150px 1fr 26px;gap:12px;align-items:center;padding:15px 16px}
+  #movimento .mv-fase summary::-webkit-details-marker{display:none}
+  #movimento .mv-fase summary span{color:#ffd400;font-size:13px;font-weight:800}
+  #movimento .mv-fase summary b{font-size:17px;color:#fff}
+  #movimento .mv-fase summary::after{content:"+";font-size:24px;line-height:1;color:#ffd400;text-align:center}
+  #movimento .mv-fase[open] summary::after{content:"−"}
+  #movimento .mv-linha{list-style:none;margin:0;padding:2px 18px 8px}
+  #movimento .mv-linha li{position:relative;margin:0 0 0 7px;padding:0 0 20px 24px;border-left:3px solid #ffd400}
+  #movimento .mv-linha li:last-child{border-left-color:transparent;padding-bottom:8px}
+  #movimento .mv-linha li::before{content:"";position:absolute;left:-10px;top:2px;width:17px;height:17px;border-radius:50%;background:#ffd400;border:4px solid #222}
+  #movimento .mv-linha li.vitoria::before{background:#73d69a}
+  #movimento .mv-linha time{font-size:12.5px;font-weight:800;color:#ffd400}
+  #movimento .mv-linha .vitoria time{color:#73d69a}
+  #movimento .mv-linha h5{margin:2px 0 5px;font-size:17px;line-height:1.3;color:#fff}
+  #movimento .mv-linha p{margin:0;font-size:15.5px;line-height:1.55}
+  #movimento .mv-linha .proximo p{font-weight:800;color:#ffd400!important}
+  #movimento .mv-fontes{margin-top:6px;font-size:13px;color:#c9c9c9}#movimento .mv-fontes a{color:#dfe7ef}
+  #movimento .chamada{margin:22px 26px 26px!important}
+  @media(max-width:760px){
+    #movimento .mv-topo{padding:20px 16px 16px}#movimento .mv-marcos{padding:14px 16px 2px;grid-template-columns:1fr 1fr;gap:9px}
+    #movimento .mv-marcos li{padding:12px}#movimento .mv-marcos b{font-size:16px}
+    #movimento h4.ato{margin:22px 16px 9px}#movimento .mv-fotos{padding:0 16px 8px;scroll-padding:16px}#movimento .mv-fases{padding:0 16px}
+    #movimento .mv-fase summary{grid-template-columns:1fr 26px;gap:2px 10px}#movimento .mv-fase summary span{grid-column:1}#movimento .mv-fase summary b{grid-column:1}#movimento .mv-fase summary::after{grid-column:2;grid-row:1/3}
+    #movimento .chamada{margin:20px 16px 20px!important}#movimento .chamada-bts{display:grid;gap:8px;width:100%}#movimento .chamada-bts a{text-align:center;padding:13px}
+  }
+</style>
+<style id="formCurtoCss">
+  .alertas-cx #formPush .fc-linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+  .alertas-cx #formPush .fc-local{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px}
+  .alertas-cx #formPush .fc-linha[hidden]{display:none!important}
+  .alertas-cx #formPush .fc-campo{display:grid;gap:4px;min-width:0}
+  .alertas-cx #formPush .fc-campo label{font-size:13px;font-weight:800;margin:0}
+  .alertas-cx #formPush .fc-campo input,.alertas-cx #formPush .fc-campo select{width:100%;min-height:46px;border-radius:10px!important;padding:9px 12px;font:inherit;font-size:16px;margin:0}
+  .alertas-cx #formPush .fc-mais{border:1px solid #dde2e7;border-radius:10px;background:#f7f8fa}
+  .alertas-cx #formPush .fc-mais summary{cursor:pointer;padding:10px 12px;font-size:13.5px;font-weight:800;color:#20242a}
+  .alertas-cx #formPush .fc-mais label{display:flex;gap:9px;align-items:center;padding:7px 12px;font-size:14px;margin:0}
+  .alertas-cx #formPush .fc-mais p{margin:0;padding:0 12px 12px;font-size:13px;line-height:1.5;color:#3f4852!important}
+  .alertas-cx #formPush input[type=checkbox]{width:20px;height:20px;flex:none;margin:0}
+  .alertas-cx #formPush .fc-aceite{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;margin:0;padding:2px 0;background:none;border:0}
+  .alertas-cx #formPush #ativarPush{min-height:52px;margin:0}
+  .alertas-cx #formPush .alertas-push-status{font-size:12.5px;margin:0}
+</style>
 <style id="jaCadastroCss">
+  @media(min-width:851px){*:has(> .alertas-cx .alertas-cadastro-detalhes[open]),*:has(> * > .alertas-cx .alertas-cadastro-detalhes[open]){align-items:start!important}}
   .ja-cadastro[hidden],.ja-cadastro [hidden]{display:none!important}
   .alertas-cx .ja-cadastro{display:grid;gap:10px;background:#fff;color:#20242a;text-align:left;padding:4px 2px}
   .alertas-cx .ja-cadastro h4{margin:0;font-size:19px;line-height:1.25;color:#17191d!important}
@@ -3497,7 +3615,7 @@ tracadoReal();
     acidenteAtual = acidente;
     conteudo.innerHTML = cartaoAcidente(acidente);
     zap.href = 'https://wa.me/?text=' + encodeURIComponent(textoZap(acidente));
-    mostrar('Acidente na BR-365', !!marcadores[String(acidente.id)], true, false);
+    mostrar('Acidente na BR-365', acidente.lat != null && acidente.lon != null, true, false);
   }
   window.abrirResumoAcidente = abrirResumoAcidente;
 
@@ -3533,6 +3651,10 @@ tracadoReal();
   function abrirAviso(aviso) {
     if (!aviso) return;
     if (ehAcidente(aviso.id)) { abrirPorId(aviso.id); return; }
+    if (aviso.teste) { // teste da gestão: mostra o último acidente registrado, avisando que é teste
+      const ult = D.acidentes.filter(x => x.km != null && x.lat != null).sort((m, n) => (n.data + (n.hora || '')).localeCompare(m.data + (m.hora || '')))[0];
+      if (ult) { abrirResumoAcidente(ult); selo.textContent = 'TESTE · último acidente registrado'; return; }
+    }
     pedido++;
     acidenteAtual = null;
     cartaoTexto(String(aviso.title || 'Aviso do Radar BR-365'), String(aviso.body || '').replace(/ \| /g, '\n'));
@@ -3551,13 +3673,8 @@ tracadoReal();
     const acidente = acidenteAtual;
     fecharResumo();
     if (!acidente) return;
-    const marcador = marcadores[String(acidente.id)];
     document.getElementById('mapa')?.scrollIntoView({behavior: 'smooth', block: 'center'});
-    if (!marcador) return;
-    setTimeout(() => {
-      mapa.invalidateSize();
-      mapa.setView(marcador.getLatLng(), 12);
-    }, 450);
+    setTimeout(() => window.destacarNoMapa?.(acidente), 450);
   }
   window.irParaAcidenteNoMapa = (acidente) => {
     if (!acidente) return;
