@@ -1,52 +1,56 @@
 // Intercepta o toque antes do Firebase para abrir a tela de leitura do Radar.
+// Todo aviso abre dentro do Radar: acidente abre o cartão do mapa; os outros, um cartão de aviso.
 self.addEventListener('notificationclick', (event) => {
   event.stopImmediatePropagation();
   event.notification.close();
-  // Quando o próprio Firebase mostra o aviso, os dados vêm dentro de FCM_MSG.
+  // Quando o próprio Firebase mostrou o aviso, os dados vêm dentro de FCM_MSG.
   const bruto = event.notification.data || {};
-  const fcm = bruto.FCM_MSG && bruto.FCM_MSG.data;
-  const idAviso = String(fcm ? (fcm.id || '') : (bruto.accidentId || ''));
-  const info = {
-    accidentId: /^(prf|imp|epr)-/.test(idAviso) ? idAviso : '', // só acidente abre o cartão de acidente
-    url: fcm ? fcm.url : bruto.url
+  const d = (bruto.FCM_MSG && (bruto.FCM_MSG.data || bruto.FCM_MSG.notification)) || bruto;
+  const id = String(d.accidentId || d.id || '');
+  const aviso = {
+    id: /^(prf|imp|epr)-/.test(id) ? id : '',
+    title: d.title || event.notification.title || '',
+    body: d.body || event.notification.body || '',
+    url: d.url || '',
+    em: Date.now()
   };
-  const targetUrl = new URL(self.location.origin + '/');
-  if (info.accidentId) {
-    // Abre diretamente o cartão completo, igual ao clique no marcador do mapa.
-    targetUrl.searchParams.set('acidente', String(info.accidentId));
-    targetUrl.hash = 'resumo-acidente';
-  } else {
-    if (info.url) {
-      try {
-        const external = new URL(String(info.url));
-        if (external.protocol === 'https:' && (external.hostname === 'wa.me' || external.hostname === 'www.movimentobr365.com.br')) {
-          targetUrl.href = external.href;
-        } else {
-          targetUrl.hash = 'painel';
-        }
-      } catch (_) { targetUrl.hash = 'painel'; }
-    } else {
-      targetUrl.hash = 'painel';
-    }
-  }
-  const target = targetUrl.toString();
+  const alvo = new URL(self.location.origin + '/');
+  if (aviso.id) { alvo.searchParams.set('acidente', aviso.id); alvo.hash = 'resumo-acidente'; } else alvo.hash = 'painel';
 
   event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const existing = windows.find(client => {
-      try { return new URL(client.url).origin === self.location.origin; }
-      catch (_) { return false; }
+    // Recado guardado: o iPhone às vezes só acorda o aplicativo, sem abrir o endereço pedido.
+    try {
+      const c = await caches.open('br365-aviso');
+      await c.put('/aviso-pendente', new Response(JSON.stringify(aviso), { headers: { 'Content-Type': 'application/json' } }));
+    } catch (_) {}
+    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const aberta = janelas.find(j => {
+      try { const u = new URL(j.url); return u.origin === self.location.origin && /^\/(index\.html)?$/.test(u.pathname); } catch (_) { return false; }
     });
-
-    if (existing && typeof existing.navigate === 'function') {
-      await existing.navigate(target);
-      await existing.focus();
-      return;
-    }
-
-    if (self.clients.openWindow) await self.clients.openWindow(target);
+    if (!aberta) return self.clients.openWindow ? self.clients.openWindow(alvo.toString()) : undefined;
+    try { await aberta.focus(); } catch (_) {}
+    const recebeu = await new Promise(ok => {
+      const canal = new MessageChannel();
+      canal.port1.onmessage = () => ok(true);
+      setTimeout(() => ok(false), 2000);
+      aberta.postMessage({ tipo: 'abrir-aviso', aviso }, [canal.port2]);
+    });
+    // Página antiga ou adormecida: abre o endereço do acidente.
+    if (!recebeu && typeof aberta.navigate === 'function') { try { await aberta.navigate(alvo.toString()); } catch (_) {} }
   })());
 });
+
+// Deixa o texto do aviso fácil de ler na tela do celular: uma informação por linha e o km no título.
+function arrumarAviso(d, title, body) {
+  let partes = String(body || '').split(' | ').map(x => x.trim()).filter(x => x && !/^Toque para/i.test(x));
+  if (/^(prf|imp|epr)-/.test(String(d.id || ''))) {
+    const m = /^📍\s*(.*?)\s*·\s*km\s*([\d.,]+)$/.exec(partes[0] || '');
+    if (m) { title = '🚨 Acidente na BR-365 · km ' + m[2]; partes[0] = '📍 ' + m[1]; }
+    const vit = partes.findIndex(x => x.startsWith('🚑')); // vítimas logo no começo
+    if (vit > 1) partes.splice(1, 0, partes.splice(vit, 1)[0]);
+  }
+  return { title, body: partes.join('\n') };
+}
 
 // Um único caminho para mostrar avisos: o Radar lê o push antes do Firebase e mostra UMA vez,
 // sempre com etiqueta. Antes, o Firebase e o Radar podiam mostrar o mesmo aviso, um cada.
@@ -57,14 +61,17 @@ self.addEventListener('push', (event) => {
   const title = d.title || n.title;
   if (!title) return;
   event.stopImmediatePropagation();
-  const body = d.body || n.body || '';
-  event.waitUntil(self.registration.showNotification(title, {
+  const textos = arrumarAviso(d, title, d.body || n.body || '');
+  const body = textos.body;
+  event.waitUntil(self.registration.showNotification(textos.title, {
     body,
+    lang: 'pt-BR',
+    timestamp: Date.now(),
     icon: 'icones/icone-192.png',
     badge: 'icones/icone-192.png',
     tag: /^radar-br365-boas-vindas/.test(d.tag || '') ? 'radar-br365-boas-vindas' : d.tag || ('radar-br365-' + (d.id || carga.fcmMessageId || title)),
     renotify: false,
-    data: { title, body, accidentId: d.id || '', url: d.url || '' }
+    data: { title: textos.title, body, accidentId: d.id || '', url: d.url || '' }
   }));
 });
 
@@ -119,7 +126,7 @@ messaging.onBackgroundMessage((payload) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v54';
+const CACHE = 'br365-v55';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
@@ -127,7 +134,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'br365-aviso').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
