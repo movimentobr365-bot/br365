@@ -189,7 +189,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, collection, getDocs, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getFirestore, doc, getDoc, collection, getDocs, updateDoc, deleteDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDIBf6TH4OZPGaOQqVhfOxu--u41QAy7Wc",
@@ -322,7 +322,7 @@ function render() {
         : '<span class="status off">Alertas desativados</span>';
     return '<tr>' +
       '<td>' + escapeHtml(formatDate(row.createdAt || row.updatedAt)) + '</td>' +
-      '<td><strong>' + escapeHtml(row.name || 'Sem nome') + '</strong>' + (ehNovo(row) ? '<span class="novo">NOVO</span>' : '') + '</td>' +
+      '<td><strong>' + escapeHtml(row.name || 'Sem nome') + '</strong>' + (ehNovo(row) ? '<span class="novo">NOVO</span>' : '') + (repetido(row) ? '<span class="novo" style="background:#fde9e8;color:#9b2520">NÚMERO REPETIDO</span>' : '') + '</td>' +
       '<td>' + (row.phone ? '<div>' + escapeHtml(row.phone) + '</div>' + (linkWhats(row) ? '<a class="bt-whats" href="' + escapeHtml(linkWhats(row)) + '" target="_blank" rel="noopener noreferrer" aria-label="Conversar pelo WhatsApp com ' + escapeHtml(row.name || row.phone) + '">💬 Conversar no WhatsApp</a>' : '') : '—') + '</td>' +
       '<td>' + escapeHtml(cidadeDe(row)) + '</td>' +
       '<td>' + escapeHtml(row.activity || (row.audience === 'Imprensa' ? 'Imprensa' : '—')) + '</td>' +
@@ -348,6 +348,20 @@ function render() {
   document.getElementById('empty').hidden = visible.length !== 0;
   if (!visible.length) tableBody.innerHTML = '';
 }
+
+// Um celular, um cadastro: reserva os números dos cadastros antigos e aponta os repetidos.
+let numeros = new Map();
+async function reservarNumeros() {
+  try {
+    numeros = new Map((await getDocs(collection(db, 'phones'))).docs.map(d => [d.id, d.data().uid]));
+    for (const row of [...rows].reverse()) {
+      if (!/^\+55\d{10,11}$/.test(row.phone || '') || numeros.has(row.phone)) continue;
+      await setDoc(doc(db, 'phones', row.phone), {uid: row.uid, em: serverTimestamp()});
+      numeros.set(row.phone, row.uid);
+    }
+  } catch (error) { console.warn('Números não reservados:', error?.code || error); }
+}
+const repetido = row => !!row.phone && rows.filter(r => r.phone === row.phone).length > 1;
 
 async function loadContacts() {
   if (!currentUser) return;
@@ -388,6 +402,7 @@ async function loadContacts() {
     document.getElementById('updatedAt').textContent =
       'Atualizado em ' + new Date().toLocaleString('pt-BR');
     render();
+    await reservarNumeros();
   } catch (error) {
     console.error('Falha ao carregar painel administrativo:', error);
     document.getElementById('updatedAt').textContent =
@@ -420,11 +435,12 @@ tableBody.addEventListener('click', async event => {
       button.disabled = false;
     }
   } else if (button.dataset.action === 'delete') {
-    if (!confirm('EXCLUIR DEFINITIVAMENTE este contato e sua inscrição de alertas? Esta ação não pode ser desfeita.')) return;
+    if (!confirm('EXCLUIR DEFINITIVAMENTE este contato e sua inscrição de alertas? O número fica livre para um novo cadastro. Esta ação não pode ser desfeita.')) return;
     button.disabled = true;
     try {
       await deleteDoc(doc(db, 'pushSubscriptions', uid));
       await deleteDoc(doc(db, 'contacts', uid));
+      if (row.phone && numeros.get(row.phone) === uid) await deleteDoc(doc(db, 'phones', row.phone)).catch(() => {});
       await loadContacts();
       alert('Contato excluído da base.');
     } catch (error) {
