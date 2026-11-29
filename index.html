@@ -1900,6 +1900,12 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
   @keyframes r3-giro{to{transform:rotate(360deg)}}
   @keyframes r3-alvo{50%{opacity:.25}}
   @media (prefers-reduced-motion:reduce){.r3-giro,.r3-alvo{animation:none}}
+  .pin-pequeno .ocorrencia-pin,.pin-pequeno .ocorrencia-pin svg,.pin-recente .ocorrencia-pin,.pin-recente .ocorrencia-pin svg{width:100%!important;height:100%!important}
+  .pin-pequeno{opacity:.9}
+  .placa-w{position:relative;width:112px}
+  .placa-w .fio{position:absolute;left:56px;top:18px;height:0;border-top:2px solid #C8102E;transform-origin:0 50%;pointer-events:none}
+  .marca-perigo{position:relative;background:#C8102E;color:#fff;border:2px solid #fff;border-radius:7px;font-size:11px;font-weight:900;line-height:1.15;padding:3px 7px;white-space:nowrap;text-align:center;box-shadow:0 2px 7px rgba(0,0,0,.4);cursor:pointer}
+  .marca-perigo b{display:block;color:#FFD400;font-size:10px}
 </style>
 
 </head>
@@ -2605,24 +2611,52 @@ setTimeout(() => { if (!mexeuNoMapa) enquadrar(); }, 1500);
 const rotulo = (pt, html, dx, dy, z) => L.marker(pt, {interactive: false, zIndexOffset: z || 0, icon: L.divIcon({className: 'rotulo', html, iconSize: null, iconAnchor: [dx, dy]})}).addTo(mapa);
 [['BR-040 · São Gonçalo do Abaeté', 277, -12, 10], ['Varjão de Minas', 347, -12, 10], ['Patos de Minas', 404, 120, 30], ['Patrocínio', 473, -10, -14], ['Uberlândia', 613, 40, 34]].forEach(([n, k, dx, dy]) =>
   rotulo(pontoDoKm(k), `<div class="marca-cid">${n}</div>`, dx, dy, 1000));
-[300, 350, 450, 500, 550, 600].forEach(k => rotulo(pontoDoKm(k), `<div class="marca-km">km ${k}</div>`, 20, -14, 900));
 C.pracas.forEach(p => L.marker(pontoDoKm(p.km), {icon: L.divIcon({className: '', html: '<div class="marca-praca">🚧</div>', iconSize: [24, 24], iconAnchor: [12, 12]})})
   .bindPopup(`<div class="pop"><h4>🚧 ${p.name || p.nome}</h4>${kmBR(p.km)} · cobra pedágio no trecho da EPR Triângulo</div>`).addTo(mapa));
 
 const camada = L.layerGroup().addTo(mapa);
 
 // Nenhuma etiqueta por cima de outra nem saindo do mapa: esconde a de menor prioridade
-// (ordem: NOVO, cidades, km). As praças de pedágio ficam sempre e contam como obstáculo.
+// (ordem: NOVO, trechos mais perigosos, cidades). As praças de pedágio ficam sempre e contam como obstáculo.
 function arrumarRotulos() {
   const caixaMapa = document.getElementById('mapa').getBoundingClientRect();
-  const ocupados = [...document.querySelectorAll('#mapa .marca-praca, #mapa .leaflet-control')].map(e => e.getBoundingClientRect());
-  const els = [...document.querySelectorAll('#mapa .novo-tt'), ...document.querySelectorAll('#mapa .marca-cid'), ...document.querySelectorAll('#mapa .marca-km')];
-  els.forEach(e => e.style.visibility = '');
+  const ocupados = [...document.querySelectorAll('#mapa .leaflet-control')].map(e => e.getBoundingClientRect());
+  const pinos = [...document.querySelectorAll('#mapa .pin-recente')].map(e => e.getBoundingClientRect());
+  const cabem = caixaMapa.width < 520 ? 3 : 6;
+  const livre = r => !(r.left < caixaMapa.left + 2 || r.right > caixaMapa.right - 2 || r.top < caixaMapa.top + 2 || r.bottom > caixaMapa.bottom - 2)
+    && !ocupados.some(o => r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 2 && r.bottom > o.top - 2);
+  // etiquetas NOVO ficam no lugar; placas e cidades procuram o espaço livre mais perto
+  const perto = {
+    'novo-tt': [[0, 0], [0, -26], [26, -14], [-26, -14], [0, -52], [60, -26], [-60, -26], [70, 20], [-70, 20], [0, 70], [0, -78], [0, 96]],
+    'marca-perigo': [[0, 34], [0, -46], [0, 66], [0, -78], [-74, 40], [74, 40], [-74, -50], [74, -50], [-100, 0], [100, 0], [0, 98], [0, -112], [-100, 74], [100, 74], [-100, -84], [100, -84], [0, 130], [0, -145]],
+    'marca-cid': [[0, 0], [0, 26], [0, -26], [0, 52], [0, -52], [-60, 0], [60, 0]]
+  };
+  const els = [...document.querySelectorAll('#mapa .novo-tt'), ...document.querySelectorAll('#mapa .marca-perigo'), ...document.querySelectorAll('#mapa .marca-cid')];
   els.forEach(e => {
-    const r = e.getBoundingClientRect();
-    const fora = r.left < caixaMapa.left + 2 || r.right > caixaMapa.right - 2 || r.top < caixaMapa.top + 2 || r.bottom > caixaMapa.bottom - 2;
-    const bate = ocupados.some(o => r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 2 && r.bottom > o.top - 2);
-    if (fora || bate) e.style.visibility = 'hidden'; else ocupados.push(r);
+    e.style.visibility = '';
+    if (e.classList.contains('novo-tt')) { e.style.marginLeft = ''; e.style.marginTop = ''; } else e.style.transform = '';
+    const fio = e.parentElement.querySelector('.fio'); if (fio) fio.style.width = '0';
+  });
+  let pinosContam = false, nPlacas = 0;
+  els.forEach(e => {
+    const novo = e.classList.contains('novo-tt'), placa = e.classList.contains('marca-perigo');
+    if (!novo && !pinosContam) { ocupados.push(...pinos); pinosContam = true; }
+    if (placa && ++nPlacas > cabem) { e.style.visibility = 'hidden'; return; }
+    const base = e.getBoundingClientRect();
+    const tentativas = perto[novo ? 'novo-tt' : placa ? 'marca-perigo' : 'marca-cid'];
+    for (const [dx, dy] of tentativas) {
+      const r = {left: base.left + dx, right: base.right + dx, top: base.top + dy, bottom: base.bottom + dy};
+      if (!livre(r)) continue;
+      if (novo) {
+        if (dx || dy) { const cs = getComputedStyle(e); e.style.marginLeft = parseFloat(cs.marginLeft) + dx + 'px'; e.style.marginTop = parseFloat(cs.marginTop) + dy + 'px'; }
+      } else if (dx || dy) {
+        e.style.transform = `translate(${dx}px,${dy}px)`;
+        const fio = e.parentElement.querySelector('.fio');
+        if (fio) { fio.style.width = Math.hypot(dx, dy) + 'px'; fio.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`; }
+      }
+      ocupados.push(r); return;
+    }
+    e.style.visibility = 'hidden';
   });
 }
 mapa.on('zoomend moveend', () => requestAnimationFrame(arrumarRotulos));
@@ -2892,12 +2926,18 @@ function desenhar() {
 
   // bolinhas
   camada.clearLayers();
+  const recentes = lista.filter(a => a.lat != null)
+    .sort((x, y) => (y.data + (y.hora || '')).localeCompare(x.data + (x.hora || ''))).slice(0, 3);
+  placasPerigo(lista);
   lista.forEach(a => {
     if (a.lat == null) return;
     const descricao = String(a.tipo || '').toLowerCase();
     const classe = /outra|animal|obst[aá]culo|objeto/.test(descricao) ? 'outra' : (Number(a.mortos) > 0 ? 'vitimas' : (Number(a.feridos) > 0 ? 'feridos' : 'sem-vitimas'));
     const pinHtml = `<div class="ocorrencia-pin ${classe}" aria-label="Abrir ocorrência"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 61S8 34 8 23a24 24 0 1 1 48 0C56 34 32 61 32 61Z" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M15 24h14l4 8H12zM36 24h13l4 8H33z"/><path d="M16 32v5m15-5v5m4-5v5m15-5v5"/><circle cx="19" cy="36" r="2.5" fill="#fff"/><circle cx="27" cy="36" r="2.5" fill="#fff"/><circle cx="40" cy="36" r="2.5" fill="#fff"/><circle cx="48" cy="36" r="2.5" fill="#fff"/></g></svg></div>`;
-    const m = L.marker([a.lat, a.lon], {icon: L.divIcon({className: 'ocorrencia-pin-wrap', html: pinHtml, iconSize: [40, 48], iconAnchor: [20, 46]}), keyboard: true, title: 'Abrir detalhes da ocorrência'});
+    // ícones pequenos no geral; os 3 mais recentes ficam grandes e por cima
+    const recente = recentes.includes(a);
+    const tam = recente ? [40, 48] : Number(a.mortos) > 0 ? [25, 30] : [20, 24];
+    const m = L.marker([a.lat, a.lon], {icon: L.divIcon({className: 'ocorrencia-pin-wrap' + (recente ? ' pin-recente' : ' pin-pequeno'), html: pinHtml, iconSize: tam, iconAnchor: [tam[0] / 2, tam[1] - 2]}), zIndexOffset: recente ? 2000 : Number(a.mortos) > 0 ? 300 : 0, keyboard: true, title: 'Abrir detalhes da ocorrência'});
     m.on('click', () => window.abrirResumoAcidente?.(a));
     camada.addLayer(m); marcadores[a.id] = m;
   });
@@ -2910,11 +2950,9 @@ function desenhar() {
   // mortes por cima
   camada.eachLayer(l => { if (l.options.fillColor === '#C8102E') l.bringToFront(); });
   // os 3 acidentes mais recentes piscam no mapa
-  lista.filter(a => a.lat != null)
-    .sort((x, y) => (y.data + (y.hora || '')).localeCompare(x.data + (x.hora || ''))).slice(0, 3)
-    .forEach((a, i) => {
-      const lado = [['top', [0, -16]], ['right', [16, 0]], ['left', [-16, 0]]][i];
-      const p = L.marker([a.lat, a.lon], {icon: L.divIcon({className: 'pisca-ic', html: '<span class="pisca"></span>', iconSize: [44, 44], iconAnchor: [22, 22]}), zIndexOffset: 1000, keyboard: false})
+  recentes.forEach((a, i) => {
+      const lado = [['top', [0, -44]], ['right', [26, -22]], ['left', [-26, -22]]][i];
+      const p = L.marker([a.lat, a.lon], {icon: L.divIcon({className: 'pisca-ic', html: '<span class="pisca"></span>', iconSize: [66, 66], iconAnchor: [33, 33]}), zIndexOffset: 1000, keyboard: false})
         .bindTooltip(`NOVO · ${a.data.slice(8, 10)}/${a.data.slice(5, 7)}`, {permanent: true, interactive: true, direction: lado[0], offset: lado[1], className: 'novo-tt'});
       p.on('click', () => window.abrirResumoAcidente?.(a));
       camada.addLayer(p);
@@ -2925,6 +2963,20 @@ function desenhar() {
 
   regua(lista); piores(lista); ultimos(lista); tipos(lista);
   setTimeout(arrumarRotulos, 60);
+}
+
+/* ---------- placas dos trechos mais perigosos ---------- */
+// Pedaços de 5 km do filtro atual, do que mais mata para o que menos mata (no empate, o que tem mais acidentes).
+function placasPerigo(lista) {
+  const b = {};
+  lista.forEach(a => { if (a.km == null) return; const k = Math.floor(a.km / 5) * 5; (b[k] ||= {k, n: 0, m: 0, f: 0}); b[k].n++; b[k].m += Number(a.mortos) || 0; b[k].f += Number(a.feridos) || 0; });
+  Object.values(b).filter(x => x.m > 0 || x.n >= 3).sort((x, y) => y.m - x.m || y.n - x.n || y.f - x.f).slice(0, 6).forEach((x, i) => {
+    const pt = pontoDoKm(x.k + 2.5); if (!pt) return;
+    const mortes = x.m ? `${x.m} ${x.m === 1 ? 'morte' : 'mortes'}` : `${x.n} acidentes`;
+    L.marker(pt, {zIndexOffset: 1500 - i, icon: L.divIcon({className: 'rotulo', iconSize: null, iconAnchor: [56, 18], html: `<div class="placa-w"><i class="fio"></i><div class="marca-perigo">⚠ km ${x.k}–${x.k + 5}<b>${mortes}</b></div></div>`})})
+      .bindPopup(`<div class="pop"><h4>⚠️ ${i + 1}º trecho mais perigoso</h4>km ${x.k} a ${x.k + 5}<br><b>${x.m}</b> ${x.m === 1 ? 'morte' : 'mortes'} · <b>${x.n}</b> ${x.n === 1 ? 'acidente' : 'acidentes'} · <b>${x.f}</b> ${x.f === 1 ? 'ferido' : 'feridos'}<br><small>No período e trecho selecionados.</small></div>`)
+      .addTo(camada);
+  });
 }
 
 /* ---------- régua ---------- */
