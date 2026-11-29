@@ -884,7 +884,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
 
 
   /* ajustes finais do cabeçalho em telas grandes e pequenas */
-  .menu-toggle{display:none}
+  .menu-toggle{display:flex}
   @media(max-width:850px){
     .menu-toggle{display:flex}
     .menu .marca .marca-texto{display:flex!important}
@@ -3364,15 +3364,53 @@ tracadoReal();
 
 <script id="radarPushModule" type="module" src="push.js?v=21"></script>
 
+<style id="cartaoAlertaCss">
+  .resumo-acidente-backdrop{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .resumo-acidente-card.ca-card{padding:0;width:min(100%,560px);display:flex;flex-direction:column;overflow:hidden;border-radius:22px;animation:ca-sobe .24s ease-out}
+  @keyframes ca-sobe{from{transform:translateY(26px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.resumo-acidente-card.ca-card{animation:none}}
+  .ca-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 18px;background:#17191d;border-bottom:4px solid #ffd400;flex:none}
+  .ca-barra span{display:flex;align-items:center;gap:9px;color:#fff;font-size:12.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+  .ca-barra span i{width:9px;height:9px;border-radius:50%;background:#ff3b3b;flex:none;animation:ca-luz 1.5s infinite}
+  @keyframes ca-luz{0%{box-shadow:0 0 0 0 rgba(255,59,59,.65)}100%{box-shadow:0 0 0 11px rgba(255,59,59,0)}}
+  .ca-barra .resumo-acidente-fechar{background:#2e3137;color:#fff;width:40px;height:40px}
+  .ca-corpo{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 18px 6px;flex:1 1 auto}
+  .ca-cab{display:flex;gap:14px;align-items:center}
+  .ca-km{flex:none;min-width:86px;text-align:center;background:#1f6f43;color:#fff;border:3px solid #fff;outline:2px solid #1f6f43;border-radius:10px;padding:7px 8px;line-height:1}
+  .ca-km small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;margin-bottom:4px}
+  .ca-km b{font-size:23px;font-weight:900}
+  .ca-cab h2{margin:0;font-size:clamp(20px,5.4vw,25px);line-height:1.15;color:#17191d}
+  .ca-cab p{margin:4px 0 0;color:#4b535d;font-size:15px;font-weight:700}
+  .ca-trecho{display:inline-block;margin-top:14px;font-size:11px;font-weight:900;letter-spacing:.04em;color:#fff;padding:5px 11px;border-radius:99px}
+  .ca-grade{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0 14px}
+  .ca-grade div{background:#f3f5f7;border-radius:13px;padding:11px 13px}
+  .ca-grade small{display:block;font-size:11px;font-weight:800;color:#5d6670;text-transform:uppercase;letter-spacing:.05em}
+  .ca-grade b{font-size:18px;font-weight:900;color:#20252d}
+  .ca-grade .ca-m{background:#fdecee}.ca-grade .ca-m b{color:#c8102e}
+  .ca-grade .ca-f{background:#fff5d6}.ca-grade .ca-f b{color:#8a6100}
+  .ca-grade .ca-toda{grid-column:1/-1}
+  .ca-texto{font-size:16px;line-height:1.6;margin:0 0 12px;color:#2a3038;white-space:pre-line;overflow-wrap:anywhere}
+  .ca-nota{font-size:13.5px;line-height:1.5;color:#4b535d;margin:0 0 10px;padding-left:11px;border-left:3px solid #ffd400}
+  .ca-fontes{border-top:1px solid #e3e7eb;margin:4px 0 8px}
+  .ca-fontes summary{cursor:pointer;padding:13px 0;font-weight:800;font-size:14.5px;color:#20252d}
+  .ca-fontes li{margin:0 0 9px;font-size:14px;line-height:1.5}.ca-fontes ul{margin:0;padding:0 0 6px 18px}.ca-fontes a:not(.rs){color:#1f5f9f}
+  .ca-acoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e3e7eb;flex:none}
+  .ca-acoes>*{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;border:0;border-radius:13px;padding:8px 10px;font:inherit;font-size:15px;font-weight:900;text-decoration:none;cursor:pointer;margin:0}
+  .ca-acoes>[hidden]{display:none}.ca-acoes>:only-child,.ca-acoes>.ca-so{grid-column:1/-1}
+  .ca-acoes .ca-mapa{background:#ffd400;color:#17191d}.ca-acoes .ca-zap{background:#1fa855;color:#fff}.ca-acoes .ca-cinza{background:#eceff2;color:#222}
+  @media(max-width:560px){.resumo-acidente-backdrop{align-items:flex-end;padding:0}.resumo-acidente-card.ca-card{width:100%;max-height:92dvh;border-radius:22px 22px 0 0}}
+</style>
 <div id="resumoAcidenteModal" class="resumo-acidente-backdrop" hidden>
-  <section class="resumo-acidente-card" role="dialog" aria-modal="true" aria-labelledby="resumoAcidenteTitulo">
-    <div class="resumo-acidente-topo">
-      <span class="resumo-acidente-selo" id="resumoAcidenteTitulo">📡 Resumo da ocorrência · Radar BR-365</span>
-      <button type="button" class="resumo-acidente-fechar" id="fecharResumoAcidente" aria-label="Fechar resumo">×</button>
+  <section class="resumo-acidente-card ca-card" role="dialog" aria-modal="true" aria-labelledby="resumoAcidenteTitulo">
+    <div class="ca-barra">
+      <span id="resumoAcidenteTitulo"><i></i><em id="resumoAcidenteSelo" style="font-style:normal">Acidente na BR-365</em></span>
+      <button type="button" class="resumo-acidente-fechar" id="fecharResumoAcidente" aria-label="Fechar">×</button>
     </div>
-    <div id="resumoAcidenteConteudo"></div>
-    <div class="resumo-acidente-acoes">
-      <button type="button" class="resumo-acidente-mapa" id="abrirAcidenteNoMapa" hidden>📍 Ver ocorrência no mapa</button>
+    <div class="ca-corpo" id="resumoAcidenteConteudo"></div>
+    <div class="ca-acoes" id="resumoAcidenteAcoes">
+      <button type="button" class="ca-mapa" id="abrirAcidenteNoMapa" hidden>📍 Ver no mapa</button>
+      <a class="ca-zap" id="compartilharAcidente" target="_blank" rel="noopener" hidden>💬 Compartilhar</a>
+      <a class="ca-mapa ca-so" id="abrirLinkAviso" hidden></a>
     </div>
   </section>
 </div>
@@ -3382,20 +3420,55 @@ tracadoReal();
   const modal = document.getElementById('resumoAcidenteModal');
   const conteudo = document.getElementById('resumoAcidenteConteudo');
   const fechar = document.getElementById('fecharResumoAcidente');
+  const selo = document.getElementById('resumoAcidenteSelo');
   const verMapa = document.getElementById('abrirAcidenteNoMapa');
-  if (!modal || !conteudo || typeof D === 'undefined' || typeof popup !== 'function') return;
+  const zap = document.getElementById('compartilharAcidente');
+  const linkAviso = document.getElementById('abrirLinkAviso');
+  if (!modal || !conteudo || typeof D === 'undefined') return;
 
-  let acidenteAtual = null;
+  let acidenteAtual = null, pedido = 0;
+  const ehAcidente = id => /^(prf|imp|epr)-/.test(String(id || ''));
+  const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+
+  function cartaoAcidente(a) {
+    const conc = trechoDe(a.km).tipo === 'concessao';
+    const fontes = (a.fontes || []).map(f => '<li>' + (f.link ? `<a href="${f.link}" target="_blank" rel="noopener">${f.nome}</a>` : f.nome) + (redesDe(f.nome) ? ' ' + redesDe(f.nome) : '') + '</li>').join('');
+    const vitimas = a.vitimas_pendente
+      ? '<div class="ca-toda"><small>Vítimas</small><b>A confirmar</b></div>'
+      : `<div class="${a.mortos ? 'ca-m' : ''}"><small>Mortes</small><b>${a.mortos}</b></div><div class="${a.feridos ? 'ca-f' : ''}"><small>Feridos</small><b>${a.feridos}</b></div>`;
+    return `<div class="ca-cab"><div class="ca-km"><small>BR-365</small><b>${kmBR(a.km)}</b></div><div><h2>${a.tipo || 'Acidente'}</h2>${a.municipio ? `<p>${a.municipio}</p>` : ''}</div></div>
+      <span class="ca-trecho" style="background:${conc ? '#B85600' : '#2F6FB3'}">${conc ? 'TRECHO COM PEDÁGIO' : 'TRECHO SEM PEDÁGIO'}</span>
+      <div class="ca-grade"><div class="${a.hora ? '' : 'ca-toda'}"><small>Data</small><b>${dataBR(a.data)}</b></div>${a.hora ? `<div><small>Hora</small><b>${a.hora}</b></div>` : ''}${vitimas}</div>
+      ${a.descricao ? `<p class="ca-texto">${a.descricao}</p>` : ''}
+      ${a.feridos_graves ? `<p class="ca-nota">${plural(a.feridos_graves, 'ferido grave', 'feridos graves')}</p>` : ''}
+      ${a.causa ? `<p class="ca-nota">Causa apontada pela PRF: ${a.causa}</p>` : ''}
+      ${a.obs_mortos ? `<p class="ca-nota"><b>${a.obs_mortos}</b></p>` : ''}
+      ${a.obs_ligacao ? `<p class="ca-nota">${a.obs_ligacao}</p>` : ''}
+      ${fontes ? `<details class="ca-fontes"><summary>Fontes consultadas (${a.fontes.length})</summary><ul>${fontes}</ul></details>` : ''}`;
+  }
 
   function limparLink() {
     const url = new URL(window.location.href);
-    if (!url.searchParams.has('acidente')) return;
-    url.searchParams.delete('acidente');
+    const tinha = ['acidente', 'aviso', 'titulo', 'mensagem'].filter(k => url.searchParams.has(k));
+    if (!tinha.length) return;
+    tinha.forEach(k => url.searchParams.delete(k));
     url.hash = 'painel';
     history.replaceState({}, '', url.pathname + url.search + url.hash);
   }
 
+  function mostrar(titulo, botaoMapa, botaoZap, botaoLink) {
+    selo.textContent = titulo;
+    verMapa.hidden = !botaoMapa; zap.hidden = !botaoZap; linkAviso.hidden = !botaoLink;
+    verMapa.classList.toggle('ca-so', !botaoZap); zap.classList.toggle('ca-so', !botaoMapa);
+    document.getElementById('resumoAcidenteAcoes').style.display = botaoMapa || botaoZap || botaoLink ? '' : 'none';
+    modal.hidden = false;
+    conteudo.scrollTop = 0;
+    document.body.classList.add('resumo-acidente-aberto');
+    fechar?.focus();
+  }
+
   function fecharResumo() {
+    pedido++;
     modal.hidden = true;
     document.body.classList.remove('resumo-acidente-aberto');
     limparLink();
@@ -3403,29 +3476,72 @@ tracadoReal();
 
   function abrirResumoAcidente(acidente) {
     if (!acidente) return;
+    pedido++;
     acidenteAtual = acidente;
-    conteudo.innerHTML = popup(acidente);
-    verMapa.hidden = !marcadores[String(acidente.id)];
-    modal.hidden = false;
-    document.body.classList.add('resumo-acidente-aberto');
-    fechar?.focus();
+    conteudo.innerHTML = cartaoAcidente(acidente);
+    zap.href = 'https://wa.me/?text=' + encodeURIComponent(textoZap(acidente));
+    mostrar('Acidente na BR-365', !!marcadores[String(acidente.id)], true, false);
+  }
+  window.abrirResumoAcidente = abrirResumoAcidente;
+
+  function cartaoTexto(titulo, texto) {
+    conteudo.innerHTML = '<div class="ca-cab"><div><h2></h2></div></div><p class="ca-texto" style="margin-top:12px"></p>';
+    conteudo.querySelector('h2').textContent = titulo;
+    conteudo.querySelector('.ca-texto').textContent = texto;
   }
 
-  window.abrirResumoAcidente = abrirResumoAcidente;
+  // Acidente que acabou de sair: o painel aberto pode ser mais velho que o aviso, então busca os dados novos.
+  async function abrirPorId(id) {
+    const achar = lista => (lista || []).find(x => String(x.id) === String(id));
+    const ja = achar(D.acidentes);
+    if (ja) return abrirResumoAcidente(ja);
+    const meu = ++pedido;
+    acidenteAtual = null;
+    cartaoTexto('Buscando os dados…', 'Estamos carregando este acidente no Radar.');
+    mostrar('Acidente na BR-365', false, false, false);
+    for (let i = 0; i < 7; i++) {
+      try {
+        const w = {};
+        new Function('window', await (await fetch('dados.js?t=' + Date.now(), {cache: 'no-store'})).text())(w);
+        const novo = achar(w.DADOS && w.DADOS.acidentes);
+        if (meu !== pedido) return;
+        if (novo) return abrirResumoAcidente(novo);
+      } catch (e) {}
+      if (i < 6) await new Promise(r => setTimeout(r, 10000));
+      if (meu !== pedido) return;
+    }
+    cartaoTexto('Este acidente ainda não apareceu no painel', 'Feche e tente de novo em alguns minutos. O registro também pode ter sido corrigido pela fonte.');
+  }
+
+  function abrirAviso(aviso) {
+    if (!aviso) return;
+    if (ehAcidente(aviso.id)) { abrirPorId(aviso.id); return; }
+    pedido++;
+    acidenteAtual = null;
+    cartaoTexto(String(aviso.title || 'Aviso do Radar BR-365'), String(aviso.body || '').replace(/ \| /g, '\n'));
+    let destino = null;
+    try { destino = new URL(String(aviso.url || ''), location.origin); } catch (e) {}
+    const whats = !!destino && destino.hostname === 'wa.me';
+    const dentro = !!destino && (destino.hostname === 'www.movimentobr365.com.br' || destino.origin === location.origin);
+    const secao = dentro && destino.hash.length > 1 ? destino.hash : '';
+    if (whats) { linkAviso.href = destino.href; linkAviso.target = '_blank'; linkAviso.rel = 'noopener'; linkAviso.textContent = '💬 Conversar no WhatsApp'; }
+    else { linkAviso.href = secao || '#painel'; linkAviso.removeAttribute('target'); linkAviso.textContent = secao === '#movimento' ? 'Ver O Movimento' : 'Ver o painel'; }
+    mostrar('Aviso do Radar', false, false, true);
+  }
+  linkAviso?.addEventListener('click', () => setTimeout(fecharResumo, 0));
 
   function abrirMapaDoAcidente() {
     const acidente = acidenteAtual;
     fecharResumo();
     if (!acidente) return;
     const marcador = marcadores[String(acidente.id)];
-    document.getElementById('painel')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    document.getElementById('mapa')?.scrollIntoView({behavior: 'smooth', block: 'center'});
     if (!marcador) return;
     setTimeout(() => {
       mapa.invalidateSize();
       mapa.setView(marcador.getLatLng(), 12);
     }, 450);
   }
-
   window.irParaAcidenteNoMapa = (acidente) => {
     if (!acidente) return;
     acidenteAtual = acidente;
@@ -3434,91 +3550,41 @@ tracadoReal();
 
   fechar?.addEventListener('click', fecharResumo);
   verMapa?.addEventListener('click', abrirMapaDoAcidente);
-  modal.addEventListener('click', event => {
-    if (event.target === modal) fecharResumo();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !modal.hidden) fecharResumo();
-  });
+  modal.addEventListener('click', event => { if (event.target === modal) fecharResumo(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) fecharResumo(); });
+
+  // Toque na notificação: o aplicativo aberto recebe o aviso por mensagem; o fechado, pelo recado guardado.
+  async function lerRecado() {
+    try {
+      if (!('caches' in window)) return;
+      const c = await caches.open('br365-aviso');
+      const r = await c.match('/aviso-pendente');
+      if (!r) return;
+      await c.delete('/aviso-pendente');
+      const aviso = await r.json();
+      if (Date.now() - Number(aviso.em || 0) < 180000) abrirAviso(aviso);
+    } catch (e) {}
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', event => {
+      if (!event.data || event.data.tipo !== 'abrir-aviso') return;
+      event.ports[0]?.postMessage('ok');
+      caches.open('br365-aviso').then(c => c.delete('/aviso-pendente')).catch(() => {});
+      abrirAviso(event.data.aviso);
+    });
+    navigator.serviceWorker.startMessages?.();
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) lerRecado(); });
+  window.addEventListener('pageshow', lerRecado);
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get('acidente');
-  if (params.has('aviso')) return;
-  if (!id) return;
-
-  acidenteAtual = D.acidentes.find(item => String(item.id) === id) || null;
-  if (acidenteAtual) {
-    abrirResumoAcidente(acidenteAtual);
-  } else {
-    conteudo.innerHTML = '<div class="resumo-acidente-aviso"><b>Não encontramos o resumo desta ocorrência.</b><br>O registro pode ainda não estar disponível na versão atualizada do painel.</div>';
-    verMapa.hidden = true;
-    modal.hidden = false;
-    document.body.classList.add('resumo-acidente-aberto');
-  }
-})();
-</script>
-
-<div id="radarAvisoPush" class="resumo-acidente-backdrop" hidden>
-  <section class="resumo-acidente-card" role="dialog" aria-modal="true" aria-labelledby="radarAvisoTitulo">
-    <div class="resumo-acidente-topo">
-      <span class="resumo-acidente-selo">🔔 Alerta recebido · Radar BR-365</span>
-      <button type="button" class="resumo-acidente-fechar" id="fecharAvisoPush" aria-label="Fechar alerta">×</button>
-    </div>
-    <h2 id="radarAvisoTitulo" style="font-size:23px;line-height:1.2;margin:4px 0 12px;color:#17191d"></h2>
-    <p id="radarAvisoMensagem" style="font-size:17px;line-height:1.6;white-space:pre-line;margin:0"></p>
-    <div class="resumo-acidente-acoes" style="flex-direction:column">
-      <button type="button" class="resumo-acidente-mapa" id="verOcorrenciaPush">📍 Ver ocorrência no mapa</button>
-      <button type="button" class="resumo-acidente-mapa" id="dispensarAvisoPush" style="background:#eceff2;color:#222">Fechar</button>
-    </div>
-  </section>
-</div>
-<script id="radarAvisoPushScript">
-(() => {
-  const params = new URLSearchParams(location.search);
-  if (!params.has('aviso')) return;
-  const modal = document.getElementById('radarAvisoPush');
-  const titulo = document.getElementById('radarAvisoTitulo');
-  const mensagem = document.getElementById('radarAvisoMensagem');
-  const ver = document.getElementById('verOcorrenciaPush');
-  const fechar = document.getElementById('fecharAvisoPush');
-  const dispensar = document.getElementById('dispensarAvisoPush');
-  const id = params.get('acidente') || '';
-  titulo.textContent = params.get('titulo') || 'Alerta do Radar BR-365';
-  mensagem.textContent = params.get('mensagem') || 'Você recebeu um novo aviso do Radar BR-365.';
-  ver.hidden = !id;
-  ver.style.display = id ? 'block' : 'none';
-  function limparAviso() {
-    const url = new URL(location.href);
-    ['aviso','titulo','mensagem'].forEach(key => url.searchParams.delete(key));
-    url.searchParams.delete('acidente');
-    url.hash = 'painel';
-    history.replaceState({}, '', url.pathname + url.search + url.hash);
-    modal.hidden = true;
-    document.body.classList.remove('resumo-acidente-aberto');
-  }
-  function abrirOcorrencia() {
-    if (!id) return;
-    const acidente = (typeof D !== 'undefined' && Array.isArray(D.acidentes))
-      ? D.acidentes.find(item => String(item.id) === id) : null;
-    limparAviso();
-    if (acidente && typeof window.irParaAcidenteNoMapa === 'function') {
-      window.irParaAcidenteNoMapa(acidente);
-    } else {
-      const resumo = document.getElementById('resumoAcidenteModal');
-      const conteudo = document.getElementById('resumoAcidenteConteudo');
-      const mapa = document.getElementById('abrirAcidenteNoMapa');
-      if (conteudo) conteudo.innerHTML = '<div class="resumo-acidente-aviso"><b>Não encontramos a localização desta ocorrência.</b><br>O registro pode ainda não estar disponível na versão atualizada do painel.</div>';
-      if (mapa) mapa.hidden = true;
-      if (resumo) { resumo.hidden = false; document.body.classList.add('resumo-acidente-aberto'); }
-    }
-  }
-  ver.addEventListener('click', abrirOcorrencia);
-  fechar.addEventListener('click', limparAviso);
-  dispensar.addEventListener('click', limparAviso);
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) limparAviso(); });
-  modal.hidden = false;
-  document.body.classList.add('resumo-acidente-aberto');
-  fechar.focus();
+  if (id) {
+    window.caches?.open('br365-aviso').then(c => c.delete('/aviso-pendente')).catch(() => {});
+    abrirPorId(id);
+  } else if (params.get('titulo') || params.get('mensagem')) {
+    abrirAviso({title: params.get('titulo'), body: params.get('mensagem')});
+  } else lerRecado();
 })();
 </script>
 
