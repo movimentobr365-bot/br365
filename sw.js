@@ -16,7 +16,7 @@ self.addEventListener('notificationclick', (event) => {
     em: Date.now()
   };
   const alvo = new URL(self.location.origin + '/');
-  if (aviso.id) { alvo.searchParams.set('acidente', aviso.id); alvo.hash = 'resumo-acidente'; } else alvo.hash = 'painel';
+  if (aviso.id) { alvo.searchParams.set('acidente', aviso.id); alvo.hash = 'resumo-acidente'; } else { alvo.searchParams.set('aviso', '1'); alvo.hash = 'painel'; }
 
   event.waitUntil((async () => {
     // Recado guardado: o iPhone às vezes só acorda o aplicativo, sem abrir o endereço pedido.
@@ -33,7 +33,7 @@ self.addEventListener('notificationclick', (event) => {
     const recebeu = await new Promise(ok => {
       const canal = new MessageChannel();
       canal.port1.onmessage = () => ok(true);
-      setTimeout(() => ok(false), 2000);
+      setTimeout(() => ok(false), 3500);
       aberta.postMessage({ tipo: 'abrir-aviso', aviso }, [canal.port2]);
     });
     // Página antiga ou adormecida: abre o endereço do acidente.
@@ -127,7 +127,7 @@ messaging.onBackgroundMessage((payload) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v58';
+const CACHE = 'br365-v59';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
