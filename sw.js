@@ -2,7 +2,14 @@
 self.addEventListener('notificationclick', (event) => {
   event.stopImmediatePropagation();
   event.notification.close();
-  const info = event.notification.data || {};
+  // Quando o próprio Firebase mostra o aviso, os dados vêm dentro de FCM_MSG.
+  const bruto = event.notification.data || {};
+  const fcm = bruto.FCM_MSG && bruto.FCM_MSG.data;
+  const idAviso = String(fcm ? (fcm.id || '') : (bruto.accidentId || ''));
+  const info = {
+    accidentId: /^(prf|imp|epr)-/.test(idAviso) ? idAviso : '', // só acidente abre o cartão de acidente
+    url: fcm ? fcm.url : bruto.url
+  };
   const targetUrl = new URL(self.location.origin + '/');
   if (info.accidentId) {
     // Abre diretamente o cartão completo, igual ao clique no marcador do mapa.
@@ -42,6 +49,8 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 // Firebase Cloud Messaging: notificações push em segundo plano.
+// Sem suporte a push (ou sem rede), o app continua funcionando sem os avisos.
+try {
 importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js');
 
@@ -83,13 +92,14 @@ messaging.onBackgroundMessage((payload) => {
   };
   return self.registration.showNotification(title, options);
 });
+} catch (erro) { console.warn('[Radar BR-365] Avisos push indisponíveis neste navegador:', erro); }
 
 
 
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v51';
+const CACHE = 'br365-v52';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
