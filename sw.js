@@ -12,6 +12,7 @@ self.addEventListener('notificationclick', (event) => {
     title: d.title || event.notification.title || '',
     body: d.body || event.notification.body || '',
     url: d.url || '',
+    teste: /^SIMULACAO-/.test(id),
     em: Date.now()
   };
   const alvo = new URL(self.location.origin + '/');
@@ -126,7 +127,7 @@ messaging.onBackgroundMessage((payload) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v56';
+const CACHE = 'br365-v58';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
