@@ -219,6 +219,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Sinal de cadastro novo: só a hora, sem nenhum dado da pessoa. O robô lê e dispara o aviso.
+    match /signals/registro {
+      allow get: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['em'])
+        && request.resource.data.em == request.time
+        && exists(/databases/$(database)/documents/contacts/$(request.auth.uid));
+      allow list, delete: if false;
+    }
+
     match /adminSettings/{settingId} {
       allow get, list: if isAdmin();
       allow create, update, delete: if false;
