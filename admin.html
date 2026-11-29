@@ -255,7 +255,7 @@ function render() {
     return '<tr>' +
       '<td>' + escapeHtml(formatDate(row.updatedAt)) + '</td>' +
       '<td><strong>' + escapeHtml(row.name || 'Sem nome') + '</strong></td>' +
-      '<td>' + (row.phone ? '<div>' + escapeHtml(row.phone) + '</div><a class="whatsapp-contact" href="https://wa.me/' + escapeHtml(String(row.phone).replace(/\\D/g, '').replace(/^0+/, '').replace(/^(?!55)/, '55')) + '" target="_blank" rel="noopener noreferrer" aria-label="Conversar pelo WhatsApp com ' + escapeHtml(row.name || row.phone) + '">💬 Conversar no WhatsApp</a>' : '—') + '</td>' +
+      '<td>' + (row.phone ? '<div>' + escapeHtml(row.phone) + '</div><a class="whatsapp-contact" href="https://wa.me/' + escapeHtml(String(row.phone).replace(/\D/g, '').replace(/^0+/, '').replace(/^(?!55)/, '55')) + '" target="_blank" rel="noopener noreferrer" aria-label="Conversar pelo WhatsApp com ' + escapeHtml(row.name || row.phone) + '">💬 Conversar no WhatsApp</a>' : '—') + '</td>' +
       '<td>' + escapeHtml(row.profile || '—') + '</td>' +
       '<td>' + escapeHtml(row.audience || 'Não informado') + '</td>' +
       '<td>' + escapeHtml(row.companyName || '—') + '</td>' +
