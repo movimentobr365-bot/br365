@@ -3687,38 +3687,54 @@ tracadoReal();
   modal.addEventListener('click', event => { if (event.target === modal) fecharResumo(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) fecharResumo(); });
 
-  // Toque na notificação: o aplicativo aberto recebe o aviso por mensagem; o fechado, pelo recado guardado.
+  // Toque na notificação. O recado guardado é a fonte certa: só sai quando a pessoa fecha o cartão (ou em 3 min).
+  // Assim o cartão abre mesmo se o iPhone demorar a acordar o aplicativo ou recarregar a página.
+  let avisoAberto = 0;
+  const apagarRecado = () => { try { window.caches?.open('br365-aviso').then(c => c.delete('/aviso-pendente')).catch(() => {}); } catch (e) {} };
+  function receberAviso(aviso) {
+    if (!aviso || Number(aviso.em) === avisoAberto) return;
+    avisoAberto = Number(aviso.em) || Date.now();
+    abrirAviso(aviso);
+  }
   async function lerRecado() {
     try {
-      if (!('caches' in window)) return;
-      const c = await caches.open('br365-aviso');
-      const r = await c.match('/aviso-pendente');
+      const r = await (await caches.open('br365-aviso')).match('/aviso-pendente');
       if (!r) return;
-      await c.delete('/aviso-pendente');
       const aviso = await r.json();
-      if (Date.now() - Number(aviso.em || 0) < 180000) abrirAviso(aviso);
+      if (Date.now() - Number(aviso.em || 0) < 180000) receberAviso(aviso); else apagarRecado();
     } catch (e) {}
   }
+  const insistir = () => [0, 600, 1500, 3000, 6000].forEach(t => setTimeout(lerRecado, t));
+  fechar?.addEventListener('click', apagarRecado);
+  linkAviso?.addEventListener('click', apagarRecado);
+  verMapa?.addEventListener('click', apagarRecado);
+  modal.addEventListener('click', event => { if (event.target === modal) apagarRecado(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') apagarRecado(); });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', event => {
       if (!event.data || event.data.tipo !== 'abrir-aviso') return;
       event.ports[0]?.postMessage('ok');
-      caches.open('br365-aviso').then(c => c.delete('/aviso-pendente')).catch(() => {});
-      abrirAviso(event.data.aviso);
+      receberAviso(event.data.aviso);
     });
     navigator.serviceWorker.startMessages?.();
+    // Busca a versão nova do aplicativo sempre que ele é aberto.
+    const atualizarApp = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+    setTimeout(atualizarApp, 2500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarApp(); });
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) lerRecado(); });
-  window.addEventListener('pageshow', lerRecado);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) insistir(); });
+  window.addEventListener('focus', lerRecado);
+  window.addEventListener('pageshow', insistir);
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get('acidente');
   if (id) {
-    window.caches?.open('br365-aviso').then(c => c.delete('/aviso-pendente')).catch(() => {});
     abrirPorId(id);
+    // o recado do mesmo toque já está aberto por este endereço
+    window.caches?.open('br365-aviso').then(c => c.match('/aviso-pendente')).then(r => r && r.json()).then(a => { if (a && a.id === id) avisoAberto = Number(a.em); }).catch(() => {});
   } else if (params.get('titulo') || params.get('mensagem')) {
     abrirAviso({title: params.get('titulo'), body: params.get('mensagem')});
-  } else lerRecado();
+  } else insistir();
 })();
 </script>
 
