@@ -48,6 +48,26 @@ self.addEventListener('notificationclick', (event) => {
   })());
 });
 
+// Um único caminho para mostrar avisos: o Radar lê o push antes do Firebase e mostra UMA vez,
+// sempre com etiqueta. Antes, o Firebase e o Radar podiam mostrar o mesmo aviso, um cada.
+self.addEventListener('push', (event) => {
+  let carga = {};
+  try { carga = event.data ? event.data.json() : {}; } catch (_) { return; } // não é do Radar: deixa seguir
+  const d = carga.data || {}, n = carga.notification || {};
+  const title = d.title || n.title;
+  if (!title) return;
+  event.stopImmediatePropagation();
+  const body = d.body || n.body || '';
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: 'icones/icone-192.png',
+    badge: 'icones/icone-192.png',
+    tag: /^radar-br365-boas-vindas/.test(d.tag || '') ? 'radar-br365-boas-vindas' : d.tag || ('radar-br365-' + (d.id || carga.fcmMessageId || title)),
+    renotify: false,
+    data: { title, body, accidentId: d.id || '', url: d.url || '' }
+  }));
+});
+
 // Firebase Cloud Messaging: notificações push em segundo plano.
 // Sem suporte a push (ou sem rede), o app continua funcionando sem os avisos.
 try {
@@ -99,7 +119,7 @@ messaging.onBackgroundMessage((payload) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v53';
+const CACHE = 'br365-v54';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
