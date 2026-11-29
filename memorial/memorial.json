@@ -1,0 +1,421 @@
+[
+ {
+  "data": "2026-02-14",
+  "km": 570.0,
+  "vitimas": [
+   {
+    "nome": "Fabiano Abadio Rosa",
+    "idade": 43,
+    "natural": "Patrocínio"
+   },
+   {
+    "nome": "Renábia Machado de Faria",
+    "idade": 36,
+    "natural": "Patrocínio"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Rede Hoje",
+    "link": "https://redehoje.com.br/2026/02/17/sepultamento-casal-vitima-de-acidente-na-br-365-sepultado-nesta-segunda-feira-em-patrocinio/"
+   },
+   {
+    "nome": "Patrocínio Fácil",
+    "link": "https://patrociniofacil.com.br/tragedia-na-br-365-casal-de-patrocinio-morre-em-colisao-violenta-proximo-a-indianopolis/"
+   }
+  ]
+ },
+ {
+  "data": "2026-02-20",
+  "km": 390.2,
+  "vitimas": [
+   {
+    "nome": "Joana D’arc Soares",
+    "idade": 39
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/identificada-vitima-de-acidente-na-br-365-acesso-a-leal/"
+   }
+  ]
+ },
+ {
+  "data": "2026-03-03",
+  "km": 433.0,
+  "vitimas": [
+   {
+    "nome": "Sérgio Reis",
+    "idade": 45,
+    "morava": "Lagoa Formosa",
+    "profissao": "Motorista de carreta"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Paranaíba Mais",
+    "link": "https://paranaibamais.com.br/seguranca/saiba-quem-era-o-motorista-da-carreta-que-caiu-de-ponte-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-03-08",
+  "km": 462.0,
+  "vitimas": [
+   {
+    "nome": "Ângela Maria Barbosa Dias",
+    "idade": 47,
+    "natural": "Mogi Guaçu",
+    "morava": "Patrocínio"
+   },
+   {
+    "nome": "Ronaldo Alves dos Santos",
+    "idade": 49
+   },
+   {
+    "nome": "Flávia de Cássia Alcântara Gomes"
+   },
+   {
+    "nome": "Sebastião Soares de Souza",
+    "idade": 78
+   },
+   {
+    "nome": "Criança",
+    "idade": 8,
+    "obs": "Nome preservado por respeito à família"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Clube Notícia",
+    "link": "https://clubenoticia.com.br/quinta-vitima-de-acidente-na-br-365-morre-no-hospital-em-patrocinio/"
+   }
+  ]
+ },
+ {
+  "data": "2026-03-14",
+  "km": 415.5,
+  "vitimas": [
+   {
+    "nome": "Antônio dos Reis Ferreira",
+    "idade": 61
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/idoso-morre-apos-moto-ser-atingida-por-caminhao/"
+   }
+  ]
+ },
+ {
+  "data": "2026-03-15",
+  "km": 382.0,
+  "vitimas": [
+   {
+    "nome": "Ronivaldo Bonifácio Bernardes",
+    "idade": 56,
+    "profissao": "Motorista de carreta"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/motorista-de-56-anos-morre-apos-capotamento-de-carreta-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-03-28",
+  "km": 456.0,
+  "vitimas": [
+   {
+    "idade": 24,
+    "obs": "Mulher, grávida de seis meses. O bebê também morreu."
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/acidente-entre-4-veiculos-deixa-mulher-gravida-morta-na-br-365/"
+   },
+   {
+    "nome": "Clube Notícia",
+    "link": "https://clubenoticia.com.br/tragedia-na-br-365-gestante-de-seis-meses-e-bebe-morrem-em-engavetamento-com-quatro-caminhoes/"
+   }
+  ]
+ },
+ {
+  "data": "2026-04-04",
+  "km": 511.9,
+  "vitimas": [],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/duas-pessoas-morrem-em-grave-acidente-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-04-12",
+  "km": 283.2,
+  "vitimas": [
+   {
+    "nome": "Antônio de Oliveira da Costa",
+    "idade": 33,
+    "morava": "distrito de Veredas"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/motorista-de-33-anos-morre-em-grave-acidente-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-05-09",
+  "km": 391.0,
+  "vitimas": [],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/motociclista-morre-apos-bater-em-caminhao-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-07-24",
+  "km": 501.8,
+  "vitimas": [
+   {
+    "nome": "Beto Oliveira",
+    "idade": 55,
+    "morava": "Uberlândia",
+    "profissao": "Fotógrafo",
+    "obs": "As fontes divergem quanto ao nome completo"
+   },
+   {
+    "nome": "Déborah Cristina Inácio de Almeida",
+    "idade": 39,
+    "morava": "Uberlândia",
+    "profissao": "Professora e atriz"
+   },
+   {
+    "nome": "Sérgio Guimarães Costa Filho",
+    "idade": 38,
+    "morava": "Uberlândia",
+    "profissao": "Ator"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patrocínio Fácil",
+    "link": "https://patrociniofacil.com.br/fotografo-professora-e-ator-morrem-em-grave-acidente-na-br-365-em-patrocinio/"
+   },
+   {
+    "nome": "Folha de Patrocínio",
+    "link": "https://folhadepatrocinio.com/noticias/acidente-br-365-patrocinio-uberlandia/"
+   }
+  ]
+ },
+ {
+  "data": "2026-07-25",
+  "km": 475.0,
+  "vitimas": [
+   {
+    "obs": "Motorista do carro"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/homem-morre-em-batida-entre-carro-e-onibus-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-08-20",
+  "km": 323.5,
+  "vitimas": [
+   {
+    "idade": 68,
+    "obs": "Motorista do carro"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/acidente-na-br-365-deixa-um-morto-e-dois-feridos-2/"
+   }
+  ]
+ },
+ {
+  "data": "2026-08-30",
+  "km": 455.0,
+  "vitimas": [
+   {
+    "nome": "Paulo Eduardo de Melo Soares",
+    "idade": 31,
+    "natural": "Ipixuna do Pará (PA)",
+    "morava": "Patrocínio"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/motociclista-de-31-anos-morre-em-acidente-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-09-28",
+  "km": 432.0,
+  "vitimas": [
+   {
+    "nome": "Júlio Marcos da Costa",
+    "idade": 32,
+    "natural": "Guimarânia",
+    "morava": "Guimarânia"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/morre-motociclista-vitima-de-acidente-na-br-365/"
+   },
+   {
+    "nome": "Folha de Patrocínio",
+    "link": "https://folhadepatrocinio.com/noticias/julio-marcos-da-costa/"
+   }
+  ]
+ },
+ {
+  "data": "2026-10-02",
+  "km": 427.7,
+  "vitimas": [
+   {
+    "nome": "Nilson Aparecido Alves",
+    "idade": 47,
+    "natural": "Patrocínio",
+    "morava": "Patrocínio",
+    "profissao": "Motorista de carreta"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patrocínio Fácil",
+    "link": "https://patrociniofacil.com.br/motorista-de-carreta-natural-de-patrocinio-morre-apos-colisao-frontal-com-caminhao-na-br-365-em-patos-de-minas/"
+   }
+  ]
+ },
+ {
+  "data": "2026-10-25",
+  "km": 474.0,
+  "vitimas": [
+   {
+    "nome": "Luciene Aparecida da Silva",
+    "idade": 45,
+    "natural": "Bom Despacho",
+    "morava": "Patrocínio",
+    "obs": "Morreu em 08/11/2026, no hospital"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Rede Hoje",
+    "link": "https://redehoje.com.br/2026/11/09/tristeza-vitima-de-acidente-entre-moto-e-carreta-na-br-365-morre-apos-ficar-14-dias-internada-na-santa-casa-de-patrocinio/"
+   }
+  ]
+ },
+ {
+  "data": "2026-10-29",
+  "km": 406.0,
+  "vitimas": [
+   {
+    "nome": "João Carlos Pinheiro de Lima",
+    "idade": 58,
+    "natural": "Presidente Olegário"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/colisao-entre-picape-e-carreta-deixa-um-morto-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-10-31",
+  "km": 485.0,
+  "vitimas": [
+   {
+    "idade": 52,
+    "obs": "Motorista do carro"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/motorista-morre-apos-acidente-com-tres-veiculos-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-11-07",
+  "km": 465.0,
+  "vitimas": [
+   {
+    "nome": "José Bernardes Dias",
+    "idade": 63,
+    "natural": "Guimarânia"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/homem-de-guimarania-morre-em-grave-acidente-na-br-365/"
+   }
+  ]
+ },
+ {
+  "data": "2026-11-16",
+  "km": 306.0,
+  "vitimas": [
+   {
+    "nome": "Marques Eustáquio da Silva",
+    "idade": 45,
+    "morava": "São Gonçalo do Abaeté",
+    "profissao": "Motorista da Secretaria Municipal de Saúde"
+   },
+   {
+    "nome": "Edijania Rodrigues Arquilino Feitosa",
+    "idade": 40,
+    "morava": "São Gonçalo do Abaeté"
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Clube Notícia",
+    "link": "https://clubenoticia.com.br/identificadas-as-duas-vitimas-fatais-de-acidente-na-br-365-moradores-de-sao-goncalo-do-abaete/"
+   }
+  ]
+ },
+ {
+  "data": "2026-11-17",
+  "km": 391.0,
+  "vitimas": [
+   {
+    "nome": "Mauri de Souza Mota",
+    "idade": 63
+   }
+  ],
+  "fontes": [
+   {
+    "nome": "Patos Notícias",
+    "link": "https://patosnoticias.com.br/motociclista-morre-em-colisao-com-caminhonete-na-br-365/"
+   }
+  ]
+ }
+]
