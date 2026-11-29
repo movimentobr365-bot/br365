@@ -229,6 +229,25 @@ service cloud.firestore {
       allow list, delete: if false;
     }
 
+    // Um celular, um cadastro. Só responde "livre" ou "negado": nunca mostra de quem é o número.
+    match /phones/{phone} {
+      allow get: if resource == null
+        || (request.auth != null && resource.data.uid == request.auth.uid)
+        || isAdmin();
+      allow list: if isAdmin();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'em'])
+        && request.resource.data.em == request.time
+        && (request.resource.data.uid == request.auth.uid || isAdmin())
+        && getAfter(/databases/$(database)/documents/contacts/$(request.resource.data.uid)).data.phone == phone;
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'em'])
+        && request.resource.data.em == request.time;
+      allow delete: if (request.auth != null && resource != null && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+
     match /adminSettings/{settingId} {
       allow get, list: if isAdmin();
       allow create, update, delete: if false;
