@@ -25,4 +25,48 @@
   };
   if (document.visibilityState === 'visible') setTimeout(contar, 1500);
   else document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); contar(); } });
+
+  /* ---------- acesso: hora de entrada, tempo de permanência, aparelho e origem (sem nome, telefone ou IP) ---------- */
+  const base = 'projects/radar-br-365/databases/(default)/documents';
+  const URLC = 'https://firestore.googleapis.com/v1/' + base + ':commit?key=AIzaSyDIBf6TH4OZPGaOQqVhfOxu--u41QAy7Wc';
+  const sorteio = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+  const enviar = writes => fetch(URLC, {method: 'POST', headers: {'Content-Type': 'application/json'}, keepalive: true, body: JSON.stringify({writes})}).then(r => r.ok).catch(() => false);
+  const texto = s => ({stringValue: s}), agora = c => ({fieldPath: c, setToServerValue: 'REQUEST_TIME'});
+  const id = sorteio(20), nome = base + '/siteSessions/' + id;
+  let aberto = false, soma = 0, desde = 0, ultimo = -1;
+  const origem = () => {
+    let h = '';
+    try { h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\.|^m\.|^l\.|^lm\./, '') : ''; } catch (e) {}
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return 'Aplicativo';
+    if (/instagram/.test(h) || /Instagram/.test(navigator.userAgent)) return 'Instagram';
+    if (/facebook|fb\.com/.test(h) || /FBAN|FBAV/.test(navigator.userAgent)) return 'Facebook';
+    if (/whatsapp|wa\.me/.test(h)) return 'WhatsApp';
+    if (/google|bing|duckduckgo|yahoo/.test(h)) return 'Busca';
+    if (!h || /movimentobr365/.test(h)) return 'Direto';
+    return h.slice(0, 40);
+  };
+  const tempo = () => Math.round((soma + (desde ? Date.now() - desde : 0)) / 1000);
+  const salvar = () => {
+    if (!aberto) return;
+    const s = tempo();
+    if (s <= ultimo) return;
+    ultimo = s;
+    enviar([{update: {name: nome, fields: {segundos: {integerValue: String(s)}}}, updateMask: {fieldPaths: ['segundos']}, updateTransforms: [agora('fim')], currentDocument: {exists: true}}]);
+  };
+  const comecar = async () => {
+    let v = '', retorno = false;
+    try { v = localStorage.getItem('radar-visitante') || ''; retorno = /^[a-z0-9]{12}$/.test(v); if (!retorno) { v = sorteio(12); localStorage.setItem('radar-visitante', v); } } catch (e) { v = sorteio(12); }
+    const ua = navigator.userAgent;
+    const tablet = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const aparelho = tablet ? 'Tablet' : /Android|iPhone|iPod|Mobile/i.test(ua) ? 'Celular' : 'Computador';
+    desde = document.hidden ? 0 : Date.now();
+    aberto = await enviar([{update: {name: nome, fields: {visitante: texto(v), retorno: {booleanValue: retorno}, aparelho: texto(aparelho), origem: texto(origem()), pagina: texto(/^\/app/.test(location.pathname) ? 'Instalar app' : 'Radar'), segundos: {integerValue: '0'}}}, updateTransforms: [agora('inicio'), agora('fim')]}]);
+    [20, 60, 180, 420, 900, 1800].forEach(s => setTimeout(salvar, s * 1000));
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (desde) { soma += Date.now() - desde; desde = 0; } salvar(); } else if (!desde) desde = Date.now();
+  });
+  addEventListener('pagehide', salvar);
+  if (document.hidden) document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); comecar(); } });
+  else setTimeout(comecar, 1500);
 })();
