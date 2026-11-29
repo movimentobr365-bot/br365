@@ -64,6 +64,7 @@
   .abas-gestao button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 17px;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
   .abas-gestao button[aria-selected="true"]{background:var(--yellow);border-color:var(--yellow)}
   [data-aba][hidden]{display:none}
+  .cidades-resumo{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px}.cidades-resumo[hidden]{display:none}.cidades-resumo span{background:#f1f3f5;border-radius:8px;padding:4px 9px}
   .bt-whats{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;min-height:40px;padding:8px 14px;border-radius:10px;background:#177a46;color:#fff;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
   .novo{display:inline-block;margin-left:6px;background:var(--yellow);border-radius:99px;padding:2px 8px;font-size:10px;font-weight:900;vertical-align:middle}
   .periodo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -143,15 +144,16 @@
           <p id="updatedAt">Carregando…</p>
         </div>
         <div class="toolbar">
-          <input id="filter" type="search" placeholder="Buscar nome ou telefone">
+          <input id="filter" type="search" placeholder="Buscar nome, celular ou cidade">
           <button class="action" id="downloadCsv" type="button">Baixar CSV</button>
           <button class="action" id="reload" type="button">Atualizar</button>
         </div>
       </div>
+      <div class="cidades-resumo" id="cidadesResumo" hidden></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Cadastro</th><th>Nome</th><th>WhatsApp</th><th>Perfil</th><th>Identificação</th><th>Empresa / Organização</th><th>Tipo / Atividade</th><th>Preferências</th><th>Status do cadastro</th><th>Descadastrado em</th><th>Ações</th></tr></thead>
-          <tbody id="contactsBody"><tr><td colspan="11" class="empty">Carregando contatos…</td></tr></tbody>
+          <thead><tr><th>Cadastro</th><th>Nome</th><th>WhatsApp</th><th>Cidade</th><th>Você é</th><th>Perfil</th><th>Empresa / Organização</th><th>Tipo</th><th>Preferências</th><th>Status do cadastro</th><th>Descadastrado em</th><th>Ações</th></tr></thead>
+          <tbody id="contactsBody"><tr><td colspan="12" class="empty">Carregando contatos…</td></tr></tbody>
         </table>
       </div>
       <div class="empty" id="empty" hidden>Nenhum contato autorizado encontrado.</div>
@@ -282,6 +284,7 @@ lockButton.addEventListener('click', async () => {
   showLogin('Você saiu da Gestão do Radar.');
 });
 
+const cidadeDe = row => row.city ? row.city + (row.state ? ' - ' + row.state : '') : '—';
 const ehNovo = row => Date.now() - (asDate(row.createdAt || row.updatedAt)?.getTime() || 0) < 48 * 3600 * 1000;
 function linkWhats(row) {
   const numero = String(row.phone || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^(?!55\d{10,11}$)/, '55');
@@ -296,6 +299,7 @@ function render() {
   const visible = rows.filter(row =>
     (row.name || '').toLocaleLowerCase('pt-BR').includes(term) ||
     (row.phone || '').includes(term) ||
+    cidadeDe(row).toLocaleLowerCase('pt-BR').includes(term) ||
     (row.companyName || '').toLocaleLowerCase('pt-BR').includes(term) ||
     (row.activity || '').toLocaleLowerCase('pt-BR').includes(term) ||
     (row.audience || '').toLocaleLowerCase('pt-BR').includes(term) ||
@@ -320,11 +324,11 @@ function render() {
       '<td>' + escapeHtml(formatDate(row.createdAt || row.updatedAt)) + '</td>' +
       '<td><strong>' + escapeHtml(row.name || 'Sem nome') + '</strong>' + (ehNovo(row) ? '<span class="novo">NOVO</span>' : '') + '</td>' +
       '<td>' + (row.phone ? '<div>' + escapeHtml(row.phone) + '</div>' + (linkWhats(row) ? '<a class="bt-whats" href="' + escapeHtml(linkWhats(row)) + '" target="_blank" rel="noopener noreferrer" aria-label="Conversar pelo WhatsApp com ' + escapeHtml(row.name || row.phone) + '">💬 Conversar no WhatsApp</a>' : '') : '—') + '</td>' +
+      '<td>' + escapeHtml(cidadeDe(row)) + '</td>' +
+      '<td>' + escapeHtml(row.activity || (row.audience === 'Imprensa' ? 'Imprensa' : '—')) + '</td>' +
       '<td>' + escapeHtml(row.profile || '—') + '</td>' +
-      '<td>' + escapeHtml(row.audience || 'Não informado') + '</td>' +
       '<td>' + escapeHtml(row.companyName || '—') + '</td>' +
-      '<td><span class="contact-meta">' + escapeHtml(row.companyType || '—') +
-        '<br>' + escapeHtml(row.activity || '—') + '</span></td>' +
+      '<td><span class="contact-meta">' + escapeHtml(row.companyType || '—') + '</span></td>' +
       '<td>' + prefHtml + '</td>' +
       '<td>' + status + '</td>' +
       '<td>' + escapeHtml(formatDate(row.unsubscribedAt)) + '</td>' +
@@ -334,6 +338,11 @@ function render() {
       '</div></td>' +
       '</tr>';
   }).join('');
+  const porCidade = new Map();
+  rows.forEach(r => { if (r.city) porCidade.set(cidadeDe(r), (porCidade.get(cidadeDe(r)) || 0) + 1); });
+  const caixa = document.getElementById('cidadesResumo');
+  caixa.hidden = !porCidade.size;
+  caixa.innerHTML = '<b>Por cidade:</b>' + [...porCidade].sort((x, y) => y[1] - x[1]).slice(0, 12).map(([c, n]) => '<span>' + escapeHtml(c) + ' <b>' + n + '</b></span>').join('');
   const titulos = [...document.querySelectorAll('#lista-cadastrados th')].map(th => th.textContent);
   tableBody.querySelectorAll('tr').forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.t = titulos[i] || ''; }));
   document.getElementById('empty').hidden = visible.length !== 0;
@@ -543,11 +552,11 @@ document.addEventListener('visibilitychange', () => {
 });
 
 document.getElementById('downloadCsv').addEventListener('click', () => {
-  const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Identificação','Empresa / Organização','Tipo de organização','Atividade','Recebe acidentes','Recebe atualizações do Radar','Recebe novidades de O Movimento','Status do cadastro','Data do descadastro','Alertas ativos'];
+  const headings = ['Data do cadastro','Nome','WhatsApp','Cidade','Estado','Você é','Perfil','Empresa / Organização','Tipo de organização','Recebe acidentes','Recebe atualizações do Radar','Recebe novidades de O Movimento','Status do cadastro','Data do descadastro','Alertas ativos'];
   const values = rows.map(row => [
     formatDate(row.createdAt || row.updatedAt), row.name || '', row.phone || '',
-    row.profile || '', row.audience || '', row.companyName || '',
-    row.companyType || '', row.activity || '',
+    row.city || '', row.state || '', row.activity || (row.audience === 'Imprensa' ? 'Imprensa' : ''),
+    row.profile || '', row.companyName || '', row.companyType || '',
     row.notifyAccidents !== false ? 'Sim' : 'Não',
     row.notifyRadarUpdates === true ? 'Sim' : 'Não',
     row.notifyMovement === true ? 'Sim' : 'Não',
