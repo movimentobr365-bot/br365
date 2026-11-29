@@ -60,14 +60,39 @@
   .auth-box button:disabled{opacity:.6;cursor:wait}
   .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   input{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;min-width:210px}
+  .abas-gestao{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto}
+  .abas-gestao button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 17px;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+  .abas-gestao button[aria-selected="true"]{background:var(--yellow);border-color:var(--yellow)}
+  [data-aba][hidden]{display:none}
+  .bt-whats{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;min-height:40px;padding:8px 14px;border-radius:10px;background:#177a46;color:#fff;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
+  .novo{display:inline-block;margin-left:6px;background:var(--yellow);border-radius:99px;padding:2px 8px;font-size:10px;font-weight:900;vertical-align:middle}
+  .periodo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .periodo select,.periodo input{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;min-width:0}
+  .grafico{padding:18px 16px 6px;overflow-x:auto}
+  .grafico svg{display:block;min-width:560px;width:100%;height:auto}
+  .grafico .barra{fill:#1e5b8a}.grafico g:hover .barra,.grafico g:focus .barra{fill:#17191d}.grafico g{outline:none}
+  .grafico text{font-size:11px;fill:#6d7480}
+  #dica{position:fixed;z-index:50;pointer-events:none;background:#17191d;color:#fff;border-radius:9px;padding:8px 11px;font-size:12.5px;line-height:1.45}
+  #dica[hidden]{display:none}
+  #tabelaVisitas{min-width:0}
+  @media(max-width:760px){
+    #lista-cadastrados table{min-width:0}#lista-cadastrados thead{display:none}
+    #lista-cadastrados tr{display:block;padding:14px 16px;border-bottom:6px solid var(--paper)}
+    #lista-cadastrados td{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;padding:6px 0;border:0;overflow-wrap:anywhere}
+    #lista-cadastrados td::before{content:attr(data-t);color:#606772;font-size:11px;font-weight:800}
+    #lista-cadastrados td>*{grid-column:2;justify-self:start;margin-left:0}#lista-cadastrados td>.bt-whats{justify-self:stretch;white-space:normal}
+    .bt-whats{width:100%}.toolbar{width:100%}.toolbar input{flex:1 1 100%}
+    th,td{padding:10px}
+  }
+  @media print{header p,.topline,.abas-gestao,.periodo,.toolbar,.notice,[data-aba="cadastros"]{display:none!important}body{background:#fff}.panel,.stat{break-inside:avoid}.grafico svg{min-width:0}header{background:#fff;color:#000;padding:0 0 8px}}
   @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:auto}.stat strong{font-size:27px}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>📡 RADAR BR-365 · Administração</h1>
-    <p>Contatos autorizados, alertas ativos e novos cadastros</p>
+    <h1>📡 RADAR BR-365 · Painel de controle</h1>
+    <p>Cadastros, alertas e visitas do site</p>
   </div>
 </header>
 <main>
@@ -96,6 +121,11 @@
   </section>
 
   <section id="app" hidden>
+    <div class="abas-gestao" role="tablist">
+      <button type="button" role="tab" data-abrir="cadastros" aria-selected="true">👥 Cadastros</button>
+      <button type="button" role="tab" data-abrir="visitas" aria-selected="false">📈 Visitas do site</button>
+    </div>
+    <div data-aba="cadastros">
     <div class="stats">
       <div class="stat"><small>Alertas ativos</small><strong id="activeCount">—</strong></div>
       <div class="stat"><small>Contatos autorizados</small><strong id="contactCount">—</strong></div>
@@ -127,6 +157,30 @@
       <div class="empty" id="empty" hidden>Nenhum contato autorizado encontrado.</div>
     </div>
     <p class="notice">Quando a pessoa se descadastra dos alertas, o envio é interrompido e o cadastro permanece no histórico com data e status. Se ela pedir a exclusão dos dados, o registro pessoal será removido da base. O acesso a esta página é restrito às contas administrativas autorizadas.</p>
+    </div>
+    <div data-aba="visitas" hidden>
+      <div class="stats">
+        <div class="stat"><small>Pessoas hoje</small><strong id="vHoje">—</strong></div>
+        <div class="stat"><small>Pessoas ontem</small><strong id="vOntem">—</strong></div>
+        <div class="stat"><small>Média de pessoas por dia no período</small><strong id="vMedia">—</strong></div>
+        <div class="stat"><small>Visitas no período</small><strong id="vTotal">—</strong></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Pessoas por dia no site</h2><p id="vAtualizado">Carregando…</p></div>
+          <div class="periodo">
+            <select id="vPeriodo" aria-label="Período"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="livre">Escolher datas</option></select>
+            <input type="date" id="vDe" aria-label="De" hidden><input type="date" id="vAte" aria-label="Até" hidden>
+            <button class="action" id="vCsv" type="button">Baixar planilha</button>
+            <button class="action" id="vPdf" type="button">Imprimir / PDF</button>
+          </div>
+        </div>
+        <div class="grafico" id="vGrafico"></div>
+        <div class="table-wrap"><table id="tabelaVisitas"><thead><tr><th>Dia</th><th>Pessoas</th><th>Visitas</th><th>No celular</th><th>Cadastros</th></tr></thead><tbody id="vCorpo"></tbody></table></div>
+      </div>
+      <p class="notice"><b>Como contamos:</b> “pessoas” são aparelhos diferentes que abriram o site naquele dia; “visitas” são as aberturas (voltar depois de 30 minutos conta de novo). Quem usa dois aparelhos conta duas vezes. “Cadastros” conta quem entrou naquele dia e ainda está na base. Nenhum dado pessoal é guardado. É uma estimativa: bloqueadores podem impedir a contagem.</p>
+    </div>
+    <div id="dica" hidden></div>
   </section>
 </main>
 
@@ -195,7 +249,8 @@ async function unlockDashboard() {
   lockButton.hidden = false;
   document.getElementById('adminIdentity').textContent = currentUser?.email || 'Administrador autenticado';
   await loadContacts();
-  if (!refreshHandle) refreshHandle = setInterval(loadContacts, 60 * 1000);
+  loadVisitas();
+  if (!refreshHandle) refreshHandle = setInterval(atualizarTudo, 60 * 1000);
 }
 
 loginForm.addEventListener('submit', async event => {
@@ -227,6 +282,15 @@ lockButton.addEventListener('click', async () => {
   showLogin('Você saiu da Gestão do Radar.');
 });
 
+const ehNovo = row => Date.now() - (asDate(row.createdAt || row.updatedAt)?.getTime() || 0) < 48 * 3600 * 1000;
+function linkWhats(row) {
+  const numero = String(row.phone || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^(?!55\d{10,11}$)/, '55');
+  if (!/^55\d{10,11}$/.test(numero)) return '';
+  const nome = String(row.name || '').trim().split(/\s+/)[0];
+  const texto = 'Olá' + (nome ? ', ' + nome : '') + '! Aqui é do Movimento BR-365. Recebemos seu cadastro no Radar BR-365.';
+  return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(texto);
+}
+
 function render() {
   const term = filter.value.trim().toLocaleLowerCase('pt-BR');
   const visible = rows.filter(row =>
@@ -253,9 +317,9 @@ function render() {
         ? '<span class="status on">Ativo</span>'
         : '<span class="status off">Alertas desativados</span>';
     return '<tr>' +
-      '<td>' + escapeHtml(formatDate(row.updatedAt)) + '</td>' +
-      '<td><strong>' + escapeHtml(row.name || 'Sem nome') + '</strong></td>' +
-      '<td>' + (row.phone ? '<div>' + escapeHtml(row.phone) + '</div><a class="whatsapp-contact" href="https://wa.me/' + escapeHtml(String(row.phone).replace(/\D/g, '').replace(/^0+/, '').replace(/^(?!55)/, '55')) + '" target="_blank" rel="noopener noreferrer" aria-label="Conversar pelo WhatsApp com ' + escapeHtml(row.name || row.phone) + '">💬 Conversar no WhatsApp</a>' : '—') + '</td>' +
+      '<td>' + escapeHtml(formatDate(row.createdAt || row.updatedAt)) + '</td>' +
+      '<td><strong>' + escapeHtml(row.name || 'Sem nome') + '</strong>' + (ehNovo(row) ? '<span class="novo">NOVO</span>' : '') + '</td>' +
+      '<td>' + (row.phone ? '<div>' + escapeHtml(row.phone) + '</div>' + (linkWhats(row) ? '<a class="bt-whats" href="' + escapeHtml(linkWhats(row)) + '" target="_blank" rel="noopener noreferrer" aria-label="Conversar pelo WhatsApp com ' + escapeHtml(row.name || row.phone) + '">💬 Conversar no WhatsApp</a>' : '') : '—') + '</td>' +
       '<td>' + escapeHtml(row.profile || '—') + '</td>' +
       '<td>' + escapeHtml(row.audience || 'Não informado') + '</td>' +
       '<td>' + escapeHtml(row.companyName || '—') + '</td>' +
@@ -270,6 +334,8 @@ function render() {
       '</div></td>' +
       '</tr>';
   }).join('');
+  const titulos = [...document.querySelectorAll('#lista-cadastrados th')].map(th => th.textContent);
+  tableBody.querySelectorAll('tr').forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.t = titulos[i] || ''; }));
   document.getElementById('empty').hidden = visible.length !== 0;
   if (!visible.length) tableBody.innerHTML = '';
 }
@@ -299,7 +365,7 @@ async function loadContacts() {
           subscription.platform === 'web' && subscription.fid && contact.status !== 'descadastrado')
       };
     }).filter(row => row.contactConsent === true)
-      .sort((a,b) => (asDate(b.updatedAt)?.getTime() || 0) - (asDate(a.updatedAt)?.getTime() || 0));
+      .sort((a,b) => (asDate(b.createdAt || b.updatedAt)?.getTime() || 0) - (asDate(a.createdAt || a.updatedAt)?.getTime() || 0));
 
     const active = rows.filter(row => row.active).length;
     document.getElementById('activeCount').textContent = active.toLocaleString('pt-BR');
@@ -360,7 +426,110 @@ tableBody.addEventListener('click', async event => {
   }
 });
 
-document.getElementById('reload').addEventListener('click', loadContacts);
+/* ---------- visitas do site ---------- */
+const $ = id => document.getElementById(id);
+const diaSP = d => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit'}).format(d);
+const somaDia = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const diaBR = iso => iso.split('-').reverse().join('/');
+const num = n => Number(n || 0).toLocaleString('pt-BR');
+let visitas = new Map();
+
+function periodoVisitas() {
+  const hoje = diaSP(new Date());
+  let de, ate = hoje;
+  if ($('vPeriodo').value === 'livre') { de = $('vDe').value || somaDia(hoje, -29); ate = $('vAte').value || hoje; if (de > ate) [de, ate] = [ate, de]; if (ate > hoje) ate = hoje; }
+  else de = somaDia(hoje, 1 - Number($('vPeriodo').value));
+  // Antes do primeiro dia contado não há dado: não mostra zero inventado.
+  const primeiro = [...visitas.keys()].sort()[0] || hoje;
+  if (de < primeiro) de = primeiro;
+  const porDia = new Map();
+  rows.forEach(r => { const d = asDate(r.createdAt); if (d) { const k = diaSP(d); porDia.set(k, (porDia.get(k) || 0) + 1); } });
+  const lista = [];
+  for (let d = de; d <= ate && lista.length < 800; d = somaDia(d, 1)) {
+    const v = visitas.get(d) || {};
+    lista.push({dia: d, pessoas: Number(v.pessoas || 0), visitas: Number(v.visitas || 0), celular: Number(v.celular || 0), cadastros: porDia.get(d) || 0});
+  }
+  return lista;
+}
+
+function desenharVisitas() {
+  const hoje = diaSP(new Date()), lista = periodoVisitas();
+  const deHoje = visitas.get(hoje), deOntem = visitas.get(somaDia(hoje, -1));
+  $('vHoje').textContent = deHoje ? num(deHoje.pessoas) : '0';
+  $('vOntem').textContent = deOntem ? num(deOntem.pessoas) : '—';
+  const pessoas = lista.reduce((s, x) => s + x.pessoas, 0);
+  $('vMedia').textContent = lista.length ? num(Math.round(pessoas / lista.length)) : '—';
+  $('vTotal').textContent = num(lista.reduce((s, x) => s + x.visitas, 0));
+  if (!lista.length) { $('vGrafico').innerHTML = '<div class="empty">Sem dados no período.</div>'; $('vCorpo').innerHTML = ''; return; }
+  const L = 900, A = 240, base = A - 28, esq = 44, topo = 16;
+  const bruto = Math.max(1, ...lista.map(x => x.pessoas)), pot = 10 ** Math.floor(Math.log10(bruto));
+  const max = [1, 2, 4, 5, 10].map(m => m * pot).find(m => m >= bruto);
+  const passo = (L - esq - 8) / lista.length, larg = Math.min(34, Math.max(2, passo - 2));
+  const y = v => base - v / max * (base - topo);
+  let s = [...new Set([0, Math.round(max / 2), max])].map(v => '<line x1="' + esq + '" x2="' + L + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e4e6e9"/><text x="' + (esq - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + num(v) + '</text>').join('');
+  const cada = Math.ceil(lista.length / 10);
+  lista.forEach((x, i) => {
+    const cx = esq + passo * i + passo / 2, h = base - y(x.pessoas), r = Math.min(4, h, larg / 2), x0 = cx - larg / 2, yy = y(x.pessoas);
+    s += '<g tabindex="0" data-i="' + i + '" aria-label="' + diaBR(x.dia) + ': ' + num(x.pessoas) + ' pessoas"><rect x="' + (cx - passo / 2) + '" y="' + topo + '" width="' + passo + '" height="' + (base - topo) + '" fill="transparent"/>' +
+      (h > 0 ? '<path class="barra" d="M' + x0 + ' ' + base + 'V' + (yy + r) + 'Q' + x0 + ' ' + yy + ' ' + (x0 + r) + ' ' + yy + 'H' + (x0 + larg - r) + 'Q' + (x0 + larg) + ' ' + yy + ' ' + (x0 + larg) + ' ' + (yy + r) + 'V' + base + 'Z"/>' : '') + '</g>';
+    if (i % cada === 0) s += '<text x="' + cx + '" y="' + (A - 8) + '" text-anchor="middle">' + diaBR(x.dia).slice(0, 5) + '</text>';
+  });
+  $('vGrafico').innerHTML = '<svg viewBox="0 0 ' + L + ' ' + A + '" role="img" aria-label="Pessoas por dia no site">' + s + '</svg>';
+  const dica = $('dica');
+  $('vGrafico').querySelectorAll('g[data-i]').forEach(g => {
+    const x = lista[g.dataset.i];
+    const mostra = e => {
+      dica.innerHTML = '<b>' + diaBR(x.dia) + '</b><br>' + num(x.pessoas) + ' pessoas<br>' + num(x.visitas) + ' visitas';
+      dica.hidden = false;
+      const r = g.getBoundingClientRect(), px = e.clientX || r.left, py = e.clientY || r.top;
+      dica.style.left = Math.min(px + 14, innerWidth - dica.offsetWidth - 8) + 'px'; dica.style.top = Math.max(8, py - dica.offsetHeight - 10) + 'px';
+    };
+    g.addEventListener('pointermove', mostra); g.addEventListener('focus', mostra); g.addEventListener('click', mostra);
+    g.addEventListener('pointerleave', () => { dica.hidden = true; }); g.addEventListener('blur', () => { dica.hidden = true; });
+  });
+  $('vCorpo').innerHTML = [...lista].reverse().map(x => '<tr><td>' + diaBR(x.dia) + '</td><td><strong>' + num(x.pessoas) + '</strong></td><td>' + num(x.visitas) + '</td><td>' + num(x.celular) + '</td><td>' + num(x.cadastros) + '</td></tr>').join('');
+}
+
+async function loadVisitas() {
+  if (!currentUser) return;
+  try {
+    const snap = await getDocs(collection(db, 'siteVisits'));
+    visitas = new Map(snap.docs.map(d => [d.id, d.data()]));
+    const primeiro = [...visitas.keys()].sort()[0];
+    $('vAtualizado').textContent = (primeiro ? 'Contando desde ' + diaBR(primeiro) + ' · a' : 'A') + 'tualizado em ' + new Date().toLocaleString('pt-BR');
+    desenharVisitas();
+  } catch (error) {
+    console.error('Falha ao carregar visitas:', error);
+    $('vAtualizado').textContent = 'Não foi possível carregar as visitas.';
+  }
+}
+async function atualizarTudo() { await loadContacts(); await loadVisitas(); }
+
+document.querySelectorAll('[data-abrir]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-abrir]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  document.querySelectorAll('[data-aba]').forEach(x => { x.hidden = x.dataset.aba !== b.dataset.abrir; });
+}));
+['vPeriodo', 'vDe', 'vAte'].forEach(id => $(id).addEventListener('change', () => {
+  const livre = $('vPeriodo').value === 'livre';
+  $('vDe').hidden = $('vAte').hidden = !livre;
+  if (livre && !$('vDe').value) { const h = diaSP(new Date()); $('vDe').value = somaDia(h, -29); $('vAte').value = h; }
+  desenharVisitas();
+}));
+$('vPdf').addEventListener('click', () => print());
+$('vCsv').addEventListener('click', () => {
+  const lista = periodoVisitas();
+  const t = k => lista.reduce((s, x) => s + x[k], 0);
+  const linhas = [['Dia', 'Pessoas', 'Visitas', 'No celular', 'Cadastros'], ...lista.map(x => [diaBR(x.dia), x.pessoas, x.visitas, x.celular, x.cadastros]),
+    ['Soma', t('pessoas'), t('visitas'), t('celular'), t('cadastros')]];
+  const url = URL.createObjectURL(new Blob(['\ufeff' + linhas.map(l => l.join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8;'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'visitas-radar-br365' + (lista.length ? '-' + lista[0].dia + '-a-' + lista[lista.length - 1].dia : '') + '.csv';
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('reload').addEventListener('click', atualizarTudo);
 filter.addEventListener('input', render);
 
 document.addEventListener('visibilitychange', () => {
@@ -368,15 +537,15 @@ document.addEventListener('visibilitychange', () => {
     if (refreshHandle) clearInterval(refreshHandle);
     refreshHandle = null;
   } else if (currentUser && !appPanel.hidden) {
-    loadContacts();
-    if (!refreshHandle) refreshHandle = setInterval(loadContacts, 60 * 1000);
+    atualizarTudo();
+    if (!refreshHandle) refreshHandle = setInterval(atualizarTudo, 60 * 1000);
   }
 });
 
 document.getElementById('downloadCsv').addEventListener('click', () => {
   const headings = ['Data do cadastro','Nome','WhatsApp','Perfil','Identificação','Empresa / Organização','Tipo de organização','Atividade','Recebe acidentes','Recebe atualizações do Radar','Recebe novidades de O Movimento','Status do cadastro','Data do descadastro','Alertas ativos'];
   const values = rows.map(row => [
-    formatDate(row.updatedAt), row.name || '', row.phone || '',
+    formatDate(row.createdAt || row.updatedAt), row.name || '', row.phone || '',
     row.profile || '', row.audience || '', row.companyName || '',
     row.companyType || '', row.activity || '',
     row.notifyAccidents !== false ? 'Sim' : 'Não',
