@@ -3350,6 +3350,17 @@ tracadoReal();
   let fechou = 0; try { fechou = +localStorage.getItem('br365-sem-faixa') || 0; } catch (e) {}
   const celular = matchMedia('(max-width: 900px)').matches || 'ontouchstart' in window;
   if (instalado) document.getElementById('abaApp').hidden = true;
+  // Primeira vez que abre pelo ícone: leva direto para ativar os alertas (uma vez só).
+  try {
+    if (instalado && !localStorage.getItem('radar-primeira-vez')) {
+      localStorage.setItem('radar-primeira-vez', '1');
+      if (!/[?&](acidente|aviso)=/.test(location.search)) setTimeout(() => {
+        if (document.body.classList.contains('resumo-acidente-aberto')) return;
+        const det = document.querySelector('.alertas-cadastro-detalhes');
+        if (det) { det.open = true; document.getElementById('alertas')?.scrollIntoView({block: 'start'}); }
+      }, 1800);
+    }
+  } catch (e) {}
   else if (celular && Date.now() - fechou > 3 * 864e5) setTimeout(() => faixa.hidden = false, 4000);
 })();
 </script>
