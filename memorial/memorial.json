@@ -417,13 +417,18 @@
   "vitimas": [
    {
     "nome": "Mauri de Souza Mota",
-    "idade": 63
+    "idade": 63,
+    "obs": "As fontes divergem na grafia do nome (Souza ou Sousa)"
    }
   ],
   "fontes": [
    {
     "nome": "Patos Notícias",
     "link": "https://patosnoticias.com.br/motociclista-morre-em-colisao-com-caminhonete-na-br-365/"
+   },
+   {
+    "nome": "Clube Notícia",
+    "link": "https://clubenoticia.com.br/identificado-motociclista-de-63-anos-que-morreu-em-acidente-na-br-365-no-trevo-de-leal/"
    }
   ]
  }
