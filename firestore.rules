@@ -78,8 +78,12 @@ service cloud.firestore {
           'unsubscribedAt',
           'futureCommunicationsConsent',
           'futureCommunicationsConsentAt',
-          'updatedAt'
+          'updatedAt',
+          'state',
+          'city'
         ])
+        && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.matches('^[A-Z]{2}$')))
+        && (!('city' in request.resource.data) || (request.resource.data.city is string && request.resource.data.city.size() >= 2 && request.resource.data.city.size() <= 60))
         && request.resource.data.createdAt is timestamp
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
