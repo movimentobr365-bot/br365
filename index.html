@@ -1894,16 +1894,39 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
 
 
 
+  /* logo 3D do cabeçalho */
+  .r3-giro{transform-origin:120px 112px;animation:r3-giro 4s linear infinite}
+  .r3-alvo{animation:r3-alvo 1.6s ease-in-out infinite}
+  @keyframes r3-giro{to{transform:rotate(360deg)}}
+  @keyframes r3-alvo{50%{opacity:.25}}
+  @media (prefers-reduced-motion:reduce){.r3-giro,.r3-alvo{animation:none}}
 </style>
 
 </head>
 <body>
 <nav class="menu" id="menu">
   <a class="marca" href="#painel" aria-label="Radar BR-365">
-    <svg class="radar-logo-mark" viewBox="0 0 120 92" role="img" aria-label="Radar BR-365" xmlns="http://www.w3.org/2000/svg">
-      <path d="M17 52a43 43 0 0 1 86 0M7 52a53 53 0 0 1 106 0M28 52a32 32 0 0 1 64 0" fill="none" stroke="#FFD400" stroke-width="6" stroke-linecap="round"/>
-      <path d="M60 52 96 16" fill="none" stroke="#FFD400" stroke-width="4" stroke-linecap="round"/>
-      <path d="M48 54 22 88h76L72 54Z" fill="#fff"/><path d="m59 61-3 8m-5 10-2 5m18-23 3 8m5 10 2 5" stroke="#171717" stroke-width="3" stroke-linecap="round"/>
+    <svg class="radar-logo-mark" viewBox="8 0 224 244" role="img" aria-label="Radar BR-365" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="r3-ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".35" stop-color="#FFD400"/><stop offset=".7" stop-color="#E09A00"/><stop offset="1" stop-color="#8A5A00"/></linearGradient>
+<linearGradient id="r3-lado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B87900"/><stop offset="1" stop-color="#4A2F00"/></linearGradient>
+<radialGradient id="r3-vidro" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#4a525c"/><stop offset=".5" stop-color="#1d2229"/><stop offset="1" stop-color="#07090c"/></radialGradient>
+<linearGradient id="r3-pista" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4048"/><stop offset="1" stop-color="#9aa3ad"/></linearGradient>
+<radialGradient id="r3-verm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFB3B3"/><stop offset=".45" stop-color="#F0222F"/><stop offset="1" stop-color="#7A0010"/></radialGradient>
+<linearGradient id="r3-feixe" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#FFD400" stop-opacity=".75"/><stop offset="1" stop-color="#FFD400" stop-opacity="0"/></linearGradient>
+<linearGradient id="r3-brilho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="r3-sombra" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-opacity=".55"/></filter>
+<clipPath id="r3-disco"><circle cx="120" cy="112" r="84"/></clipPath></defs>
+ <g filter="url(#r3-sombra)"><ellipse cx="120" cy="126" rx="106" ry="106" fill="url(#r3-lado)"/><circle cx="120" cy="112" r="106" fill="url(#r3-ouro)"/></g>
+ <circle cx="120" cy="112" r="88" fill="#3b2600"/><circle cx="120" cy="112" r="84" fill="url(#r3-vidro)"/>
+ <g clip-path="url(#r3-disco)">
+  <g fill="none" stroke="#FFD400" stroke-opacity=".55" stroke-width="2.5"><circle cx="120" cy="112" r="62"/><circle cx="120" cy="112" r="38"/></g>
+  <path d="M116 78 L124 78 L186 206 L54 206 Z" fill="url(#r3-pista)"/><path d="M116 78 L54 206 M124 78 L186 206" stroke="#fff" stroke-width="3.5" stroke-opacity=".85"/>
+  <path d="M120 86 l0 8 M120 103 l0 13 M120 127 l0 18 M120 158 l0 26" stroke="#FFD400" stroke-width="5" stroke-linecap="round"/>
+  <g class="r3-giro"><path d="M120 112 L120 28 A84 84 0 0 1 188 63 Z" fill="url(#r3-feixe)"/><path d="M120 112 L120 28" stroke="#FFF1A0" stroke-width="3.5"/></g>
+  <path d="M42 92 A84 84 0 0 1 198 92 Q120 52 42 92 Z" fill="url(#r3-brilho)"/>
+ </g>
+ <g class="r3-alvo"><circle cx="160" cy="72" r="17" fill="#F0222F" fill-opacity=".3"/><circle cx="160" cy="72" r="10" fill="url(#r3-verm)"/><circle cx="157" cy="69" r="3" fill="#fff" fill-opacity=".8"/></g>
     </svg>
     <span class="marca-texto"><strong>RADAR <b>BR-365</b></strong><small>MONITORAMENTO DE ACIDENTES</small></span>
   </a>
