@@ -2829,7 +2829,23 @@ function atualizarIndicadoresTopo() {
   document.getElementById('dashUltimaAtualizacao').textContent = dataFormatada;
   const resultado = document.getElementById('dashResultadoPesquisa');
   if (resultado) resultado.textContent = D.ultima_pesquisa_resultado || 'Pesquisa de acidentes registrada na última atualização da base.';
+  mostrarUltimaPesquisa();
 }
+// Hora e resultado da última pesquisa: arquivo próprio, atualizado sem mexer no dados.js (que dispara notificações).
+let pesquisaLida = null;
+async function mostrarUltimaPesquisa() {
+  try {
+    if (!pesquisaLida) pesquisaLida = fetch('pesquisa.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+    const p = await pesquisaLida;
+    if (!p || !p.em) return;
+    const iso = s => { const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2})$/.exec(s || ''); return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4]}` : ''; };
+    if (iso(p.em) < iso(D.ultima_pesquisa_em || D.gerado_em)) return; // vale a mais recente
+    document.getElementById('dashUltimaAtualizacao').textContent = p.em.replace(/^(\d{2}\/\d{2}\/\d{4}) (\d{2}):(\d{2})$/, '$1 às $2h$3');
+    const r = document.getElementById('dashResultadoPesquisa');
+    if (r && p.resultado) r.textContent = p.resultado;
+  } catch (e) { console.warn('Última pesquisa indisponível:', e); }
+}
+setInterval(() => { if (!document.hidden) { pesquisaLida = null; mostrarUltimaPesquisa(); } }, 5 * 60 * 1000);
 function caixaNums(id, s) {
   document.getElementById(id).innerHTML =
     `<div class="num"><b>${fmt(s.ac)}</b><span>acidentes</span></div>
