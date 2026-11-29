@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memorial da BR-365</title><meta name="description" content="Em memória das pessoas que perderam a vida na BR-365 desde 02/02/2026.">
+<meta name="theme-color" content="#111"><link rel="icon" href="../icones/radar-192.png"><link rel="apple-touch-icon" href="../icones/radar-180.png"><link rel="canonical" href="https://www.movimentobr365.com.br/memorial/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111317;color:#f1f2f4;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#ffd86b}
+header{text-align:center;padding:calc(34px + env(safe-area-inset-top)) 18px 26px;background:radial-gradient(circle at 50% 0,#33302a,#111317 70%)}
+.vela{width:46px;height:78px}.chama{transform-origin:50% 90%;animation:ch 2.6s infinite alternate ease-in-out}@keyframes ch{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.07,1.12) rotate(3deg)}}@media(prefers-reduced-motion:reduce){.chama{animation:none}}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.15;margin:12px 0 8px;font-weight:800}header p{max-width:620px;margin:0 auto;color:#cfd2d7}.num{display:inline-block;margin-top:16px;font-size:20px;font-weight:800;color:#ffd86b}
+main{max-width:900px;margin:0 auto;padding:8px 16px 50px}.volta{display:inline-block;padding:14px 0;font-weight:700;text-decoration:none}
+article{background:#1b1e24;border:1px solid #2c3038;border-radius:18px;padding:18px;margin:0 0 16px}
+.quando{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px;color:#c6cad1}.quando b{color:#fff}.placa{background:#1f6f43;color:#fff;border-radius:8px;padding:3px 9px;font-weight:800}
+ul.p{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+ul.p li{display:grid;grid-template-columns:64px 1fr;gap:13px;align-items:center;background:#23272f;border-radius:14px;padding:13px}
+.foto{width:64px;height:64px;border-radius:50%;background:#14161a;border:2px solid #6d6240;display:grid;place-items:center;overflow:hidden}.foto img{width:100%;height:100%;object-fit:cover}.foto svg{width:30px;height:30px;fill:none;stroke:#ffd86b;stroke-width:2.4;stroke-linejoin:round}
+h2{font-size:18.5px;line-height:1.25;margin:0}.d{font-size:14.5px;line-height:1.45;color:#c6cad1;margin:4px 0 0}.sn h2{font-weight:600;color:#c6cad1}
+.desc{margin:13px 0 0;font-size:15px;color:#c6cad1}.fontes{margin:10px 0 0;font-size:13.5px;color:#a9aeb6}
+.nota{background:#1b1e24;border-left:4px solid #ffd86b;border-radius:10px;padding:15px 17px;font-size:15px;color:#d5d8dd}
+</style></head><body>
+<header><svg class="vela" viewBox="0 0 46 78" aria-hidden="true"><path class="chama" d="M23 2c8 10 9 15 9 19a9 9 0 0 1-18 0c0-4 1-9 9-19z" fill="#ffd86b"/><path d="M23 30v7" stroke="#555" stroke-width="2"/><rect x="13" y="37" width="20" height="40" rx="3" fill="#f3efe4"/></svg>
+<h1>Memorial da BR-365</h1><p>Cada número era uma vida. Em memória das pessoas que morreram em acidentes na BR-365, de Uberlândia à BR-040, desde 02/02/2026.</p><div class="num" id="num"></div></header>
+<main><a class="volta" href="../">← Voltar ao Radar BR-365</a><div id="lista"><p>Carregando…</p></div>
+<p class="nota"><b>É da família?</b> Para corrigir um dado, pedir a retirada ou enviar uma foto com sua autorização, fale com a gente no Instagram <a href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">@movimentobr365</a>. Atendemos todo pedido da família.<br><br>Os nomes e dados vieram da imprensa, com a fonte em cada registro; o acidente vem dos dados da PRF e da imprensa. Quando o nome não foi localizado, o espaço fica em aberto. Não publicamos nome de crianças e adolescentes nem fotos sem autorização da família.</p></main>
+<script src="../dados.js"></script>
+<script>
+(async () => {
+  const e = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const url = u => /^https:\/\//.test(u || '') ? u : '#';
+  const lista = document.getElementById('lista');
+  let M = [];
+  try { M = await (await fetch('memorial.json', {cache: 'no-cache'})).json(); } catch (x) {}
+  const A = window.DADOS.acidentes.filter(a => a.km != null && a.mortos > 0 && a.data >= window.DADOS.config.data_manifestacao).sort((a, b) => (b.data + (b.hora || '')).localeCompare(a.data + (a.hora || '')));
+  const total = A.reduce((s, a) => s + a.mortos, 0);
+  document.getElementById('num').textContent = total + ' vidas perdidas em ' + A.length + ' acidentes';
+  const dia = d => d.split('-').reverse().join('/');
+  const cid = m => String(m || '').replace(/\b(De|Do|Da|Dos|Das)\b/g, x => x.toLowerCase()).replace('Joao', 'João').replace('Varjao', 'Varjão').replace('Patrocinio', 'Patrocínio').replace('Indianopolis', 'Indianópolis');
+  const fita = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 29 20 9c2-4-1-6-4-6s-6 2-4 6l11 20"/></svg>';
+  lista.innerHTML = A.map(a => {
+    const m = M.find(x => Math.abs(new Date(x.data) - new Date(a.data)) <= 864e5 && Math.abs(x.km - a.km) <= 2) || {vitimas: [], fontes: []};
+    const v = m.vitimas.slice(0, a.mortos);
+    while (v.length < a.mortos) v.push({});
+    const gente = v.map(p => {
+      const d = [p.idade ? p.idade + ' anos' : '', p.profissao, p.natural ? 'Natural de ' + p.natural : '', p.morava && p.morava !== p.natural ? 'Morava em ' + p.morava : '', p.obs].filter(Boolean);
+      return '<li class="' + (p.nome ? '' : 'sn') + '"><div class="foto">' + (p.foto && p.foto_autorizada === true ? '<img src="' + e(p.foto) + '" alt="' + e(p.nome) + '">' : fita) + '</div><div><h2>' + e(p.nome || 'Nome não localizado nas fontes') + '</h2>' + (d.length ? '<p class="d">' + d.map(e).join('<br>') + '</p>' : '') + '</div></li>';
+    }).join('');
+    const fs = [...m.fontes, ...(a.fontes || []).filter(f => f.link && !m.fontes.some(x => x.link === f.link))];
+    return '<article id="a-' + e(a.id) + '"><div class="quando"><span class="placa">km ' + String(a.km).replace('.', ',') + '</span><b>' + dia(a.data) + (a.hora ? ' às ' + e(a.hora.slice(0, 5).replace(':', 'h')) : '') + '</b><span>' + e(cid(a.municipio)) + '</span><span>' + e(a.tipo) + '</span></div><ul class="p">' + gente + '</ul>' +
+      '<p class="fontes">Fontes: ' + fs.map(f => '<a href="' + e(url(f.link)) + '" target="_blank" rel="noopener">' + e(f.nome) + '</a>').join(' · ') + '</p><p class="fontes"><a href="../?acidente=' + encodeURIComponent(a.id) + '#resumo-acidente">Ver este acidente no mapa</a></p></article>';
+  }).join('');
+})();
+</script></body></html>
