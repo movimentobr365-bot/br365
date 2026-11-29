@@ -121,8 +121,8 @@ messaging.onBackgroundMessage((payload) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v65';
-const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/radar-192.png', 'icones/radar-512.png', 'icones/radar-badge-96.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
+const CACHE = 'br365-v66';
+const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'recarregar.js', 'icones/radar-192.png', 'icones/radar-512.png', 'icones/radar-badge-96.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -139,7 +139,7 @@ self.addEventListener('fetch', e => {
   if (url.hostname.includes('overpass')) return; // desenho da estrada: só com internet
   if (url.hostname.endsWith('googleapis.com')) return; // cadastro e contador: direto na internet
   if (url.pathname.endsWith('pesquisa.json')) return; // hora da última pesquisa: sempre da internet
-  const pagina = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname) || url.pathname.endsWith('dados.js') || url.pathname.endsWith('push.js') || url.pathname.endsWith('visitas.js');
+  const pagina = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname) || url.pathname.endsWith('dados.js') || url.pathname.endsWith('push.js') || url.pathname.endsWith('visitas.js') || url.pathname.endsWith('recarregar.js');
   if (pagina) {
     // 'no-cache': sempre confere com o servidor; sem isso o celular podia abrir a página de até 10 minutos atrás
     const nova = new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' });
