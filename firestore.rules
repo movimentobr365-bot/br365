@@ -87,6 +87,7 @@ service cloud.firestore {
         && request.resource.data.phone is string
         && request.resource.data.phone.size() >= 13
         && request.resource.data.phone.size() <= 14
+        && request.resource.data.phone.matches('^[+]55[1-9][0-9]{9,10}$')
         && request.resource.data.profile in ['Pessoa física', 'Pessoa jurídica']
         && request.resource.data.companyName is string
         && request.resource.data.companyType is string
@@ -186,6 +187,32 @@ service cloud.firestore {
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
       allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // Contador público: cada gravação só pode somar 1, e só no dia de hoje (horário de Brasília).
+    match /siteVisits/{day} {
+      function diaDeHoje() {
+        return day.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+          && timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])) == (request.time - duration.value(3, 'h')).date();
+      }
+      function campos() {
+        return request.resource.data.keys().hasOnly(['visitas', 'pessoas', 'celular', 'atualizado'])
+          && request.resource.data.keys().hasAll(['visitas', 'pessoas', 'celular', 'atualizado'])
+          && request.resource.data.visitas is int
+          && request.resource.data.pessoas is int
+          && request.resource.data.celular is int
+          && request.resource.data.atualizado == request.time;
+      }
+      function soma(v, p, c) {
+        return request.resource.data.visitas == v + 1
+          && request.resource.data.pessoas >= p && request.resource.data.pessoas <= p + 1
+          && request.resource.data.celular >= c && request.resource.data.celular - c <= request.resource.data.pessoas - p;
+      }
+      allow get, list: if isAdmin();
+      allow create: if diaDeHoje() && campos() && soma(0, 0, 0);
+      allow update: if diaDeHoje() && campos()
+        && soma(resource.data.visitas, resource.data.pessoas, resource.data.celular);
+      allow delete: if false;
     }
 
     match /adminSettings/{settingId} {
