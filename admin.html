@@ -166,6 +166,10 @@
         <div class="stat"><small>Pessoas ontem</small><strong id="vOntem">—</strong></div>
         <div class="stat"><small>Média de pessoas por dia no período</small><strong id="vMedia">—</strong></div>
         <div class="stat"><small>Visitas no período</small><strong id="vTotal">—</strong></div>
+        <div class="stat"><small>Tempo médio no site</small><strong id="sTempo">—</strong></div>
+        <div class="stat"><small>No site agora (últimos 5 min)</small><strong id="sAgora">—</strong></div>
+        <div class="stat"><small>Quem já tinha vindo antes</small><strong id="sRetorno">—</strong></div>
+        <div class="stat"><small>De onde mais vêm</small><strong id="sOrigem" style="font-size:20px">—</strong></div>
       </div>
       <div class="panel">
         <div class="panel-head">
@@ -180,7 +184,12 @@
         <div class="grafico" id="vGrafico"></div>
         <div class="table-wrap"><table id="tabelaVisitas"><thead><tr><th>Dia</th><th>Pessoas</th><th>Visitas</th><th>No celular</th><th>Cadastros</th></tr></thead><tbody id="vCorpo"></tbody></table></div>
       </div>
-      <p class="notice"><b>Como contamos:</b> “pessoas” são aparelhos diferentes que abriram o site naquele dia; “visitas” são as aberturas (voltar depois de 30 minutos conta de novo). Quem usa dois aparelhos conta duas vezes. “Cadastros” conta quem entrou naquele dia e ainda está na base. Nenhum dado pessoal é guardado. É uma estimativa: bloqueadores podem impedir a contagem.</p>
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-head"><div><h2>Acessos, um por um</h2><p id="sInfo">Abra esta aba para carregar.</p></div>
+          <div class="toolbar"><button class="action" id="sCsv" type="button">Baixar acessos</button><button class="action" id="sRecarregar" type="button">Atualizar</button></div></div>
+        <div class="table-wrap" style="max-height:560px"><table id="tabelaAcessos" style="min-width:640px"><thead><tr><th>Entrou em</th><th>Ficou</th><th>Aparelho</th><th>Veio de</th><th>Página</th><th>Visitante</th><th>Visitas no período</th></tr></thead><tbody id="sCorpo"></tbody></table></div>
+      </div>
+      <p class="notice"><b>Como contamos:</b> “pessoas” são aparelhos diferentes que abriram o site naquele dia; “visitas” são as aberturas (voltar depois de 30 minutos conta de novo). Quem usa dois aparelhos conta duas vezes. “Cadastros” conta quem entrou naquele dia e ainda está na base. Não guardamos nome, telefone nem IP: cada aparelho recebe um código aleatório. “Ficou” conta só o tempo com o site na tela. Acessos com mais de 180 dias são apagados quando esta aba é aberta. É uma estimativa: bloqueadores podem impedir a contagem.</p>
     </div>
     <div id="dica" hidden></div>
   </section>
@@ -189,7 +198,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, collection, getDocs, updateDoc, deleteDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getFirestore, doc, getDoc, collection, getDocs, updateDoc, deleteDoc, setDoc, serverTimestamp, query, where, orderBy, limit } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDIBf6TH4OZPGaOQqVhfOxu--u41QAy7Wc",
@@ -528,17 +537,68 @@ async function loadVisitas() {
     $('vAtualizado').textContent = 'Não foi possível carregar as visitas.';
   }
 }
+/* ---------- acessos, um por um ---------- */
+let acessos = [], acessosDe = '';
+const duracao = s => s < 60 ? s + ' s' : s < 3600 ? Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s' : Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min';
+function periodoDatas() {
+  const hoje = diaSP(new Date());
+  if ($('vPeriodo').value !== 'livre') return [somaDia(hoje, 1 - Number($('vPeriodo').value)), hoje];
+  let de = $('vDe').value || somaDia(hoje, -29), ate = $('vAte').value || hoje;
+  return de > ate ? [ate, de] : [de, ate];
+}
+async function loadAcessos(forcar) {
+  if (!currentUser || document.querySelector('[data-aba="visitas"]').hidden) return;
+  const [de, ate] = periodoDatas(), chave = de + ate;
+  if (!forcar && chave === acessosDe) return;
+  $('sInfo').textContent = 'Carregando…';
+  try {
+    const snap = await getDocs(query(collection(db, 'siteSessions'), where('inicio', '>=', new Date(de + 'T00:00:00-03:00')), where('inicio', '<=', new Date(ate + 'T23:59:59.999-03:00')), orderBy('inicio', 'desc'), limit(2000)));
+    acessos = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    acessosDe = chave;
+    const vezes = new Map();
+    acessos.forEach(x => vezes.set(x.visitante, (vezes.get(x.visitante) || 0) + 1));
+    acessos.forEach(x => { x.vezes = vezes.get(x.visitante); });
+    $('sInfo').textContent = num(acessos.length) + (acessos.length === 2000 ? ' acessos mais recentes' : ' acessos') + ' · ' + num(vezes.size) + ' aparelhos diferentes · ' + new Date().toLocaleTimeString('pt-BR');
+    const soma = acessos.reduce((t, x) => t + Number(x.segundos || 0), 0);
+    $('sTempo').textContent = acessos.length ? duracao(Math.round(soma / acessos.length)) : '—';
+    $('sAgora').textContent = num(new Set(acessos.filter(x => Date.now() - (asDate(x.fim)?.getTime() || 0) < 300000).map(x => x.visitante)).size);
+    $('sRetorno').textContent = acessos.length ? Math.round(acessos.filter(x => x.retorno).length / acessos.length * 100) + '%' : '—';
+    const origens = new Map();
+    acessos.forEach(x => origens.set(x.origem, (origens.get(x.origem) || 0) + 1));
+    $('sOrigem').textContent = [...origens].sort((m, n) => n[1] - m[1])[0]?.[0] || '—';
+    $('sCorpo').innerHTML = acessos.slice(0, 500).map(x => '<tr><td>' + escapeHtml(formatDate(x.inicio)) + '</td><td><strong>' + escapeHtml(duracao(Number(x.segundos || 0))) + '</strong></td><td>' + escapeHtml(x.aparelho) + '</td><td>' + escapeHtml(x.origem) + '</td><td>' + escapeHtml(x.pagina) + '</td><td>' + escapeHtml(x.visitante) + (x.retorno ? '' : '<span class="novo">NOVO</span>') + '</td><td>' + num(x.vezes) + '</td></tr>').join('') || '<tr><td colspan="7" class="empty">Nenhum acesso no período.</td></tr>';
+    // limpeza: acessos com mais de 180 dias
+    const velhos = await getDocs(query(collection(db, 'siteSessions'), where('inicio', '<', new Date(Date.now() - 180 * 864e5)), limit(200)));
+    await Promise.all(velhos.docs.map(d => deleteDoc(d.ref)));
+  } catch (error) {
+    console.error('Falha ao carregar acessos:', error);
+    $('sInfo').textContent = 'Não foi possível carregar os acessos.';
+  }
+}
+$('sRecarregar').addEventListener('click', () => loadAcessos(true));
+$('sCsv').addEventListener('click', () => {
+  const linhas = [['Entrou em', 'Ficou (segundos)', 'Aparelho', 'Veio de', 'Página', 'Visitante', 'Já tinha vindo', 'Visitas no período'],
+    ...acessos.map(x => [formatDate(x.inicio), x.segundos || 0, x.aparelho, x.origem, x.pagina, x.visitante, x.retorno ? 'Sim' : 'Não', x.vezes])];
+  const limpo = c => { const t = String(c); return '"' + (/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""') + '"'; };
+  const url = URL.createObjectURL(new Blob(['\ufeff' + linhas.map(l => l.map(limpo).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8;'}));
+  const link = document.createElement('a');
+  link.href = url; link.download = 'acessos-radar-br365.csv'; link.click();
+  URL.revokeObjectURL(url);
+});
+
 async function atualizarTudo() { await loadContacts(); await loadVisitas(); }
 
 document.querySelectorAll('[data-abrir]').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('[data-abrir]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
   document.querySelectorAll('[data-aba]').forEach(x => { x.hidden = x.dataset.aba !== b.dataset.abrir; });
+  loadAcessos(true);
 }));
 ['vPeriodo', 'vDe', 'vAte'].forEach(id => $(id).addEventListener('change', () => {
   const livre = $('vPeriodo').value === 'livre';
   $('vDe').hidden = $('vAte').hidden = !livre;
   if (livre && !$('vDe').value) { const h = diaSP(new Date()); $('vDe').value = somaDia(h, -29); $('vAte').value = h; }
   desenharVisitas();
+  loadAcessos();
 }));
 $('vPdf').addEventListener('click', () => print());
 $('vCsv').addEventListener('click', () => {
