@@ -3296,7 +3296,12 @@ tracadoReal();
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (reloadedForNewWorker) return;
       reloadedForNewWorker = true;
-      window.location.reload();
+      // Nunca recarrega na cara de quem está lendo um aviso ou preenchendo o cadastro:
+      // espera o aplicativo ir para segundo plano.
+      const ocupado = () => document.body.classList.contains('resumo-acidente-aberto') || !!document.querySelector('.alertas-cadastro-detalhes[open]');
+      const recarregar = () => { if (!ocupado()) window.location.reload(); };
+      if (document.hidden) recarregar();
+      else document.addEventListener('visibilitychange', () => { if (document.hidden) recarregar(); });
     });
     navigator.serviceWorker.register('sw.js?v=48', { updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => {}))
@@ -3546,6 +3551,7 @@ tracadoReal();
       <button type="button" class="ca-mapa" id="abrirAcidenteNoMapa" hidden>📍 Ver no mapa</button>
       <a class="ca-zap" id="compartilharAcidente" target="_blank" rel="noopener" hidden>💬 Compartilhar</a>
       <a class="ca-mapa ca-so" id="abrirLinkAviso" hidden></a>
+      <button type="button" class="ca-cinza ca-so" id="fecharCartao">Fechar</button>
     </div>
   </section>
 </div>
@@ -3595,7 +3601,7 @@ tracadoReal();
     selo.textContent = titulo;
     verMapa.hidden = !botaoMapa; zap.hidden = !botaoZap; linkAviso.hidden = !botaoLink;
     verMapa.classList.toggle('ca-so', !botaoZap); zap.classList.toggle('ca-so', !botaoMapa);
-    document.getElementById('resumoAcidenteAcoes').style.display = botaoMapa || botaoZap || botaoLink ? '' : 'none';
+    document.getElementById('resumoAcidenteAcoes').style.display = '';
     modal.hidden = false;
     conteudo.scrollTop = 0;
     document.body.classList.add('resumo-acidente-aberto');
@@ -3683,8 +3689,9 @@ tracadoReal();
   };
 
   fechar?.addEventListener('click', fecharResumo);
+  document.getElementById('fecharCartao')?.addEventListener('click', () => fechar.click());
   verMapa?.addEventListener('click', abrirMapaDoAcidente);
-  modal.addEventListener('click', event => { if (event.target === modal) fecharResumo(); });
+
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) fecharResumo(); });
 
   // Toque na notificação. O recado guardado é a fonte certa: só sai quando a pessoa fecha o cartão (ou em 3 min).
@@ -3708,7 +3715,7 @@ tracadoReal();
   fechar?.addEventListener('click', apagarRecado);
   linkAviso?.addEventListener('click', apagarRecado);
   verMapa?.addEventListener('click', apagarRecado);
-  modal.addEventListener('click', event => { if (event.target === modal) apagarRecado(); });
+
   document.addEventListener('keydown', event => { if (event.key === 'Escape') apagarRecado(); });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', event => {
