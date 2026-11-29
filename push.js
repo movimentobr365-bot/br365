@@ -81,6 +81,41 @@ window.__radarPushModuleReady = false;
       notifyMovement: document.getElementById("notifyMovement")
     };
 
+    const cardTitle = document.getElementById("jaCadastradoTitulo");
+    const cardText = document.getElementById("jaCadastradoTexto");
+    const cardStatus = document.getElementById("jaCadastradoStatus");
+    const card = document.getElementById("jaCadastrado");
+    const returnButton = document.getElementById("reativarPush");
+    const summary = document.querySelector(".alertas-cadastro-detalhes > summary span");
+
+    // Estado do cadastro neste aparelho: "ativo", "parado" ou "nenhum".
+    let cadastroState = "nenhum";
+    function setCadastro(state, contact = {}) {
+      cadastroState = state;
+      const firstName = String(contact.name || "").trim().split(/\s+/)[0].slice(0, 40);
+      const hello = firstName ? firstName + ", " : "";
+      if (card) card.hidden = state === "nenhum";
+      if (form) form.hidden = state !== "nenhum";
+      if (form) form.style.setProperty("display", state === "nenhum" ? "grid" : "none", "important");
+      if (disableButton) disableButton.hidden = state !== "ativo";
+      if (returnButton) returnButton.hidden = state !== "parado";
+      if (deleteContactButton) deleteContactButton.hidden = state === "nenhum";
+      if (summary) summary.textContent = state === "ativo" ? "✅ Alertas ativos" : "Ativar alertas";
+      if (state === "ativo" && cardTitle) {
+        cardTitle.textContent = "✅ " + hello + (hello ? "este" : "Este") + " celular já tem cadastro";
+        cardText.textContent = "Os alertas do Radar BR-365 já estão ativos aqui. Não precisa se cadastrar de novo. Se quiser, você pode parar de receber os alertas.";
+      } else if (state === "parado" && cardTitle) {
+        cardTitle.textContent = "🔕 " + hello + (hello ? "seus" : "Seus") + " alertas estão parados";
+        cardText.textContent = "Seu cadastro continua guardado no Radar BR-365, mas este celular não recebe mais alertas. Você pode voltar quando quiser.";
+      }
+    }
+    returnButton?.addEventListener("click", () => {
+      setCadastro("nenhum");
+      enableButton.disabled = false;
+      enableButton.textContent = "🔔 Voltar a receber alertas";
+      setStatus("Confira seus dados, marque a autorização e toque no botão para voltar a receber os alertas.");
+    });
+
     let currentMessaging = null;
     let currentRegistration = null;
     let foregroundUnsubscribe = null;
@@ -120,8 +155,11 @@ window.__radarPushModuleReady = false;
         digits = "55" + digits;
       }
 
-      if (digits.length !== 12 && digits.length !== 13) {
-        throw new Error("Informe um WhatsApp válido com DDD.");
+      digits = digits.replace(/^550+/, "55");
+
+      // Celular: 55 + DDD válido + 9 + 8 números.
+      if (!/^55[1-9][1-9]9\d{8}$/.test(digits)) {
+        throw new Error("Informe o número do celular com DDD. Exemplo: (34) 99999-9999.");
       }
 
       return "+" + digits;
@@ -300,18 +338,28 @@ onAuthStateChanged(auth, async (user) => {
     const contact = refs[0].data();
     const subscription = refs[1].exists() ? refs[1].data() : null;
     const active = !!(subscription && subscription.pushConsent === true && subscription.platform === "web" && subscription.fid && contact.status !== "descadastrado");
-    if (document.getElementById("pushNome") && contact.name) document.getElementById("pushNome").value = contact.name;
-    if (document.getElementById("pushTelefone") && contact.phone) document.getElementById("pushTelefone").value = contact.phone;
-    if (enableButton) { enableButton.disabled = active; enableButton.textContent = active ? "✅ Cadastro ativo neste celular" : "🔔 Cadastrar e ativar alertas neste celular"; }
-    if (disableButton) disableButton.hidden = !active;
-    if (deleteContactButton) deleteContactButton.hidden = false;
-    if (active && "Notification" in window && Notification.permission === "granted") {
+    // Restaura os dados para quem for voltar não precisar digitar tudo de novo.
+    const put = (id, value) => { const el = document.getElementById(id); if (el && value && !el.value) el.value = value; };
+    put("pushNome", contact.name);
+    put("pushTelefone", contact.phone);
+    const radio = (name, value) => { const el = [...(form?.querySelectorAll('input[name="' + name + '"]') || [])].find((r) => r.value === value); if (el) el.checked = true; };
+    radio("perfil", contact.profile);
+    radio("audiencia", contact.audience);
+    updateProfileFields();
+    put("pushEmpresa", contact.companyName); put("pushCompanyType", contact.companyType); put("pushActivity", contact.activity);
+    const granted = "Notification" in window && Notification.permission === "granted";
+    if (active && granted) {
+      setCadastro("ativo", contact);
       isSupported().then(async (ok) => {
         if (ok) listenForeground(getMessaging(app), await navigator.serviceWorker.ready);
       }).catch(() => {});
+    } else if (contact.status === "descadastrado") {
+      setCadastro("parado", contact);
+    } else {
+      setCadastro("nenhum");
+      enableButton.textContent = "🔔 Reativar alertas neste celular";
+      setStatus("Este celular já tem cadastro, mas as notificações estão desligadas. Marque a autorização e toque no botão para reativar.");
     }
-    if (active) setStatus("Este celular já está cadastrado. Você pode descadastrar dos alertas quando quiser.");
-    else if (contact.status === "descadastrado") setStatus("Seu descadastro está registrado. Seu cadastro permanece no histórico do Radar.");
   } catch (error) { console.error("Falha ao restaurar o cadastro:", error); }
 });
 
@@ -319,6 +367,11 @@ onAuthStateChanged(auth, async (user) => {
 // Cadastro do participante.
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
+
+      if (cadastroState === "ativo") {
+        setCadastro("ativo", { name: document.getElementById("pushNome").value });
+        return;
+      }
 
       if (!form.reportValidity()) {
         return;
@@ -402,7 +455,7 @@ onAuthStateChanged(auth, async (user) => {
           futureCommunicationsConsent: false
         };
 
-        if (!data.name) {
+        if (data.name.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 3) {
           throw new Error("Informe seu nome.");
         }
 
@@ -535,20 +588,19 @@ onAuthStateChanged(auth, async (user) => {
         listenForeground(messaging, registration);
         showWelcome(registration, data.name).catch((error) => console.warn("Boas-vindas não exibidas:", error));
 
-        enableButton.textContent = "✅ Cadastro concluído";
-        enableButton.disabled = true;
-
-        disableButton.hidden = false;
-
-        if (deleteContactButton) {
-          deleteContactButton.hidden = false;
-        }
+        enableButton.textContent = "🔔 Quero receber alertas no meu celular";
+        enableButton.disabled = false;
+        setCadastro("ativo", data);
         const avisos = [
           data.notifyAccidents && "acidentes",
           data.notifyRadarUpdates && "atualizações do Radar",
           data.notifyMovement && "novidades de O Movimento"
         ].filter(Boolean).join(", ");
         setStatus("Cadastro concluído! Este celular receberá: " + avisos + ".");
+        if (cardTitle) {
+          cardTitle.textContent = "✅ Cadastro concluído!";
+          cardText.textContent = "Este celular receberá: " + avisos + ". Se um dia quiser, você pode parar de receber os alertas aqui.";
+        }
 
       } catch (error) {
         console.error(
@@ -570,7 +622,7 @@ onAuthStateChanged(auth, async (user) => {
     // Descadastrar dos alertas e manter o registro histórico do contato.
     disableButton?.addEventListener("click", async () => {
       const confirmed = window.confirm(
-        "Deseja cancelar os alertas deste dispositivo? Seu cadastro ficará marcado como descadastrado e continuará no histórico do Radar."
+        "Parar de receber os alertas neste celular? Seus dados continuam guardados no cadastro interno do Radar."
       );
       if (!confirmed) return;
       disableButton.disabled = true;
@@ -587,13 +639,11 @@ onAuthStateChanged(auth, async (user) => {
           updatedAt: serverTimestamp()
         });
         await batch.commit();
-        enableButton.disabled = false;
-        enableButton.textContent = "🔔 Cadastrar e ativar alertas neste celular";
-        disableButton.hidden = true;
-        setStatus("Descadastro concluído. Os alertas foram interrompidos e seu cadastro permanece no histórico do Radar. ");
+        setCadastro("parado", { name: document.getElementById("pushNome")?.value });
+        if (cardStatus) cardStatus.textContent = "Pronto: este celular não receberá mais alertas.";
       } catch (error) {
         console.error("Falha ao descadastrar alertas:", error);
-        setStatus("Não foi possível concluir o descadastro. Tente novamente.", true);
+        if (cardStatus) cardStatus.textContent = "Não foi possível parar os alertas agora. Tente novamente.";
       } finally {
         disableButton.disabled = false;
       }
@@ -616,12 +666,13 @@ onAuthStateChanged(auth, async (user) => {
         await batch.commit();
         enableButton.disabled = false;
         enableButton.textContent = "🔔 Cadastrar e ativar alertas neste celular";
-        disableButton.hidden = true;
-        deleteContactButton.hidden = true;
+        setCadastro("nenhum");
+        form?.reset();
+        updateProfileFields();
         setStatus("Seus dados pessoais foram excluídos da base e os alertas deste dispositivo foram cancelados.");
       } catch (error) {
         console.error("Falha ao excluir cadastro:", error);
-        setStatus("Não foi possível excluir o cadastro. Tente novamente.", true);
+        if (cardStatus) cardStatus.textContent = "Não foi possível excluir os dados agora. Tente novamente.";
       } finally {
         deleteContactButton.disabled = false;
       }
