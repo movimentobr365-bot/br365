@@ -3350,7 +3350,6 @@ tracadoReal();
   document.getElementById('fechaInstalar').onclick = () => { faixa.hidden = true; try { localStorage.setItem('br365-sem-faixa', Date.now()); } catch (e) {} };
   let fechou = 0; try { fechou = +localStorage.getItem('br365-sem-faixa') || 0; } catch (e) {}
   const celular = matchMedia('(max-width: 900px)').matches || 'ontouchstart' in window;
-  if (instalado) document.getElementById('abaApp').hidden = true;
   // Primeira vez que abre pelo ícone: leva direto para ativar os alertas (uma vez só).
   try {
     if (instalado && !localStorage.getItem('radar-primeira-vez')) {
@@ -3362,6 +3361,7 @@ tracadoReal();
       }, 1800);
     }
   } catch (e) {}
+  if (instalado) document.getElementById('abaApp').hidden = true;
   else if (celular && Date.now() - fechou > 3 * 864e5) setTimeout(() => faixa.hidden = false, 4000);
 })();
 </script>
