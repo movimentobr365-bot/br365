@@ -339,6 +339,11 @@ window.__radarPushModuleReady = false;
 
             await batch.commit();
 
+            // Sinal (só a hora) para o aviso de cadastro novo sair logo. Se falhar, o cadastro vale igual.
+            const signal = writeBatch(db);
+            signal.set(doc(db, "signals", "registro"), { em: serverTimestamp() });
+            signal.commit().catch(() => {});
+
             finish(null, fid);
 
           } catch (error) {
