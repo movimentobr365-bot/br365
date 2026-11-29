@@ -29,15 +29,9 @@ self.addEventListener('notificationclick', (event) => {
       try { const u = new URL(j.url); return u.origin === self.location.origin && /^\/(index\.html)?$/.test(u.pathname); } catch (_) { return false; }
     });
     if (!aberta) return self.clients.openWindow ? self.clients.openWindow(alvo.toString()) : undefined;
-    try { await aberta.focus(); } catch (_) {}
-    const recebeu = await new Promise(ok => {
-      const canal = new MessageChannel();
-      canal.port1.onmessage = () => ok(true);
-      setTimeout(() => ok(false), 3500);
-      aberta.postMessage({ tipo: 'abrir-aviso', aviso }, [canal.port2]);
-    });
-    // Página antiga ou adormecida: abre o endereço do acidente.
-    if (!recebeu && typeof aberta.navigate === 'function') { try { await aberta.navigate(alvo.toString()); } catch (_) {} }
+    try { await aberta.focus(); } catch (_) { return self.clients.openWindow ? self.clients.openWindow(alvo.toString()) : undefined; }
+    // Sem recarregar a página: se a mensagem se perder, o recado guardado abre o cartão.
+    aberta.postMessage({ tipo: 'abrir-aviso', aviso });
   })());
 });
 
@@ -127,7 +121,7 @@ messaging.onBackgroundMessage((payload) => {
 // App do Movimento BR-365: guarda a página no celular para abrir mesmo sem internet.
 // Página e dados: busca primeiro na internet (para ter o mais novo) e, sem rede, usa o guardado.
 // Fotos, ícones e mapa: usa o guardado e atualiza por trás.
-const CACHE = 'br365-v59';
+const CACHE = 'br365-v60';
 const BASE = ['./', 'index.html', 'dados.js', 'manifest.webmanifest', 'push.js', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/kpi-acidentes.webp', 'icones/kpi-vitimas.webp', 'icones/kpi-feridos.webp', 'icones/kpi-calendario.webp', 'icones/kpi-acidentes-3d.webp', 'icones/kpi-mortes-3d.webp', 'icones/kpi-feridos-3d.webp', 'icones/kpi-calendario-3d.webp', 'fotos/perfil.jpg', 'fotos/marcao_povo.jpg'];
 
 self.addEventListener('install', e => {
@@ -147,7 +141,9 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('pesquisa.json')) return; // hora da última pesquisa: sempre da internet
   const pagina = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname) || url.pathname.endsWith('dados.js') || url.pathname.endsWith('push.js') || url.pathname.endsWith('visitas.js');
   if (pagina) {
-    e.respondWith(fetch(req).then(r => {
+    // 'no-cache': sempre confere com o servidor; sem isso o celular podia abrir a página de até 10 minutos atrás
+    const nova = new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+    e.respondWith(fetch(nova).then(r => {
       const copia = r.clone();
       caches.open(CACHE).then(c => c.put(url.pathname.endsWith('dados.js') ? 'dados.js' : req, copia));
       return r;
