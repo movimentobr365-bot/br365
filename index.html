@@ -2155,10 +2155,18 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
             <details class="alertas-cadastro-detalhes">
               <summary><span>Ativar alertas</span><small>No celular</small></summary>
               <div class="alertas-cadastro-conteudo">
+        <div id="jaCadastrado" class="ja-cadastro" hidden>
+          <h4 id="jaCadastradoTitulo"></h4>
+          <p id="jaCadastradoTexto"></p>
+          <button type="button" id="desativarPush" class="ja-parar" hidden>🔕 Parar de receber alertas</button>
+          <button type="button" id="reativarPush" class="ja-voltar" hidden>🔔 Voltar a receber alertas</button>
+          <p id="jaCadastradoStatus" class="ja-status" role="status" aria-live="polite"></p>
+          <button type="button" id="excluirContato" class="ja-excluir" hidden>Quero excluir meus dados</button>
+        </div>
         <form id="formPush" class="form-alertas">
-          <label for="pushNome">Seu nome</label>
-          <input id="pushNome" name="nome" type="text" maxlength="80" autocomplete="name" placeholder="Nome completo" required>
-          <label for="pushTelefone">Seu WhatsApp com DDD</label>
+          <label for="pushNome">Seu nome <small>(obrigatório)</small></label>
+          <input id="pushNome" name="nome" type="text" minlength="3" maxlength="80" autocomplete="name" placeholder="Nome completo" required>
+          <label for="pushTelefone">Seu celular (WhatsApp) com DDD <small>(obrigatório)</small></label>
           <input id="pushTelefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(34) 99999-9999" required>
           <fieldset class="alerta-perfil">
             <legend>Identifique seu perfil:</legend>
@@ -2200,12 +2208,9 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
           </fieldset>
           <label class="alerta-consent">
             <input type="checkbox" id="contactConsent" required>
-            <span>Autorizo o Movimento BR-365 a utilizar meu nome, WhatsApp e demais dados informados para realizar meu cadastro, administrar e enviar os alertas que selecionei. Meus dados não serão usados para publicidade ou campanhas. Posso cancelar os alertas e solicitar a exclusão dos meus dados a qualquer momento.</span>
+            <span>Autorizo o Movimento BR-365 a utilizar meu nome, WhatsApp e demais dados informados para realizar meu cadastro, administrar e enviar os alertas que selecionei. Meus dados não serão usados para publicidade ou campanhas. Posso parar os alertas a qualquer momento: nesse caso, meus dados continuam guardados no cadastro interno do Radar, até que eu peça a exclusão.</span>
           </label>
           <button type="submit" id="ativarPush" class="alertas-cta">🔔 Quero receber alertas no meu celular</button>
-          <button type="button" id="desativarPush" class="alertas-cta alerta-push-off" hidden>Descadastrar dos alertas e manter meu cadastro</button>
-          <button type="button" id="excluirContato" class="alertas-cta alerta-contact-remove" hidden>Excluir meus dados da base</button>
-          
           <p id="pushStatus" class="alertas-push-status" role="status" aria-live="polite">Preencha seus dados e marque a autorização para concluir o cadastro. O navegador também solicitará a permissão para enviar notificações.</p>
         </form>
           </div>
@@ -2213,7 +2218,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
           </div>
         </div>
       </div>
-      <p class="alertas-nota"><b>Privacidade:</b> seus dados são usados somente para administrar os avisos que você autorizou. O serviço é gratuito. Você pode desativar as notificações ou solicitar a exclusão dos seus dados a qualquer momento.</p>
+      <p class="alertas-nota"><b>Privacidade:</b> seus dados são usados somente para administrar os avisos que você autorizou. O serviço é gratuito. Você pode parar os alertas quando quiser: seu cadastro fica guardado internamente, a menos que você peça a exclusão dos dados.</p>
     </div>
   </section>
   <div class="dashboard-comunidade">
@@ -3364,6 +3369,18 @@ tracadoReal();
 
 <script id="radarPushModule" type="module" src="push.js?v=21"></script>
 
+<style id="jaCadastroCss">
+  .ja-cadastro[hidden],.ja-cadastro [hidden]{display:none!important}
+  .alertas-cx .ja-cadastro{display:grid;gap:10px;background:#fff;color:#20242a;text-align:left;padding:4px 2px}
+  .alertas-cx .ja-cadastro h4{margin:0;font-size:19px;line-height:1.25;color:#17191d!important}
+  .alertas-cx .ja-cadastro p{margin:0;font-size:15px;line-height:1.5;color:#3f4852!important}
+  .alertas-cx .ja-cadastro button{font:inherit;font-weight:900;font-size:15px;min-height:50px;border-radius:12px;border:0;padding:10px 14px;cursor:pointer}
+  .alertas-cx .ja-cadastro .ja-parar{background:#17191d;color:#fff}
+  .alertas-cx .ja-cadastro .ja-voltar{background:#ffd400;color:#17191d}
+  .alertas-cx .ja-cadastro .ja-excluir{background:none;min-height:36px;font-size:13px;font-weight:600;color:#5d6670;text-decoration:underline;justify-self:center}
+  .alertas-cx .ja-cadastro .ja-status:empty{display:none}
+  .alertas-cx .ja-cadastro button:disabled{opacity:.6;cursor:wait}
+</style>
 <style id="cartaoAlertaCss">
   .resumo-acidente-backdrop{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
   .resumo-acidente-card.ca-card{padding:0;width:min(100%,560px);display:flex;flex-direction:column;overflow:hidden;border-radius:22px;animation:ca-sobe .24s ease-out}
@@ -3588,5 +3605,6 @@ tracadoReal();
 })();
 </script>
 
+<script src="visitas.js" defer></script>
 </body>
 </html>
