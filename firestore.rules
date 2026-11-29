@@ -219,6 +219,28 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Cada acesso ao site: hora de entrada, tempo, aparelho e origem. Sem nome, telefone ou IP.
+    match /siteSessions/{id} {
+      allow get, list, delete: if isAdmin();
+      allow create: if id.matches('^[a-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['visitante', 'retorno', 'aparelho', 'origem', 'pagina', 'inicio', 'fim', 'segundos'])
+        && request.resource.data.keys().hasAll(['visitante', 'retorno', 'aparelho', 'origem', 'pagina', 'inicio', 'fim', 'segundos'])
+        && request.resource.data.visitante is string && request.resource.data.visitante.matches('^[a-z0-9]{12}$')
+        && request.resource.data.retorno is bool
+        && request.resource.data.aparelho in ['Celular', 'Tablet', 'Computador']
+        && request.resource.data.origem is string && request.resource.data.origem.size() <= 40
+        && request.resource.data.pagina in ['Radar', 'Instalar app']
+        && request.resource.data.inicio == request.time
+        && request.resource.data.fim == request.time
+        && request.resource.data.segundos == 0;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fim', 'segundos'])
+        && request.resource.data.fim == request.time
+        && request.resource.data.segundos is int
+        && request.resource.data.segundos >= resource.data.segundos
+        && request.resource.data.segundos <= (request.time.toMillis() - resource.data.inicio.toMillis()) / 1000 + 10
+        && request.time < resource.data.inicio + duration.value(12, 'h');
+    }
+
     // Sinal de cadastro novo: só a hora, sem nenhum dado da pessoa. O robô lê e dispara o aviso.
     match /signals/registro {
       allow get: if true;
