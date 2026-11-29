@@ -67,7 +67,8 @@
     "nome": "Ângela Maria Barbosa Dias",
     "idade": 47,
     "natural": "Mogi Guaçu",
-    "morava": "Patrocínio"
+    "morava": "Patrocínio",
+    "hospital": "Morreu no hospital em 09/03/2026 (Santa Casa de Patrocínio)"
    },
    {
     "nome": "Ronaldo Alves dos Santos",
@@ -277,7 +278,8 @@
     "nome": "Júlio Marcos da Costa",
     "idade": 32,
     "natural": "Guimarânia",
-    "morava": "Guimarânia"
+    "morava": "Guimarânia",
+    "hospital": "Morreu no hospital em 29/09/2026 (HRAD, Patos de Minas)"
    }
   ],
   "fontes": [
@@ -300,7 +302,8 @@
     "idade": 47,
     "natural": "Patrocínio",
     "morava": "Patrocínio",
-    "profissao": "Motorista de carreta"
+    "profissao": "Motorista de carreta",
+    "hospital": "Morreu no hospital (HRAD, Patos de Minas)"
    }
   ],
   "fontes": [
@@ -319,7 +322,7 @@
     "idade": 45,
     "natural": "Bom Despacho",
     "morava": "Patrocínio",
-    "obs": "Morreu em 08/11/2026, no hospital"
+    "hospital": "Morreu no hospital em 08/11/2026, depois de 14 dias internada (Santa Casa de Patrocínio)"
    }
   ],
   "fontes": [
@@ -351,11 +354,17 @@
   "km": 485.0,
   "vitimas": [
    {
+    "nome": "Dimas Braz de Macena",
     "idade": 52,
-    "obs": "Motorista do carro"
+    "natural": "Rio Formoso (PE)",
+    "hospital": "Morreu no hospital (Santa Casa de Patrocínio)"
    }
   ],
   "fontes": [
+   {
+    "nome": "Folha de Patrocínio",
+    "link": "https://folhadepatrocinio.com/noticias/colisao-frontal-na-br-365/"
+   },
    {
     "nome": "Patos Notícias",
     "link": "https://patosnoticias.com.br/motorista-morre-apos-acidente-com-tres-veiculos-na-br-365/"
