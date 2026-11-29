@@ -339,6 +339,13 @@ window.__radarPushModuleReady = false;
 
             await batch.commit();
 
+            // Reserva o número para este cadastro (um celular, um cadastro) e libera o antigo, se a pessoa trocou.
+            const claim = writeBatch(db);
+            claim.set(doc(db, "phones", data.phone), { uid: user.uid, em: serverTimestamp() });
+            await claim.commit().catch((error) => console.warn("Número não reservado:", error?.code || error));
+            const oldPhone = existingContact.exists() ? existingContact.data().phone : "";
+            if (oldPhone && oldPhone !== data.phone) deleteDoc(doc(db, "phones", oldPhone)).catch(() => {});
+
             // Sinal (só a hora) para o aviso de cadastro novo sair logo. Se falhar, o cadastro vale igual.
             const signal = writeBatch(db);
             signal.set(doc(db, "signals", "registro"), { em: serverTimestamp() });
@@ -356,6 +363,17 @@ window.__radarPushModuleReady = false;
           serviceWorkerRegistration: registration
         }).catch((error) => finish(error));
       });
+    }
+
+    // Número que já pertence a outro cadastro: o banco nega a leitura (e nunca diz de quem é).
+    async function phoneTaken(phone, uid) {
+      try {
+        const snap = await getDoc(doc(db, "phones", phone));
+        return snap.exists() && snap.data().uid !== uid;
+      } catch (error) {
+        if (error?.code === "permission-denied") return true;
+        throw new Error("Não foi possível conferir o número agora. Verifique a internet e tente novamente.");
+      }
     }
 
     // Restaura o estado do cadastro quando a pessoa volta ao Radar.
@@ -607,6 +625,10 @@ onAuthStateChanged(auth, async (user) => {
 
         const user = await getAnonymousUser();
 
+        if (await phoneTaken(data.phone, user.uid)) {
+          throw new Error("Este número de celular já tem cadastro no Radar BR-365. Se você trocou de aparelho ou reinstalou o aplicativo, fale com a gente no Instagram @movimentobr365 para liberar o número.");
+        }
+
         const registration =
           await navigator.serviceWorker.ready;
 
@@ -696,6 +718,8 @@ onAuthStateChanged(auth, async (user) => {
         await unregister(messaging).catch(() => {});
         const batch = writeBatch(db);
         batch.delete(doc(db, "pushSubscriptions", user.uid));
+        const mine = await getDoc(doc(db, "contacts", user.uid));
+        if (mine.exists() && mine.data().phone) await deleteDoc(doc(db, "phones", mine.data().phone)).catch(() => {});
         batch.delete(doc(db, "contacts", user.uid));
         await batch.commit();
         enableButton.disabled = false;
