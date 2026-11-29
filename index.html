@@ -6,8 +6,8 @@
 <title>Radar BR-365 | Monitoramento independente de acidentes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#171717">
-<link rel="icon" href="icones/icone-192.png">
-<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="icon" href="icones/radar-32.png" sizes="32x32"><link rel="icon" href="icones/radar-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icones/radar-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Radar BR-365">
@@ -1947,6 +1947,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     ⋮
   </button>
   <div class="menu-extra" id="menuExtra" hidden>
+    <a href="#emergencia" class="menu-em">🆘 Telefones de emergência</a>
     <a href="#fontes" data-sec="fontes">ℹ️ Metodologia</a>
     <a href="#promessas" data-sec="promessas">📋 Obras e promessas</a>
     <a href="#manifesto" data-sec="manifesto">📜 Manifesto</a>
@@ -2235,6 +2236,28 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
     </div>
   </section>
 
+  <div class="caixa" id="emergencia">
+    <h3>🆘 Telefones de emergência da rodovia</h3>
+    <p class="dica">Utilidade pública. No celular, toque no número para ligar.</p>
+    <div class="em-grade">
+      <a class="em-tel" href="tel:191" aria-label="Ligar para PRF, 191"><b>191</b><span><strong>PRF</strong><small>Polícia Rodoviária Federal: acidente ou crime na BR-365</small></span><i aria-hidden="true">📞</i></a>
+      <a class="em-tel" href="tel:192" aria-label="Ligar para SAMU, 192"><b>192</b><span><strong>SAMU</strong><small>Pessoa ferida ou passando mal</small></span><i aria-hidden="true">📞</i></a>
+      <a class="em-tel" href="tel:193" aria-label="Ligar para Bombeiros, 193"><b>193</b><span><strong>Bombeiros</strong><small>Pessoa presa nas ferragens, fogo ou resgate</small></span><i aria-hidden="true">📞</i></a>
+      <a class="em-tel" href="tel:190" aria-label="Ligar para Polícia Militar, 190"><b>190</b><span><strong>Polícia Militar</strong><small>Emergência policial</small></span><i aria-hidden="true">📞</i></a>
+      <a class="em-tel" href="tel:199" aria-label="Ligar para Defesa Civil, 199"><b>199</b><span><strong>Defesa Civil</strong><small>Deslizamento, alagamento ou risco</small></span><i aria-hidden="true">📞</i></a>
+      <a class="em-tel em-epr" href="tel:08004520365" aria-label="Ligar para a emergência da EPR Triângulo, 0800 452 0365"><b>0800 452 0365</b><span><strong>EPR Triângulo · emergência</strong><small>Concessionária do trecho com pedágio, entre Patrocínio e Uberlândia</small></span><i aria-hidden="true">📞</i></a>
+      <a class="em-tel em-epr" href="https://wa.me/5508004520365" target="_blank" rel="noopener" aria-label="WhatsApp da EPR Triângulo"><b>WhatsApp</b><span><strong>EPR Triângulo</strong><small>Mesmo número: 0800 452 0365</small></span><i aria-hidden="true">💬</i></a>
+    </div>
+    <details class="em-mais"><summary>Outros telefones úteis</summary>
+      <ul>
+        <li><a href="tel:197">197</a> · Polícia Civil</li>
+        <li><a href="tel:181">181</a> · Disque-Denúncia (Minas Gerais)</li>
+        <li><a href="tel:+556133154000">(61) 3315-4000</a> · DNIT, para falar da estrada no trecho sem pedágio (das 9h às 17h; não é emergência)</li>
+      </ul></details>
+    <p class="em-dica"><b>Ao ligar, informe:</b> BR-365, o km (veja a placa na beira da pista), o sentido, quantas pessoas feridas e se a pista está bloqueada. Ligue com o veículo parado em lugar seguro.</p>
+    <p class="em-fonte">Fontes: <a href="https://www.mg.gov.br/pagina/telefones-e-sites-uteis" target="_blank" rel="noopener">Governo de Minas</a>, <a href="https://eprtriangulo.com.br/" target="_blank" rel="noopener">EPR Triângulo</a> e <a href="https://www.gov.br/dnit/pt-br/canais_atendimento/ouvidoria" target="_blank" rel="noopener">DNIT</a>, conferidas em 28/11/2026. O Radar não é serviço de emergência.</p>
+  </div>
+
   <div class="caixa" id="cameras">
     <h3>Câmeras disponíveis na BR-365</h3>
     <p class="dica">Fotos das câmeras da concessionária EPR Triângulo, nas duas praças de pedágio da BR-365. As fotos são geradas pela EPR; embaixo de cada uma aparece a hora em que a EPR tirou a foto. O painel busca a foto mais nova a cada minuto. Toque numa foto para ampliar.</p>
@@ -2502,7 +2525,7 @@ footer{background:#fff;border:1px solid #dde2e7;border-top:4px solid var(--amare
 <footer id="rodape"></footer>
 
 <div class="instalar" id="instalar" hidden>
-  <img src="icones/icone-192.png" alt="">
+  <img src="icones/radar-192.png" alt="">
   <div><b>Leve o BR-365 no celular</b><span>Ícone na tela, abre direto, funciona até sem internet.</span></div>
   <button id="btInstalar">📲 Instalar</button>
   <button class="fecha" id="fechaInstalar" aria-label="Fechar">✕</button>
@@ -3427,6 +3450,20 @@ tracadoReal();
   .tem-destaque .pisca-ic,.tem-destaque .novo-tt,.tem-destaque .placa-w{opacity:0!important;pointer-events:none!important}
   .bt-destaque{background:#ffd400;color:#17191d;border:2px solid #17191d;border-radius:11px;padding:9px 13px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.28)}
   @media (prefers-reduced-motion:reduce){.alvo-acidente svg,.alvo-acidente i{animation:none}}
+</style>
+<style id="emergenciaCss">
+  #emergencia{border-top:4px solid #d71920;scroll-margin-top:110px}
+  #emergencia .em-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;padding:4px 18px 12px}
+  #emergencia .em-tel{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;min-height:72px;padding:12px 14px;border:1px solid #f0c9cc;border-radius:14px;background:#fff5f5;color:#20252d;text-decoration:none}
+  #emergencia .em-tel b{font-size:27px;font-weight:900;color:#b3121a;line-height:1;min-width:54px}
+  #emergencia .em-tel strong{display:block;font-size:15.5px}#emergencia .em-tel small{display:block;font-size:13px;line-height:1.35;color:#4b535d;margin-top:2px}
+  #emergencia .em-tel i{font-style:normal;font-size:21px}
+  #emergencia .em-epr{background:#fff6ea;border-color:#f3d3ab}#emergencia .em-epr{grid-template-columns:1fr auto}#emergencia .em-epr b{font-size:22px;color:#8a4300;white-space:nowrap;grid-column:1}#emergencia .em-epr span{grid-column:1}#emergencia .em-epr i{grid-column:2;grid-row:1/3}
+  #emergencia .em-mais{margin:0 18px 10px;border:1px solid #dde2e7;border-radius:12px}#emergencia .em-mais summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:14.5px}
+  #emergencia .em-mais ul{margin:0;padding:0 14px 10px 32px}#emergencia .em-mais li{padding:6px 0;font-size:15px;line-height:1.4}#emergencia .em-mais a{font-weight:900;color:#1f5f9f}
+  #emergencia .em-dica{margin:0 18px 10px;padding:12px 14px;background:#fff8d9;border-left:4px solid #ffd400;border-radius:8px;font-size:14.5px;line-height:1.5}
+  #emergencia .em-fonte{margin:0 18px 16px;font-size:12.5px;line-height:1.5;color:#5d6670}#emergencia .em-fonte a{color:#1f5f9f}
+  .menu-extra a.menu-em{font-weight:900!important;background:#5a1216}
 </style>
 <style id="movCss">
   footer,footer p,footer li,footer span{color:#e6e6e6!important}footer b,footer strong{color:#ffd400!important}footer a{color:#fff!important}footer>div,footer .aviso{background:#262626!important;border-color:#4a4a4a!important;color:#e6e6e6!important}footer *{background-color:transparent}#movimento .mv-fotos{scrollbar-width:thin;scrollbar-color:#ffd400 #2c2c2c}
