@@ -76,6 +76,9 @@
   #dica{position:fixed;z-index:50;pointer-events:none;background:#17191d;color:#fff;border-radius:9px;padding:8px 11px;font-size:12.5px;line-height:1.45}
   #dica[hidden]{display:none}
   #tabelaVisitas{min-width:0}
+  .dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px}
+  .ranking{padding:10px 16px 16px;display:grid;gap:9px}.ranking div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14px}.ranking small{color:#606772}.ranking i{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:#1e5b8a;display:block}
+  #sTotais{display:contents}
   @media(max-width:760px){
     #lista-cadastrados table{min-width:0}#lista-cadastrados thead{display:none}
     #lista-cadastrados tr{display:block;padding:14px 16px;border-bottom:6px solid var(--paper)}
@@ -184,12 +187,16 @@
         <div class="grafico" id="vGrafico"></div>
         <div class="table-wrap"><table id="tabelaVisitas"><thead><tr><th>Dia</th><th>Pessoas</th><th>Visitas</th><th>No celular</th><th>Cadastros</th></tr></thead><tbody id="vCorpo"></tbody></table></div>
       </div>
+      <div class="dois">
+        <div class="panel"><div class="panel-head"><div><h2>De onde as pessoas vêm</h2><p>Rede social, busca, aplicativo ou direto</p></div></div><div class="ranking" id="sOrigens"></div></div>
+        <div class="panel"><div class="panel-head"><div><h2>Cidades que mais acessam</h2><p>Aproximado, pela conexão de internet</p></div></div><div class="ranking" id="sCidades"></div></div>
+      </div>
       <div class="panel" style="margin-top:16px">
         <div class="panel-head"><div><h2>Acessos, um por um</h2><p id="sInfo">Abra esta aba para carregar.</p></div>
           <div class="toolbar"><button class="action" id="sCsv" type="button">Baixar acessos</button><button class="action" id="sRecarregar" type="button">Atualizar</button></div></div>
-        <div class="table-wrap" style="max-height:560px"><table id="tabelaAcessos" style="min-width:640px"><thead><tr><th>Entrou em</th><th>Ficou</th><th>Aparelho</th><th>Veio de</th><th>Página</th><th>Visitante</th><th>Visitas no período</th></tr></thead><tbody id="sCorpo"></tbody></table></div>
+        <div class="table-wrap" style="max-height:560px"><table id="tabelaAcessos" style="min-width:900px"><thead><tr><th>Entrou em</th><th>Ficou</th><th>Cidade (aprox.)</th><th>Veio de</th><th>Aparelho</th><th>Página</th><th>IP</th><th>Visitante</th><th>Visitas no período</th></tr></thead><tbody id="sCorpo"></tbody></table></div>
       </div>
-      <p class="notice"><b>Como contamos:</b> “pessoas” são aparelhos diferentes que abriram o site naquele dia; “visitas” são as aberturas (voltar depois de 30 minutos conta de novo). Quem usa dois aparelhos conta duas vezes. “Cadastros” conta quem entrou naquele dia e ainda está na base. Não guardamos nome, telefone nem IP: cada aparelho recebe um código aleatório. “Ficou” conta só o tempo com o site na tela. Acessos com mais de 180 dias são apagados quando esta aba é aberta. É uma estimativa: bloqueadores podem impedir a contagem.</p>
+      <p class="notice"><b>Como contamos:</b> “pessoas” são aparelhos diferentes que abriram o site naquele dia; “visitas” são as aberturas (voltar depois de 30 minutos conta de novo). Quem usa dois aparelhos conta duas vezes. “Cadastros” conta quem entrou naquele dia e ainda está na base. O registro de acessos guarda IP, cidade aproximada e um código aleatório por aparelho, sem nome nem telefone. A cidade vem da conexão e pode ser a da operadora, não a da pessoa. “Ficou” conta só o tempo com o site na tela. Acessos com mais de 180 dias são apagados quando esta aba é aberta. É uma estimativa: bloqueadores podem impedir a contagem.</p>
     </div>
     <div id="dica" hidden></div>
   </section>
@@ -565,8 +572,17 @@ async function loadAcessos(forcar) {
     $('sRetorno').textContent = acessos.length ? Math.round(acessos.filter(x => x.retorno).length / acessos.length * 100) + '%' : '—';
     const origens = new Map();
     acessos.forEach(x => origens.set(x.origem, (origens.get(x.origem) || 0) + 1));
+    const GRUPO = {Instagram: 'Rede social', Facebook: 'Rede social', WhatsApp: 'Rede social', TikTok: 'Rede social', YouTube: 'Rede social', 'X (Twitter)': 'Rede social', Telegram: 'Rede social', Direto: 'Direto (digitou ou link sem marca)', Aplicativo: 'Aplicativo instalado', Busca: 'Busca (Google e outros)'};
+    const ranking = (id, mapa, rotulo) => {
+      const l = [...mapa].sort((m, n) => n[1] - m[1]).slice(0, 12), tot = [...mapa.values()].reduce((t, n) => t + n, 0), mx = l[0]?.[1] || 1;
+      $(id).innerHTML = l.map(([n, q]) => '<div><span>' + escapeHtml(n) + (rotulo && rotulo(n) ? ' <small>' + escapeHtml(rotulo(n)) + '</small>' : '') + '</span><b>' + num(q) + ' <small>(' + Math.round(q / tot * 100) + '%)</small></b><i style="width:' + Math.max(1, q / mx * 100) + '%"></i></div>').join('') || '<span>Sem dados no período.</span>';
+    };
+    ranking('sOrigens', origens, n => GRUPO[n] || (n === 'QR Code' ? 'Cartaz ou arte' : 'Outro site ou link'));
+    const cidades = new Map();
+    acessos.forEach(x => { const n = x.cidade ? x.cidade + (x.uf ? ' / ' + x.uf : '') : 'Não identificada'; cidades.set(n, (cidades.get(n) || 0) + 1); });
+    ranking('sCidades', cidades);
     $('sOrigem').textContent = [...origens].sort((m, n) => n[1] - m[1])[0]?.[0] || '—';
-    $('sCorpo').innerHTML = acessos.slice(0, 500).map(x => '<tr><td>' + escapeHtml(formatDate(x.inicio)) + '</td><td><strong>' + escapeHtml(duracao(Number(x.segundos || 0))) + '</strong></td><td>' + escapeHtml(x.aparelho) + '</td><td>' + escapeHtml(x.origem) + '</td><td>' + escapeHtml(x.pagina) + '</td><td>' + escapeHtml(x.visitante) + (x.retorno ? '' : '<span class="novo">NOVO</span>') + '</td><td>' + num(x.vezes) + '</td></tr>').join('') || '<tr><td colspan="7" class="empty">Nenhum acesso no período.</td></tr>';
+    $('sCorpo').innerHTML = acessos.slice(0, 500).map(x => '<tr><td>' + escapeHtml(formatDate(x.inicio)) + '</td><td><strong>' + escapeHtml(duracao(Number(x.segundos || 0))) + '</strong></td><td>' + escapeHtml(x.cidade ? x.cidade + (x.uf ? ' / ' + x.uf : '') : '—') + '</td><td>' + escapeHtml(x.origem) + '</td><td>' + escapeHtml(x.aparelho) + '</td><td>' + escapeHtml(x.pagina) + '</td><td style="font-size:12px;overflow-wrap:anywhere;max-width:150px">' + escapeHtml(x.ip || '—') + '</td><td>' + escapeHtml(x.visitante) + (x.retorno ? '' : '<span class="novo">NOVO</span>') + '</td><td>' + num(x.vezes) + '</td></tr>').join('') || '<tr><td colspan="9" class="empty">Nenhum acesso no período.</td></tr>';
     // limpeza: acessos com mais de 180 dias
     const velhos = await getDocs(query(collection(db, 'siteSessions'), where('inicio', '<', new Date(Date.now() - 180 * 864e5)), limit(200)));
     await Promise.all(velhos.docs.map(d => deleteDoc(d.ref)));
@@ -577,8 +593,8 @@ async function loadAcessos(forcar) {
 }
 $('sRecarregar').addEventListener('click', () => loadAcessos(true));
 $('sCsv').addEventListener('click', () => {
-  const linhas = [['Entrou em', 'Ficou (segundos)', 'Aparelho', 'Veio de', 'Página', 'Visitante', 'Já tinha vindo', 'Visitas no período'],
-    ...acessos.map(x => [formatDate(x.inicio), x.segundos || 0, x.aparelho, x.origem, x.pagina, x.visitante, x.retorno ? 'Sim' : 'Não', x.vezes])];
+  const linhas = [['Entrou em', 'Ficou (segundos)', 'Cidade', 'Estado', 'Veio de', 'Aparelho', 'Página', 'IP', 'Visitante', 'Já tinha vindo', 'Visitas no período'],
+    ...acessos.map(x => [formatDate(x.inicio), x.segundos || 0, x.cidade || '', x.uf || '', x.origem, x.aparelho, x.pagina, x.ip || '', x.visitante, x.retorno ? 'Sim' : 'Não', x.vezes])];
   const limpo = c => { const t = String(c); return '"' + (/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""') + '"'; };
   const url = URL.createObjectURL(new Blob(['\ufeff' + linhas.map(l => l.map(limpo).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8;'}));
   const link = document.createElement('a');
