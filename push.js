@@ -64,17 +64,15 @@ window.__radarPushModuleReady = false;
     const disableButton = document.getElementById("desativarPush");
     const deleteContactButton = document.getElementById("excluirContato");
 
-    const profileRadios = [
-      ...document.querySelectorAll('input[name="perfil"]')
-    ];
+    const typeSelect = document.getElementById("pushTipo");
 
     const companyWrap =
       document.getElementById("pushJuridicaWrap");
 
     const companyNameInput =
       document.getElementById("pushEmpresa");
-    const companyTypeInput = document.getElementById("pushCompanyType");
-    const activityInput = document.getElementById("pushActivity");
+    const stateSelect = document.getElementById("pushEstado");
+    const citySelect = document.getElementById("pushCidade");
     const preferenceInputs = {
       notifyAccidents: document.getElementById("notifyAccidents"),
       notifyRadarUpdates: document.getElementById("notifyRadarUpdates"),
@@ -120,33 +118,57 @@ window.__radarPushModuleReady = false;
     let currentRegistration = null;
     let foregroundUnsubscribe = null;
 
-    function selectedProfile() {
-      return form?.querySelector(
-        'input[name="perfil"]:checked'
-      )?.value || "";
-    }
+    // Uma lista só ("Você é"): as opções de empresa, órgão e imprensa trazem o tipo em data-org.
+    const orgType = () => typeSelect?.selectedOptions[0]?.dataset.org || "";
+    const selectedProfile = () => (orgType() ? "Pessoa jurídica" : "Pessoa física");
 
     function updateProfileFields() {
-      const isCompany =
-        selectedProfile() === "Pessoa jurídica";
-
-      if (companyWrap) {
-        companyWrap.hidden = !isCompany;
-      }
-
-      if (companyNameInput) companyNameInput.required = isCompany;
-      if (companyTypeInput) companyTypeInput.required = isCompany;
-      if (activityInput) activityInput.required = isCompany;
-      if (!isCompany) {
-        if (companyNameInput) companyNameInput.value = "";
-        if (companyTypeInput) companyTypeInput.value = "";
-        if (activityInput) activityInput.value = "";
-      }
+      const isOrg = !!orgType();
+      if (companyWrap) companyWrap.hidden = !isOrg;
+      if (companyNameInput) companyNameInput.required = isOrg;
     }
 
-    profileRadios.forEach((radio) => {
-      radio.addEventListener("change", updateProfileFields);
-    });
+    // Estado e cidade: lista oficial do IBGE guardada no site; a região da BR-365 vem primeiro.
+    const REGION = ["Coromandel", "Guimarânia", "Indianópolis", "Monte Carmelo", "Patos de Minas", "Patrocínio", "São Gonçalo do Abaeté", "Uberlândia", "Varjão de Minas"];
+    let cities = null;
+    async function loadCities(selected) {
+      if (!citySelect || !stateSelect) return;
+      try {
+        cities = cities || await (await fetch("cidades.json")).json();
+        const uf = stateSelect.value;
+        const keep = selected || citySelect.value;
+        const option = (name) => new Option(name, name);
+        citySelect.replaceChildren(new Option("Escolha a cidade", ""));
+        if (uf === "MG") {
+          const near = document.createElement("optgroup");
+          near.label = "Região da BR-365";
+          near.append(...REGION.map(option));
+          const all = document.createElement("optgroup");
+          all.label = "Todas as cidades de MG";
+          all.append(...cities.MG.filter((c) => !REGION.includes(c)).map(option));
+          citySelect.append(near, all);
+        } else {
+          citySelect.append(...(cities[uf] || []).map(option));
+        }
+        citySelect.value = [...citySelect.options].some((o) => o.value === keep) ? keep : "";
+      } catch (error) {
+        cities = null;
+        citySelect.replaceChildren(new Option("Não carregou. Toque para tentar de novo", ""));
+      }
+    }
+    stateSelect?.addEventListener("change", () => loadCities());
+    citySelect?.addEventListener("focus", () => { if (!cities) loadCities(); });
+    loadCities();
+
+    typeSelect?.addEventListener("change", updateProfileFields);
+
+    // Mostra no título quantos avisos estão marcados.
+    function updatePreferenceLabel() {
+      const total = Object.values(preferenceInputs).filter((el) => el?.checked).length;
+      const title = preferenceInputs.notifyAccidents?.closest("details")?.querySelector("summary");
+      if (title) title.textContent = "Avisos que vou receber (" + (total === 3 ? "todos" : total + " de 3") + ")";
+    }
+    Object.values(preferenceInputs).forEach((el) => el?.addEventListener("change", updatePreferenceLabel));
 
     function normalizedBrazilianPhone(value) {
       let digits = String(value || "").replace(/\D/g, "");
@@ -289,6 +311,8 @@ window.__radarPushModuleReady = false;
               // Esses campos não aparecem no formulário.
               companyType: data.companyType,
               activity: data.activity,
+              state: data.state,
+              city: data.city,
               audience: data.audience,
               notifyAccidents: data.notifyAccidents,
               notifyRadarUpdates: data.notifyRadarUpdates,
@@ -342,11 +366,12 @@ onAuthStateChanged(auth, async (user) => {
     const put = (id, value) => { const el = document.getElementById(id); if (el && value && !el.value) el.value = value; };
     put("pushNome", contact.name);
     put("pushTelefone", contact.phone);
-    const radio = (name, value) => { const el = [...(form?.querySelectorAll('input[name="' + name + '"]') || [])].find((r) => r.value === value); if (el) el.checked = true; };
-    radio("perfil", contact.profile);
-    radio("audiencia", contact.audience);
+    if (typeSelect && [...typeSelect.options].some((o) => o.value === contact.activity)) typeSelect.value = contact.activity;
     updateProfileFields();
-    put("pushEmpresa", contact.companyName); put("pushCompanyType", contact.companyType); put("pushActivity", contact.activity);
+    put("pushEmpresa", contact.companyName);
+    if (stateSelect && contact.state) { stateSelect.value = contact.state; loadCities(contact.city); }
+    Object.entries(preferenceInputs).forEach(([key, el]) => { if (el && typeof contact[key] === "boolean") el.checked = contact[key]; });
+    updatePreferenceLabel();
     const granted = "Notification" in window && Notification.permission === "granted";
     if (active && granted) {
       setCadastro("ativo", contact);
@@ -430,8 +455,8 @@ onAuthStateChanged(auth, async (user) => {
           );
         }
 
-        const audience =
-          form.querySelector('input[name="audiencia"]:checked')?.value || "Pessoa";
+        const category = typeSelect?.value || "";
+        const audience = category === "Imprensa" ? "Imprensa" : "Pessoa";
         const notifyAccidents = !!preferenceInputs.notifyAccidents?.checked;
         const notifyRadarUpdates = !!preferenceInputs.notifyRadarUpdates?.checked;
         const notifyMovement = !!preferenceInputs.notifyMovement?.checked;
@@ -447,8 +472,10 @@ onAuthStateChanged(auth, async (user) => {
           profile,
           audience,
           companyName: isCompany ? companyNameInput.value.trim() : "",
-          companyType: isCompany ? companyTypeInput.value.trim() : "",
-          activity: isCompany ? activityInput.value.trim() : "",
+          companyType: orgType(),
+          activity: category,
+          state: stateSelect?.value || "",
+          city: citySelect?.value || "",
           notifyAccidents,
           notifyRadarUpdates,
           notifyMovement,
@@ -458,6 +485,8 @@ onAuthStateChanged(auth, async (user) => {
         if (data.name.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 3) {
           throw new Error("Informe seu nome.");
         }
+        if (!category) throw new Error("Escolha uma opção em \"Você é\".");
+        if (!data.city) throw new Error("Escolha seu estado e sua cidade.");
 
         // IMPORTANTE NO IOS:
         // Solicitar a permissão imediatamente dentro do toque do usuário.
@@ -588,7 +617,7 @@ onAuthStateChanged(auth, async (user) => {
         listenForeground(messaging, registration);
         showWelcome(registration, data.name).catch((error) => console.warn("Boas-vindas não exibidas:", error));
 
-        enableButton.textContent = "🔔 Quero receber alertas no meu celular";
+        enableButton.textContent = "🔔 Quero receber alertas";
         enableButton.disabled = false;
         setCadastro("ativo", data);
         const avisos = [
@@ -682,7 +711,7 @@ onAuthStateChanged(auth, async (user) => {
 
     // Não apaga a mensagem de quem já está cadastrado.
     if (!enableButton?.disabled && !/cadastr/i.test(status?.textContent || "")) setStatus(
-      "Formulário pronto. Preencha seus dados e marque a autorização para ativar os alertas."
+      "O celular vai pedir permissão para mostrar os avisos: toque em Permitir."
     );
 
   } catch (error) {
