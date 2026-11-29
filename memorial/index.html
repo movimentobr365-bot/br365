@@ -1,51 +1,155 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memorial da BR-365</title><meta name="description" content="Em memória das pessoas que perderam a vida na BR-365 desde 02/02/2026.">
-<meta name="theme-color" content="#111"><link rel="icon" href="../icones/radar-192.png"><link rel="apple-touch-icon" href="../icones/radar-180.png"><link rel="canonical" href="https://www.movimentobr365.com.br/memorial/">
+<meta name="theme-color" content="#07090f"><link rel="icon" href="../icones/radar-192.png"><link rel="apple-touch-icon" href="../icones/radar-180.png"><link rel="canonical" href="https://www.movimentobr365.com.br/memorial/">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#111317;color:#f1f2f4;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#ffd86b}
-header{text-align:center;padding:calc(34px + env(safe-area-inset-top)) 18px 26px;background:radial-gradient(circle at 50% 0,#33302a,#111317 70%)}
-.vela{width:46px;height:78px}.chama{transform-origin:50% 90%;animation:ch 2.6s infinite alternate ease-in-out}@keyframes ch{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.07,1.12) rotate(3deg)}}@media(prefers-reduced-motion:reduce){.chama{animation:none}}
-h1{font-size:clamp(28px,7vw,42px);line-height:1.15;margin:12px 0 8px;font-weight:800}header p{max-width:620px;margin:0 auto;color:#cfd2d7}.num{display:inline-block;margin-top:16px;font-size:20px;font-weight:800;color:#ffd86b}
-main{max-width:900px;margin:0 auto;padding:8px 16px 50px}.volta{display:inline-block;padding:14px 0;font-weight:700;text-decoration:none}
-article{background:#1b1e24;border:1px solid #2c3038;border-radius:18px;padding:18px;margin:0 0 16px}
-.quando{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px;color:#c6cad1}.quando b{color:#fff}.placa{background:#1f6f43;color:#fff;border-radius:8px;padding:3px 9px;font-weight:800}
-ul.p{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
-ul.p li{display:grid;grid-template-columns:64px 1fr;gap:13px;align-items:center;background:#23272f;border-radius:14px;padding:13px}
-.foto{width:64px;height:64px;border-radius:50%;background:#14161a;border:2px solid #6d6240;display:grid;place-items:center;overflow:hidden}.foto img{width:100%;height:100%;object-fit:cover}.foto svg{width:30px;height:30px;fill:none;stroke:#ffd86b;stroke-width:2.4;stroke-linejoin:round}
-h2{font-size:18.5px;line-height:1.25;margin:0}.d{font-size:14.5px;line-height:1.45;color:#c6cad1;margin:4px 0 0}.sn h2{font-weight:600;color:#c6cad1}
-.desc{margin:13px 0 0;font-size:15px;color:#c6cad1}.fontes{margin:10px 0 0;font-size:13.5px;color:#a9aeb6}
-.nota{background:#1b1e24;border-left:4px solid #ffd86b;border-radius:10px;padding:15px 17px;font-size:15px;color:#d5d8dd}
+:root{--ouro:#ffd98a;--texto:#f3f1ec;--suave:#b9bdc9;--linha:rgba(255,255,255,.1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#07090f;color:var(--texto);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}a{color:var(--ouro)}
+.palco{position:relative;height:min(92svh,820px);min-height:560px;overflow:hidden;background:linear-gradient(#04060d 0,#0b1022 38%,#1c1a2b 54%,#0a0b10 55%,#07090f 100%)}
+.palco canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
+.palco .sombra{position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,#07090f);pointer-events:none}
+.titulo{position:absolute;left:0;right:0;top:calc(58px + env(safe-area-inset-top));text-align:center;padding:0 20px;pointer-events:none}
+.titulo small{letter-spacing:.32em;font-size:12px;color:var(--ouro);font-weight:700}
+h1{font:400 clamp(40px,10vw,82px)/1.02 Georgia,"Times New Roman",serif;margin:10px 0 12px;text-shadow:0 4px 40px rgba(0,0,0,.7)}
+.titulo p{max-width:520px;margin:0 auto;color:#d9d9e2;font-size:clamp(16px,2.4vw,19px)}
+.barra{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;z-index:3}.vidro{background:rgba(20,23,34,.55);border:1px solid var(--linha);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:14px}
+.barra a{display:inline-block;padding:10px 15px;color:#fff;text-decoration:none;font-weight:700;font-size:14.5px}
+.conta{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:26px;padding:15px 26px;z-index:2;white-space:nowrap}.conta div{text-align:center}.conta b{display:block;font:400 34px/1 Georgia,serif;color:var(--ouro)}.conta span{font-size:13px;color:var(--suave)}
+.dica{position:absolute;bottom:126px;left:0;right:0;text-align:center;font-size:13.5px;color:#d8d3c4;pointer-events:none;z-index:2;text-shadow:0 1px 8px #000}
+main{max-width:1040px;margin:0 auto;padding:26px 16px 60px;position:relative}
+.busca{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5;margin:0 0 22px;padding:8px}.busca input{width:100%;min-height:48px;border:0;background:transparent;color:#fff;font:inherit;padding:0 14px;outline:none}.busca input::placeholder{color:#9da3b3}.busca:focus-within{border-color:var(--ouro)}
+.mes{font:400 25px/1.2 Georgia,serif;color:var(--ouro);margin:34px 4px 14px;display:flex;gap:14px;align-items:center}.mes::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,217,138,.45),transparent)}
+article{position:relative;margin:0 0 16px;padding:20px;border-radius:22px;background:linear-gradient(150deg,rgba(38,42,58,.75),rgba(16,18,27,.8));border:1px solid var(--linha);box-shadow:0 18px 44px rgba(0,0,0,.42);scroll-margin-top:90px;transition:border-color .3s,box-shadow .3s}
+article.aceso{border-color:var(--ouro);box-shadow:0 0 0 2px rgba(255,217,138,.45),0 0 60px rgba(255,190,90,.28)}
+.quando{display:flex;flex-wrap:wrap;gap:7px 13px;align-items:center;font-size:14.5px;color:var(--suave)}.quando b{color:#fff;font-size:15.5px}.placa{background:linear-gradient(#2a8a57,#17613a);color:#fff;border-radius:9px;padding:4px 11px;font-weight:800;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 4px 10px rgba(0,0,0,.4)}
+ul.p{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:13px;perspective:1100px}
+ul.p li{display:grid;grid-template-columns:66px 1fr;gap:15px;align-items:center;padding:16px;border-radius:18px;background:linear-gradient(155deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid var(--linha);transform-style:preserve-3d;transition:transform .25s ease-out}
+.luz{width:66px;height:84px;display:grid;place-items:end center;position:relative}.luz::before{content:"";position:absolute;inset:-14px -12px 4px;background:radial-gradient(circle at 50% 42%,rgba(255,190,90,.42),transparent 65%);animation:pulsa 3.4s infinite alternate ease-in-out}.luz svg{position:relative;width:34px;height:80px;overflow:visible}.ch{transform-origin:17px 30px;animation:ch 2.2s infinite alternate ease-in-out}
+li:nth-child(2n) .ch{animation-duration:2.7s}li:nth-child(3n) .ch{animation-duration:1.9s}
+@keyframes ch{from{transform:scale(.97) rotate(-2.5deg)}to{transform:scale(1.05,1.12) rotate(3deg)}}@keyframes pulsa{from{opacity:.65}to{opacity:1}}
+.foto{width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid var(--ouro)}
+h2{font:400 22px/1.2 Georgia,serif;margin:0;color:#fff;overflow-wrap:anywhere}.sn h2{color:#c4c8d3;font-size:18px;font-style:italic}.d{font-size:14.5px;line-height:1.5;color:var(--suave);margin:5px 0 0}
+.hosp{display:inline-block;margin-top:8px;font-size:13px;line-height:1.35;color:#cfe3ff;background:rgba(84,134,214,.18);border:1px solid rgba(120,165,235,.35);border-radius:10px;padding:5px 10px}
+.fontes{margin:15px 0 0;font-size:13.5px;line-height:1.7;color:#a3a8b6}.fontes .mapa{display:inline-block;margin-top:8px;padding:9px 14px;border:1px solid rgba(255,217,138,.4);border-radius:12px;text-decoration:none;font-weight:700}
+.nota{margin-top:34px;padding:22px;font-size:15.5px;color:#d7dae3}.nota b{color:#fff}.vazio{padding:30px;text-align:center;color:var(--suave)}
+@media(max-width:560px){.conta{gap:18px;padding:13px 18px}.conta b{font-size:28px}.conta span{font-size:12px}.dica{bottom:112px}article{padding:16px}.titulo{top:calc(74px + env(safe-area-inset-top))}}
+@media(prefers-reduced-motion:reduce){.ch,.luz::before{animation:none}html{scroll-behavior:auto}ul.p li{transition:none}}
 </style></head><body>
-<header><svg class="vela" viewBox="0 0 46 78" aria-hidden="true"><path class="chama" d="M23 2c8 10 9 15 9 19a9 9 0 0 1-18 0c0-4 1-9 9-19z" fill="#ffd86b"/><path d="M23 30v7" stroke="#555" stroke-width="2"/><rect x="13" y="37" width="20" height="40" rx="3" fill="#f3efe4"/></svg>
-<h1>Memorial da BR-365</h1><p>Cada número era uma vida. Em memória das pessoas que morreram em acidentes na BR-365, de Uberlândia à BR-040, desde 02/02/2026.</p><div class="num" id="num"></div></header>
-<main><a class="volta" href="../">← Voltar ao Radar BR-365</a><div id="lista"><p>Carregando…</p></div>
-<p class="nota"><b>É da família?</b> Para corrigir um dado, pedir a retirada ou enviar uma foto com sua autorização, fale com a gente no Instagram <a href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">@movimentobr365</a>. Atendemos todo pedido da família.<br><br>Os nomes e dados vieram da imprensa, com a fonte em cada registro; o acidente vem dos dados da PRF e da imprensa. Quando o nome não foi localizado, o espaço fica em aberto. Não publicamos nome de crianças e adolescentes nem fotos sem autorização da família.</p></main>
+<section class="palco"><canvas id="cena" aria-label="Estrada à noite com uma vela acesa para cada vida perdida" role="img"></canvas><div class="sombra"></div>
+<nav class="barra vidro"><a href="../">← Radar BR-365</a></nav>
+<div class="titulo"><small>EM MEMÓRIA</small><h1>Memorial da BR-365</h1><p>Cada número era uma vida. De Uberlândia à BR-040, desde 02/02/2026.</p></div>
+<div class="dica">Cada chama é uma pessoa. Toque em uma.</div>
+<div class="conta vidro"><div><b id="nV">–</b><span>vidas</span></div><div><b id="nA">–</b><span>acidentes</span></div><div><b id="nN">–</b><span>nomes</span></div></div></section>
+<main><div class="busca vidro"><input id="q" type="search" placeholder="Buscar por nome, cidade ou km" aria-label="Buscar por nome, cidade ou km"></div><div id="lista"><p class="vazio">Carregando…</p></div>
+<div class="nota vidro"><b>É da família?</b> Para corrigir um dado, pedir a retirada ou enviar uma foto com sua autorização, fale com a gente no Instagram <a href="https://www.instagram.com/movimentobr365/" target="_blank" rel="noopener">@movimentobr365</a>. Atendemos todo pedido da família.<br><br>Os nomes e dados vieram da imprensa, com a fonte em cada registro; o acidente vem dos dados da PRF e da imprensa. Quando o nome não foi localizado, o espaço fica em aberto. Não publicamos nome de crianças e adolescentes nem fotos sem autorização da família.</div></main>
 <script src="../dados.js"></script>
 <script>
 (async () => {
   const e = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const url = u => /^https:\/\//.test(u || '') ? u : '#';
-  const lista = document.getElementById('lista');
+  const url = u => /^https:\/\//.test(u || '') ? u : '#', $ = id => document.getElementById(id);
+  const parado = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let M = [];
-  try { M = await (await fetch('memorial.json', {cache: 'no-cache'})).json(); } catch (x) {}
+  try { M = await (await fetch('memorial.json?t=' + Date.now(), {cache: 'no-store'})).json(); } catch (x) {}
   const A = window.DADOS.acidentes.filter(a => a.km != null && a.mortos > 0 && a.data >= window.DADOS.config.data_manifestacao).sort((a, b) => (b.data + (b.hora || '')).localeCompare(a.data + (a.hora || '')));
   const total = A.reduce((s, a) => s + a.mortos, 0);
-  document.getElementById('num').textContent = total + ' vidas perdidas em ' + A.length + ' acidentes';
   const dia = d => d.split('-').reverse().join('/');
-  const cid = m => String(m || '').replace(/\b(De|Do|Da|Dos|Das)\b/g, x => x.toLowerCase()).replace('Joao', 'João').replace('Varjao', 'Varjão').replace('Patrocinio', 'Patrocínio').replace('Indianopolis', 'Indianópolis');
-  const fita = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 29 20 9c2-4-1-6-4-6s-6 2-4 6l11 20"/></svg>';
-  lista.innerHTML = A.map(a => {
+  const cid = m => String(m || '').replace(/\b(De|Do|Da|Dos|Das)\b/g, x => x.toLowerCase()).replace('Joao', 'João').replace('Varjao', 'Varjão').replace('Patrocinio', 'Patrocínio').replace('Indianopolis', 'Indianópolis').replace('Uberlandia', 'Uberlândia');
+  const MES = 'Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ');
+  const vela = '<div class="luz"><svg viewBox="0 0 34 80" aria-hidden="true"><g class="ch"><path d="M17 2c7 10 8 14 8 18a8 8 0 0 1-16 0c0-4 1-8 8-18z" fill="#ffb648"/><path d="M17 11c4 6 4.500 8 4.500 10a4.500 4.500 0 0 1-9 0c0-2 .5-4 4.500-10z" fill="#fff3cf"/></g><path d="M17 28v6" stroke="#6b5a3c" stroke-width="1.800"/><rect x="7" y="34" width="20" height="45" rx="3.500" fill="#efe6d2"/><rect x="7" y="34" width="7" height="45" rx="3.500" fill="#fff" opacity=".5"/><ellipse cx="17" cy="35" rx="10" ry="3" fill="#fff6df"/></svg></div>';
+  let nomes = 0, html = '', mesAtual = '';
+  const pessoas = [];
+  A.forEach(a => {
     const m = M.find(x => Math.abs(new Date(x.data) - new Date(a.data)) <= 864e5 && Math.abs(x.km - a.km) <= 2) || {vitimas: [], fontes: []};
     const v = m.vitimas.slice(0, a.mortos);
     while (v.length < a.mortos) v.push({});
+    const mes = MES[a.data.slice(5, 7) - 1] + ' de ' + a.data.slice(0, 4);
+    if (mes !== mesAtual) { html += '<h3 class="mes">' + mes + '</h3>'; mesAtual = mes; }
     const gente = v.map(p => {
+      if (p.nome && p.nome !== 'Criança') nomes++;
+      pessoas.push(a.id);
       const d = [p.idade ? p.idade + ' anos' : '', p.profissao, p.natural ? 'Natural de ' + p.natural : '', p.morava && p.morava !== p.natural ? 'Morava em ' + p.morava : '', p.obs].filter(Boolean);
-      return '<li class="' + (p.nome ? '' : 'sn') + '"><div class="foto">' + (p.foto && p.foto_autorizada === true ? '<img src="' + e(p.foto) + '" alt="' + e(p.nome) + '">' : fita) + '</div><div><h2>' + e(p.nome || 'Nome não localizado nas fontes') + '</h2>' + (d.length ? '<p class="d">' + d.map(e).join('<br>') + '</p>' : '') + '</div></li>';
+      return '<li class="' + (p.nome ? '' : 'sn') + '">' + (p.foto && p.foto_autorizada === true ? '<img class="foto" src="' + e(p.foto) + '" alt="' + e(p.nome) + '">' : vela) + '<div><h2>' + e(p.nome || 'Nome não localizado') + '</h2>' + (d.length ? '<p class="d">' + d.map(e).join('<br>') + '</p>' : '') + (p.hospital ? '<span class="hosp">🏥 ' + e(p.hospital) + '</span>' : '') + '</div></li>';
     }).join('');
     const fs = [...m.fontes, ...(a.fontes || []).filter(f => f.link && !m.fontes.some(x => x.link === f.link))];
-    return '<article id="a-' + e(a.id) + '"><div class="quando"><span class="placa">km ' + String(a.km).replace('.', ',') + '</span><b>' + dia(a.data) + (a.hora ? ' às ' + e(a.hora.slice(0, 5).replace(':', 'h')) : '') + '</b><span>' + e(cid(a.municipio)) + '</span><span>' + e(a.tipo) + '</span></div><ul class="p">' + gente + '</ul>' +
-      '<p class="fontes">Fontes: ' + fs.map(f => '<a href="' + e(url(f.link)) + '" target="_blank" rel="noopener">' + e(f.nome) + '</a>').join(' · ') + '</p><p class="fontes"><a href="../?acidente=' + encodeURIComponent(a.id) + '#resumo-acidente">Ver este acidente no mapa</a></p></article>';
-  }).join('');
+    html += '<article id="a-' + e(a.id) + '"><div class="quando"><span class="placa">km ' + String(a.km).replace('.', ',') + '</span><b>' + dia(a.data) + (a.hora ? ' às ' + e(a.hora.slice(0, 5).replace(':', 'h')) : '') + '</b><span>' + e(cid(a.municipio)) + '</span><span>' + e(a.tipo) + '</span></div><ul class="p">' + gente + '</ul><p class="fontes">Fontes: ' + fs.map(f => '<a href="' + e(url(f.link)) + '" target="_blank" rel="noopener">' + e(f.nome) + '</a>').join(' · ') + '<br><a class="mapa" href="../?acidente=' + encodeURIComponent(a.id) + '#resumo-acidente">📍 Ver no mapa</a></p></article>';
+  });
+  $('lista').innerHTML = html;
+  $('nV').textContent = total; $('nA').textContent = A.length; $('nN').textContent = nomes;
+  const limpa = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  $('q').addEventListener('input', () => {
+    const q = limpa($('q').value.trim());
+    let mes = null, algum = false, tem = false;
+    [...$('lista').children].forEach(n => {
+      if (n.className === 'mes') { if (mes) mes.hidden = !algum; mes = n; algum = false; return; }
+      if (n.tagName !== 'ARTICLE') return;
+      const ok = !q || limpa(n.textContent).includes(q);
+      n.hidden = !ok; if (ok) { algum = true; tem = true; }
+    });
+    if (mes) mes.hidden = !algum;
+    document.querySelectorAll('.mes').forEach(m => { m.style.display = m.hidden ? 'none' : ''; });
+    let z = document.querySelector('.vazio');
+    if (!tem && !z) { z = document.createElement('p'); z.className = 'vazio'; z.textContent = 'Nada encontrado.'; $('lista').append(z); } else if (tem && z) z.remove();
+  });
+  /* cartões com profundidade ao passar o mouse */
+  if (!parado && matchMedia('(hover:hover)').matches) document.querySelectorAll('ul.p li').forEach(li => {
+    li.addEventListener('pointermove', ev => { const r = li.getBoundingClientRect(); li.style.transform = 'rotateY(' + ((ev.clientX - r.left) / r.width - .5) * 9 + 'deg) rotateX(' + (.5 - (ev.clientY - r.top) / r.height) * 9 + 'deg) translateZ(8px)'; });
+    li.addEventListener('pointerleave', () => { li.style.transform = ''; });
+  });
+  /* ---------- cena 3D: uma vela para cada vida, à beira da estrada ---------- */
+  const cv = $('cena'), g = cv.getContext('2d');
+  let W = 0, H = 0, mx = 0, my = 0, ax = 0, ay = 0, visivel = true, quadro = 0;
+  const sorte = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  const velas = pessoas.map((id, i) => ({id, x: (i % 2 ? 1 : -1) * (1.55 + sorte(i + 3) * 1.15), z: 3 + i * (19 / Math.max(1, pessoas.length - 1)), f: sorte(i + 9) * 6.28, t: 0, sx: 0, sy: 0, r: 0}));
+  const estrelas = Array.from({length: 150}, (_, i) => [sorte(i + 50), sorte(i + 250) * .5, .5 + sorte(i + 400) * 1.2, sorte(i + 600) * 6.28]);
+  const medir = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); };
+  const brilho = document.createElement('canvas'); brilho.width = brilho.height = 128;
+  { const b = brilho.getContext('2d'), gr = b.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,225,160,1)'); gr.addColorStop(.18, 'rgba(255,186,90,.62)'); gr.addColorStop(.5, 'rgba(255,140,50,.16)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); b.fillStyle = gr; b.fillRect(0, 0, 128, 128); }
+  const pintar = t => {
+    ax += (mx - ax) * .05; ay += (my - ay) * .05;
+    const hz = H * .55 + ay * 12, cx = W / 2, F = Math.min(W, 900) * .62 + 120, cam = ax * .55 + Math.sin(t / 5200) * .12;
+    const px = (x, z) => cx + (x - cam) / z * F, py = (y, z) => hz + (1.25 - y) / z * F * .62;
+    g.clearRect(0, 0, W, H);
+    estrelas.forEach(s => { g.globalAlpha = .35 + .4 * Math.sin(t / 900 + s[3]); g.fillStyle = '#fff'; g.beginPath(); g.arc(s[0] * W - ax * 6, s[1] * H, s[2], 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+    // serra ao fundo
+    g.fillStyle = '#0c0e18'; g.beginPath(); g.moveTo(0, hz + 2);
+    for (let i = 0; i <= 24; i++) g.lineTo(i / 24 * W, hz - 10 - Math.abs(Math.sin(i * 1.7 + 1) * 22 + Math.sin(i * .6) * 18) * Math.min(1, H / 700));
+    g.lineTo(W, hz + 2); g.fill();
+    // chão e estrada
+    const ch = g.createLinearGradient(0, hz, 0, H); ch.addColorStop(0, '#14131a'); ch.addColorStop(1, '#08090d'); g.fillStyle = ch; g.fillRect(0, hz, W, H - hz);
+    const zP = 1.35, zL = 60, faixa = (x1, x2, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(px(x1, zP), py(0, zP)); g.lineTo(px(x2, zP), py(0, zP)); g.lineTo(px(x2, zL), py(0, zL)); g.lineTo(px(x1, zL), py(0, zL)); g.fill(); };
+    faixa(-1.15, 1.15, '#1b1d24'); faixa(-1.1, -1.06, 'rgba(255,255,255,.55)'); faixa(1.06, 1.1, 'rgba(255,255,255,.55)');
+    g.fillStyle = 'rgba(255,205,90,.8)';
+    for (let z = 1.2 - (parado ? 0 : (t / 5200) % 1.6) + 1.6; z < 34; z += 1.6) { const a = Math.max(zP, z), b = z + .75; g.beginPath(); g.moveTo(px(-.035, a), py(0, a)); g.lineTo(px(.035, a), py(0, a)); g.lineTo(px(.035, b), py(0, b)); g.lineTo(px(-.035, b), py(0, b)); g.fill(); }
+    // velas, da mais longe para a mais perto
+    [...velas].sort((a, b) => b.z - a.z).forEach(v => {
+      const s = F / v.z, x = px(v.x, v.z), y0 = py(0, v.z), h = s * .34, w = s * .1, tr = parado ? 0 : Math.sin(t / 190 + v.f) * .5 + Math.sin(t / 83 + v.f * 2) * .5, yT = y0 - h, n = Math.min(1, 5.5 / v.z + .25);
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = .32 * n; g.drawImage(brilho, x - s * .55, y0 - s * .1, s * 1.1, s * .2);
+      const R = s * (.62 + tr * .03); g.globalAlpha = (.8 + tr * .08) * n; g.drawImage(brilho, x - R, yT - R - h * .12, R * 2, R * 2);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      const c = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); c.addColorStop(0, '#8d7a58'); c.addColorStop(.4, '#fff1d2'); c.addColorStop(1, '#a28c65'); g.fillStyle = c; g.beginPath(); g.ellipse(x, y0, w / 2, w * .16, 0, 0, 7); g.fill(); g.fillRect(x - w / 2, yT, w, h); g.fillStyle = '#fff4da'; g.beginPath(); g.ellipse(x, yT, w / 2, w * .16, 0, 0, 7); g.fill();
+      const fh = s * (.15 + tr * .008), fx = x + tr * w * .12; g.fillStyle = '#ffb648'; g.beginPath(); g.moveTo(fx, yT - fh); g.quadraticCurveTo(x + w * .55, yT - fh * .3, x, yT - w * .05); g.quadraticCurveTo(x - w * .55, yT - fh * .3, fx, yT - fh); g.fill();
+      g.fillStyle = '#fff6dc'; g.beginPath(); g.ellipse(x, yT - fh * .3, w * .13, fh * .24, 0, 0, 7); g.fill();
+      v.sx = x; v.sy = yT - h * .1; v.r = Math.max(22, s * .3);
+    });
+  };
+  const laco = t => { quadro = 0; pintar(t); if (visivel && !parado && !document.hidden) quadro = requestAnimationFrame(laco); };
+  const ligar = () => { if (!quadro) quadro = requestAnimationFrame(laco); };
+  addEventListener('resize', () => { medir(); ligar(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ligar(); });
+  new IntersectionObserver(x => { visivel = x[0].isIntersecting; if (visivel) ligar(); }).observe(cv);
+  addEventListener('pointermove', ev => { mx = ev.clientX / innerWidth * 2 - 1; my = ev.clientY / innerHeight * 2 - 1; }, {passive: true});
+  addEventListener('deviceorientation', ev => { if (ev.gamma != null) { mx = Math.max(-1, Math.min(1, ev.gamma / 28)); } }, {passive: true});
+  cv.addEventListener('click', ev => {
+    const r = cv.getBoundingClientRect(), X = ev.clientX - r.left, Y = ev.clientY - r.top;
+    const c = velas.map(v => [Math.hypot(v.sx - X, v.sy - Y) / v.r, v]).sort((a, b) => a[0] - b[0])[0];
+    if (!c || c[0] > 1.4) return;
+    $('q').value = ''; $('q').dispatchEvent(new Event('input'));
+    const art = $('a-' + c[1].id); if (!art) return;
+    art.scrollIntoView({behavior: parado ? 'auto' : 'smooth', block: 'start'});
+    art.classList.add('aceso'); setTimeout(() => art.classList.remove('aceso'), 4500);
+  });
+  medir(); ligar();
 })();
 </script></body></html>
